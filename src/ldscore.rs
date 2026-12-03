@@ -36,7 +36,91 @@ pub struct Bed {
     avg: Vec<f64>,
     denom: Vec<f64>,
     complete: Vec<bool>,
+    /// per SNP: the individuals without a call, the sum of the genotypes
+    miss: Vec<Vec<u32>>,
+    total_g: Vec<u32>,
+    /// 1 / denom, so that the default mode multiplies where the exact mode divides
+    rden: Vec<f64>,
 }
+
+static T_TABLES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static N_ROWS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static T_GATHER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static T_CROSS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+/// Individuals per group of the lookup tables.
+const GB: usize = 8;
+/// Table rows are added as bytes and moved to wider sums before a byte can overflow: a row
+/// adds at most 2 * GB per lookup, two lookups per group.
+const FLUSH: usize = 255 / (4 * GB);
+
+/// The sums over the individuals of SNP `i` (its three bit sets in `pi`): acc[0..nb] the
+/// products of genotypes with each SNP of the chunk; if not `simple`, then the genotypes of
+/// `i` over the calls of the other, the genotypes of the other over the calls of `i`, and the
+/// common calls.
+#[inline]
+fn gather(pi: &[u64], w: usize, nb: usize, t: &ChunkTables, acc: &mut [u32]) {
+    let (sub, per_word, st) = (1usize << GB, 64 / GB, t.st);
+    let mut small = [0u64; 32];
+    let mut small_vec;
+    let small: &mut [u64] = if st <= 32 { &mut small[..st] } else { small_vec = vec![0u64; st]; &mut small_vec };
+    let mut pending = 0usize;
+    for grp in 0..t.groups {
+        let shift = GB * (grp % per_word);
+        let (o, tw) = (((pi[grp / per_word] >> shift) & (sub as u64 - 1)) as usize, ((pi[w + grp / per_word] >> shift) & (sub as u64 - 1)) as usize);
+        let base = grp * sub * st;
+        let (a, b) = (&t.g[base + o * st..base + o * st + st], &t.g[base + tw * st..base + tw * st + st]);
+        for q in 0..st { small[q] += a[q] + b[q]; }
+        pending += 1;
+        if pending == FLUSH || grp + 1 == t.groups {
+            for j in 0..nb { acc[j] += ((small[j / 8] >> (8 * (j % 8))) & 0xff) as u32; }
+            for v in small.iter_mut() { *v = 0; }
+            pending = 0;
+        }
+    }
+}
+/// The same sums with 256-bit registers: byte counters, 32 SNPs to a register. Integer
+/// additions, so the sums are those of `gather`.
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn gather_avx2(pi: &[u64], w: usize, nb: usize, t: &ChunkTables, acc: &mut [u32]) {
+    use std::arch::x86_64::*;
+    let (sub, per_word, st) = (1usize << GB, 64 / GB, t.st);
+    let nv = st / 4;
+    // 16-bit sums hold up to 4 n: beyond that, and for very long chunks, the plain path
+    if nv > 4 || t.groups * GB > 16000 { return gather(pi, w, nb, t, acc); }
+    let mut v = [_mm256_setzero_si256(); 4];
+    let mut wide = [_mm256_setzero_si256(); 8];             // 16 SNPs to a register
+    let g = t.g.as_ptr();
+    let mut pending = 0usize;
+    for grp in 0..t.groups {
+        let shift = GB * (grp % per_word);
+        let o = ((*pi.get_unchecked(grp / per_word) >> shift) & (sub as u64 - 1)) as usize;
+        let tw = ((*pi.get_unchecked(w + grp / per_word) >> shift) & (sub as u64 - 1)) as usize;
+        let base = grp * sub * st;
+        let (pa, pb) = (g.add(base + o * st) as *const __m256i, g.add(base + tw * st) as *const __m256i);
+        for k in 0..nv {
+            let x = _mm256_add_epi8(_mm256_loadu_si256(pa.add(k)), _mm256_loadu_si256(pb.add(k)));
+            *v.get_unchecked_mut(k) = _mm256_add_epi8(*v.get_unchecked(k), x);
+        }
+        pending += 1;
+        if pending == FLUSH || grp + 1 == t.groups {
+            for k in 0..nv {
+                let lo = _mm256_cvtepu8_epi16(_mm256_castsi256_si128(v[k]));
+                let hi = _mm256_cvtepu8_epi16(_mm256_extracti128_si256(v[k], 1));
+                wide[2 * k] = _mm256_add_epi16(wide[2 * k], lo);
+                wide[2 * k + 1] = _mm256_add_epi16(wide[2 * k + 1], hi);
+                v[k] = _mm256_setzero_si256();
+            }
+            pending = 0;
+        }
+    }
+    let mut out = [0u16; 128];
+    for k in 0..2 * nv { _mm256_storeu_si256(out.as_mut_ptr().add(16 * k) as *mut __m256i, wide[k]); }
+    for j in 0..nb { acc[j] = out[j] as u32; }
+}
+
+/// The lookup tables of one chunk of SNPs (see `Bed::chunk_tables`).
+struct ChunkTables { g: Vec<u64>, groups: usize, st: usize, all_complete: bool }
 
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "popcnt")]
@@ -105,7 +189,7 @@ impl Bed {
         const CODE: [u8; 4] = [0, 9, 1, 2];
         // the exact mode keeps one byte per call; the default mode keeps three bits and no bytes
         let counts = !crate::exact();
-        let mut bed = Bed { geno: Vec::new(), m: 0, n: n_new, kept_snps: Vec::new(), freq: Vec::new(), maf: Vec::new(), current: 0, planes: Vec::new(), words: n_new.div_ceil(64), avg: Vec::new(), denom: Vec::new(), complete: Vec::new() };
+        let mut bed = Bed { geno: Vec::new(), m: 0, n: n_new, kept_snps: Vec::new(), freq: Vec::new(), maf: Vec::new(), current: 0, planes: Vec::new(), words: n_new.div_ceil(64), avg: Vec::new(), denom: Vec::new(), complete: Vec::new(), miss: Vec::new(), total_g: Vec::new(), rden: Vec::new() };
         let mut x = vec![0.0f64; n_new];
         let (mut geno, mut kept, mut freq) = (Vec::with_capacity(if counts { 0 } else { snps.len() * n_new }), Vec::new(), Vec::new());
         let mut col = vec![0u8; n_new];
@@ -154,19 +238,22 @@ impl Bed {
     fn push_planes(&mut self, g: &[u8], x: &mut [f64]) {
         let w = self.words;
         let (avg, denom) = Bed::mean_and_divisor(g, x);
-        self.avg.push(avg); self.denom.push(denom);
+        self.avg.push(avg); self.denom.push(denom); self.rden.push(1.0 / denom);
         let start = self.planes.len();
         self.planes.resize(start + 3 * w, 0);
         let p = &mut self.planes[start..];
-        let mut all = true;
+        let (mut miss, mut total) = (Vec::new(), 0u32);
         for (l, &v) in g.iter().enumerate() {
             let bit = 1u64 << (l % 64);
-            if v == 9 { all = false; continue; }
+            if v == 9 { miss.push(l as u32); continue; }
             p[2 * w + l / 64] |= bit;
             if v >= 1 { p[l / 64] |= bit; }
             if v == 2 { p[w + l / 64] |= bit; }
+            total += v as u32;
         }
-        self.complete.push(all);
+        self.complete.push(miss.is_empty());
+        self.miss.push(miss);
+        self.total_g.push(total);
     }
 
     /// The correlation of the SNPs `i` and `j` from counts: the sum over the individuals of the
@@ -188,7 +275,88 @@ impl Bed {
             let nij = and_count(ci, cj, popcnt) as f64;
             s - aj * sgi - ai * sgj + ai * aj * nij
         };
-        num / (self.denom[i] * self.denom[j]) / self.n as f64
+        num * self.rden[i] * self.rden[j] * (1.0 / self.n as f64)
+    }
+
+    /// For a chunk of `nb` SNPs starting at `first`: for every group of `GB` individuals and
+    /// every subset of the group, the sum over the subset of the genotypes of each SNP of the
+    /// chunk, one byte per SNP, eight SNPs to a 64-bit word. The sum of the products of the
+    /// genotypes of any SNP with those of the chunk is then two table rows per group (its
+    /// individuals with at least one copy, and with two), added word by word: a byte never
+    /// overflows before it is moved to a wider sum (`FLUSH`), so no carry crosses SNPs.
+    fn chunk_tables(&self, first: usize, nbp: usize) -> ChunkTables {
+        let (n, w) = (self.n, self.words);
+        let (sub, per_word) = (1usize << GB, 64 / GB);
+        let groups = n.div_ceil(GB);
+        let st = nbp.div_ceil(32) * 4;                          // words per table row: whole 256-bit vectors
+        let mut g = vec![0u64; groups * sub * st];
+        let mut gl = vec![0u64; GB * st];
+        for grp in 0..groups {
+            for v in gl.iter_mut() { *v = 0; }
+            for (j, snp) in (first..first + nbp).enumerate() {
+                let pl3 = &self.planes[snp * 3 * w..(snp + 1) * 3 * w];
+                let part = |plane: usize| (pl3[plane * w + grp / per_word] >> (GB * (grp % per_word))) & (sub as u64 - 1);
+                let (o, t) = (part(0), part(1));
+                for k in 0..GB { gl[k * st + j / 8] |= (((o >> k) & 1) + ((t >> k) & 1)) << (8 * (j % 8)); }
+            }
+            let tg = &mut g[grp * sub * st..(grp + 1) * sub * st];
+            for mask in 1usize..sub {
+                let low = mask.trailing_zeros() as usize;
+                let rest = mask & (mask - 1);
+                for q in 0..st { tg[mask * st + q] = tg[rest * st + q] + gl[low * st + q]; }
+            }
+        }
+        ChunkTables { g, groups, st, all_complete: (first..first + nbp).all(|j| self.complete[j]) }
+    }
+
+    /// The genotype of SNP `snp` for individual `l` (0 where there is no call).
+    #[inline]
+    fn geno_at(&self, snp: usize, l: u32) -> u32 {
+        let w = self.words;
+        let q = &self.planes[snp * 3 * w..];
+        let (k, b) = ((l / 64) as usize, l % 64);
+        (((q[k] >> b) & 1) + ((q[w + k] >> b) & 1)) as u32
+    }
+
+    /// The correlations of SNP `i` with the `nb` SNPs of a chunk, from its tables: the same
+    /// counts as `corr_counts` takes pair by pair, and the same arithmetic on them. Missing
+    /// calls are few, and their part of the counts is taken from the lists of the individuals
+    /// without a call.
+    fn row_from_tables(&self, i: usize, first_b: usize, nb: usize, t: &ChunkTables, acc: &mut [u32], row: &mut [f64], avx2: bool) {
+        let w = self.words;
+        let pi = &self.planes[i * 3 * w..(i + 1) * 3 * w];
+        for v in acc.iter_mut() { *v = 0; }
+        #[cfg(target_arch = "x86_64")]
+        { if avx2 { unsafe { gather_avx2(pi, w, nb, t, acc) } } else { gather(pi, w, nb, t, acc) } }
+        #[cfg(not(target_arch = "x86_64"))]
+        { let _ = avx2; gather(pi, w, nb, t, acc) }
+        let (ai, ri, nf) = (self.avg[i], self.rden[i], self.n as f64);
+        let inv_n = 1.0 / nf;
+        let (mi, ci) = (&self.miss[i], self.complete[i]);
+        if ci && t.all_complete {
+            // the common case, without a branch: a few multiplications per pair
+            let (avg, rden) = (&self.avg[first_b..first_b + nb], &self.rden[first_b..first_b + nb]);
+            let nai = nf * ai;
+            for j in 0..nb { row[j] = (acc[j] as f64 - nai * avg[j]) * ri * rden[j] * inv_n; }
+            return;
+        }
+        for j in 0..nb {
+            let snp = first_b + j;
+            let (aj, s) = (self.avg[snp], acc[j] as f64);
+            let num = if ci && self.complete[snp] {
+                s - nf * ai * aj
+            } else {
+                let mj = &self.miss[snp];
+                // the genotypes of i over the calls of j, of j over the calls of i, and the common calls
+                let sgi = self.total_g[i] - mj.iter().map(|&l| self.geno_at(i, l)).sum::<u32>();
+                let sgj = self.total_g[snp] - mi.iter().map(|&l| self.geno_at(snp, l)).sum::<u32>();
+                let cj = &self.planes[snp * 3 * w + 2 * w..(snp + 1) * 3 * w];
+                let both_missing = mi.iter().filter(|&&l| (cj[(l / 64) as usize] >> (l % 64)) & 1 == 0).count();
+                let nij = self.n - mi.len() - mj.len() + both_missing;
+                s - aj * sgi as f64 - ai * sgj as f64 + ai * aj * nij as f64
+            };
+            row[j] = num * ri * self.rden[snp] * inv_n;
+        }
     }
 
     /// `nextSNPs(b)`: the next `b` SNPs standardised, column after column (`n` values each):
@@ -243,6 +411,10 @@ impl Bed {
         // individuals, in their order, of a[l, i] * (b[l, j] / n), as the reference BLAS adds it.
         // The loops are arranged so that one individual is added to a whole row at a time (the
         // order within each element is unchanged), and the rows are shared among the threads.
+        #[cfg(target_arch = "x86_64")]
+        let avx2 = std::arch::is_x86_feature_detected!("avx2");
+        #[cfg(not(target_arch = "x86_64"))]
+        let avx2 = false;
         let counts = !self.planes.is_empty();
         #[cfg(target_arch = "x86_64")]
         let popcnt = std::arch::is_x86_feature_detected!("popcnt");
@@ -250,17 +422,37 @@ impl Bed {
         let popcnt = false;
         let this: &Bed = self;
         // the default mode: the same b x c block from the counts of SNPs first_a.. and first_b..
+        let plain_counts = std::env::var("LDSC_FAST_PLAIN").is_ok();
+        let last_tables: std::cell::RefCell<Option<(usize, usize, std::sync::Arc<ChunkTables>)>> = std::cell::RefCell::new(None);
         let cross_counts = |first_a: usize, na: usize, first_b: usize, nb: usize| -> Vec<f64> {
             let mut r = vec![0.0f64; na * nb];
             if nb == 0 { return r; }
             use rayon::prelude::*;
-            r.par_chunks_mut(nb).enumerate().for_each(|(i, row)| { for (j, rj) in row.iter_mut().enumerate() { *rj = func(this.corr_counts(first_a + i, first_b + j, popcnt)); } });
+            if plain_counts {
+                // the plain path: every pair by itself, from population counts
+                let inv_denom = 1.0 / denom;
+                r.par_chunks_mut(nb).enumerate().for_each(|(i, row)| { for (j, rj) in row.iter_mut().enumerate() { let x = this.corr_counts(first_a + i, first_b + j, popcnt); let sq = x * x; *rj = sq - (1.0 - sq) * inv_denom; } });
+                return r;
+            }
+            let t0 = std::time::Instant::now();
+            let t_all = std::time::Instant::now();
+            let inv_denom = 1.0 / denom;
+            let func_counts = |x: f64| { let sq = x * x; sq - (1.0 - sq) * inv_denom };
+            // a chunk is met twice in a row (against the window before it, then against itself): its tables are kept
+            let cached = { let c = last_tables.borrow(); match &*c { Some((fb, n2, t)) if *fb == first_b && *n2 == nb => Some(t.clone()), _ => None } };
+            let tables = match cached { Some(t) => t, None => { let t = std::sync::Arc::new(this.chunk_tables(first_b, nb)); *last_tables.borrow_mut() = Some((first_b, nb, t.clone())); t } };
+            let tables: &ChunkTables = &tables;
+            T_TABLES.fetch_add(t0.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);
+            N_ROWS.fetch_add(na as u64, std::sync::atomic::Ordering::Relaxed);
+            r.par_chunks_mut(nb * 64).enumerate().for_each_init(|| vec![0u32; nb], |acc, (blk, rows)| {
+                for (k, row) in rows.chunks_mut(nb).enumerate() {
+                    this.row_from_tables(first_a + blk * 64 + k, first_b, nb, tables, acc, row, avx2);
+                    for rj in row.iter_mut() { *rj = func_counts(*rj); }
+                }
+            });
+            T_CROSS.fetch_add(t_all.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);
             r
         };
-        #[cfg(target_arch = "x86_64")]
-        let avx2 = std::arch::is_x86_feature_detected!("avx2");
-        #[cfg(not(target_arch = "x86_64"))]
-        let avx2 = false;
         let cross = |a: &[f64], na: usize, bm: &[f64], nb: usize| -> Vec<f64> {
             let mut bdiv = vec![0.0f64; n * nb];                    // individuals by SNPs of B
             for j in 0..nb { for l in 0..n { bdiv[l * nb + j] = bm[j * n + l] / nf; } }
@@ -330,6 +522,9 @@ impl Bed {
             }
             l_b += c;
         }
+        if prof { let inc = self.complete.iter().filter(|c| !**c).count(); let tot: usize = self.miss.iter().map(|m| m.len()).sum(); eprintln!("profile: {} of {} SNPs have missing calls, {:.1} on average among those", inc, self.m, tot as f64 / inc.max(1) as f64); }
+        if prof { eprintln!("profile: whole cross_counts {:.1} s, of it gathering {:.1} s", T_CROSS.load(std::sync::atomic::Ordering::Relaxed) as f64 / 1e9, T_GATHER.load(std::sync::atomic::Ordering::Relaxed) as f64 / 1e9); }
+        if prof { eprintln!("profile: building tables {:.1} s, {} rows", T_TABLES.load(std::sync::atomic::Ordering::Relaxed) as f64 / 1e9, N_ROWS.load(std::sync::atomic::Ordering::Relaxed)); }
         if prof { eprintln!("profile: shifting A {t_shift:.1} s, standardising {t_snps:.1} s, products {t_cross:.1} s, sums with annotations {t_acc:.1} s"); }
         Ok(cor_sum)
     }
