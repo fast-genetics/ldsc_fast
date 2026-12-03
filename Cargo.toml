@@ -7,11 +7,9 @@ description = "LD score regression: the numbers of ldsc (LD scores, heritability
 repository = "https://github.com/fast-genetics/ldsc_fast"
 
 [dependencies]
-# fast_core 0.5.0 is being put together: until it is tagged these follow its main branch, and a
-# local .cargo/config.toml (not in the repository) points them at a checkout
-fast_numpy = { git = "https://github.com/fast-genetics/fast_core", branch = "main" }
-fast_scipy = { git = "https://github.com/fast-genetics/fast_core", branch = "main" }
-fast_pandas = { git = "https://github.com/fast-genetics/fast_core", branch = "main" }
+fast_numpy = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.6.0" }
+fast_scipy = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.6.0" }
+fast_pandas = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.6.0" }
 
 flate2 = "1"
 rayon = "1"
