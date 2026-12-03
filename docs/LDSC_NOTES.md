@@ -53,6 +53,41 @@ columns (it filters on their mean).
 **Default mode:** both checks let INFO columns through. Checked against the original with
 the two lines changed.
 
+## A p-value stored as 0: a decision that is open
+
+`munge_sumstats.py` reads one thing from a p-value: the size of the Z score
+(`sqrt(chi2.isf(P, 1))`; the sign comes from the effect column). It is the only place where
+LDSC reads a p-value; `ldsc.py` reads Z. Before that, `filter_pvals` keeps the rows with
+`0 < P <= 1`. A table of a large study stores a p-value below the smallest double (4.9e-324,
+|Z| above about 38) as text such as `3.98e-1006`, which every parser turns into 0. These
+rows are removed, with a line in the log (`WARNING: n SNPs had P outside of (0,1]` and
+`Removed n SNPs with out-of-bounds p-values`): the strongest associations of the study, and
+only those.
+
+* **How often.** In the public campaign, three of the four GWAS (LDL cholesterol,
+  triglycerides, total cholesterol; 1.2 million people) lose 117, 179 and 143 SNPs this
+  way; the fourth has none. The Python 2 version stops on the same three tables instead
+  (`Columns ['P'] are expected to be numeric`).
+* **What it changes.** `--h2` by default removes every SNP with a chi-square above
+  `max(0.001 N, 80)` anyway, which for these studies is all of them. `--rg` has no such
+  cut-off unless `--chisq-max` is given: there the strongest SNPs are missing from the
+  regression because of how their p-value was stored, while SNPs just below the limit of a
+  double (|Z| about 37) stay in.
+* **Not silent, and the authors' choice.** The rows are counted in the log, and taking Z
+  from the p-value is how the authors wrote munging (standard errors are often corrected
+  or missing in the tables it was written for). So this is a choice of method and not a
+  slip, and ldsc_fast does what the original does in both modes until the maintainer has
+  decided ([fast-genetics/skills#41](https://github.com/fast-genetics/skills/issues/41)).
+  What a change could be: for the rows whose stored p-value is 0 only, take |Z| from the
+  text of the p-value where it still holds the number (`3.98e-1006`), and otherwise from
+  the effect and its standard error where the table has both; every other row as now.
+* **What to do meanwhile.** Look at the count in the munging log. For `--rg` of a very
+  large study, `--chisq-max` makes the cut-off explicit and the same for every SNP, as
+  `--h2` has it by default.
+* The bundled key holds p-values of 0, above 1 and at the smallest double (`munge_z_gz`,
+  `munge_z_bz2`, `munge_z_chunk`), so the exact mode is held to what the original does
+  with them.
+
 ## Odd, reproduced in both modes
 
 * **The two-step estimator is not the default of `--rg`.** `estimate_rg` sets it to 30 "if

@@ -40,9 +40,27 @@ fn copy_tree(from: &Path, to: &Path) {
 }
 
 #[test]
-fn answer_key() {
+fn answer_key() { run_key("exact", &[], None, true); }
+
+/// The LD kernels have a path with vector instructions and a portable one beside it. No
+/// workflow runs on a machine without AVX2, so the portable path is run here behind its
+/// switch: the LD score calls of the key, in exact mode, must give the original's bytes.
+#[test]
+fn answer_key_portable_path() { run_key("portable", &[("LDSC_FAST_NO_AVX2", "1")], Some("l2"), true); }
+
+/// The default mode computes LD from genotype counts, by lookup tables (with vector
+/// instructions or without) or pair by pair. On the LD score calls of the key the three
+/// must write what the exact mode writes: the original's bytes.
+#[test]
+fn answer_key_default_mode_ld() {
+    run_key("default", &[], Some("l2"), false);
+    run_key("default_portable", &[("LDSC_FAST_NO_AVX2", "1")], Some("l2"), false);
+    run_key("default_pairwise", &[("LDSC_FAST_PLAIN", "1")], Some("l2"), false);
+}
+
+fn run_key(tag: &str, envs: &[(&str, &str)], prefix: Option<&str>, exact: bool) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
-    let work = std::env::temp_dir().join(format!("ldsc_fast_golden_{}", std::process::id()));
+    let work = std::env::temp_dir().join(format!("ldsc_fast_golden_{}_{tag}", std::process::id()));
     let _ = std::fs::remove_dir_all(&work);
     copy_tree(&root.join("data"), &work.join("data"));
     for d in ["ld", "h2", "rg", "cts", "munge", "annot", "err"] { std::fs::create_dir_all(work.join(d)).unwrap(); }
@@ -54,11 +72,11 @@ fn answer_key() {
         let exp = root.join("expected").join(name);
         let mut expected_files = Vec::new();
         files_below(&exp.join("files"), &exp.join("files"), &mut expected_files);
-        if only.as_ref().map(|o| name.starts_with(o.as_str())).unwrap_or(true) {
+        if only.as_ref().map(|o| name.starts_with(o.as_str())).unwrap_or(true) && prefix.map(|p| name.starts_with(p)).unwrap_or(true) {
             let mut cmd = Command::new(env!("CARGO_BIN_EXE_ldsc_fast"));
             match prog { "munge_sumstats" | "munge_sumstats_fixed" => { cmd.arg("munge-sumstats"); } "make_annot" => { cmd.arg("make-annot"); } _ => {} }
-            if !prog.ends_with("_fixed") { cmd.arg("--exact"); }
-            let o = cmd.args(args.split_whitespace()).current_dir(&work).output().unwrap();
+            if exact && !prog.ends_with("_fixed") { cmd.arg("--exact"); }
+            let o = cmd.args(args.split_whitespace()).envs(envs.iter().copied()).current_dir(&work).output().unwrap();
             n += 1;
             let mut diffs: Vec<String> = Vec::new();
             if o.status.code() != Some(status) { diffs.push(format!("exit status {:?}, the original's {status}", o.status.code())); }
@@ -88,6 +106,6 @@ fn answer_key() {
     }
     let _ = std::fs::remove_dir_all(&work);
     for (name, diffs) in bad.iter().take(30) { eprintln!("DIFFERENT {name}"); for d in diffs.iter().take(4) { eprintln!("    {d}"); } }
-    eprintln!("answer key: {n} calls, {} identical, {} different", n - bad.len(), bad.len());
-    assert!(bad.is_empty(), "{} of {n} calls differ from the original", bad.len());
+    eprintln!("answer key ({tag}): {n} calls, {} identical, {} different", n - bad.len(), bad.len());
+    assert!(bad.is_empty(), "{tag}: {} of {n} calls differ from the original", bad.len());
 }

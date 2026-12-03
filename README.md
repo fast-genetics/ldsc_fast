@@ -5,13 +5,13 @@
 <p align="center">
   <a href="https://github.com/fast-genetics/ldsc_fast/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/fast-genetics/ldsc_fast?color=2a78d6"></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-2a78d6"></a>
-  <a href="#install"><img alt="platform" src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-59636e"></a>
+  <a href="#install"><img alt="platform" src="https://img.shields.io/badge/platform-Linux%20x86--64%20binary%20%7C%20others%20from%20source-59636e"></a>
   <a href="docs/VALIDATION.md"><img alt="validated" src="https://img.shields.io/badge/validated-196%20calls%20%2B%2011.3M%20LD%20scores%2C%200%20different-1baf7a"></a>
 </p>
 
 | 6.9× | 0 of 11,344,198 | 1 file |
 |:---:|:---:|:---:|
-| less CPU time for the LD scores of a genome than ldsc installed with pip (30× less than ldsc on the reference BLAS) | LD scores differ from ldsc | no Python, no packages; Linux, macOS, Windows |
+| less CPU time for the LD scores of a genome than ldsc installed with pip (30× less than ldsc on the reference BLAS) | LD scores differ from ldsc | no Python, no packages |
 
 ldsc_fast is a rewrite in Rust of LDSC, the standard tool for SNP heritability, partitioned
 heritability and genetic correlation from GWAS summary statistics: `ldsc.py`,
@@ -47,20 +47,25 @@ curl -L -o ldsc_fast https://github.com/fast-genetics/ldsc_fast/releases/latest/
 chmod +x ldsc_fast && ./ldsc_fast selftest
 ```
 
-One file, nothing else to install. For other systems replace the last part of the address:
+One file, nothing else to install: Linux on Intel or AMD, glibc 2.17 or newer, the reference
+platform, where results are identical to the original. On other systems build it from
+source, which needs a Rust toolchain and a minute:
 
-| System | File | Results |
-|---|---|---|
-| Linux, Intel or AMD (glibc 2.17 or newer) | `ldsc_fast-x86_64-linux` | identical to the original (the reference platform) |
-| Linux, arm64 (glibc 2.17 or newer) | `ldsc_fast-aarch64-linux` | identical to the reference |
-| macOS 11 or newer, Apple silicon | `ldsc_fast-arm64-macos` | identical to the reference |
-| Windows 10 or newer, x86-64 | `ldsc_fast-x86_64-windows.exe` | identical to the reference |
+```bash
+git clone https://github.com/fast-genetics/ldsc_fast && cd ldsc_fast
+cargo build --release && target/release/ldsc_fast selftest
+```
 
-`selftest` runs five bundled calls and compares every byte they write. On macOS, a file
-downloaded with a browser first needs `xattr -d com.apple.quarantine ldsc_fast-arm64-macos`.
-Containers: `apptainer pull docker://ghcr.io/fast-genetics/ldsc_fast:latest` (or
-`docker run ghcr.io/fast-genetics/ldsc_fast:latest`), or the `.sif` file of the release.
-From source: `./build.sh` (needs a Rust toolchain).
+| System | Results |
+|---|---|
+| Linux, arm64 | expected identical to the reference; `selftest` checks it on your machine |
+| macOS on Apple silicon | identical to the reference (the whole answer key, run once on 3 December 2026) |
+| Windows, x86-64 | expected identical to the reference; `selftest` checks it on your machine |
+
+`selftest` runs five bundled calls and compares every byte they write; `cargo test --release`
+runs the whole answer key. Containers: `docker run ghcr.io/fast-genetics/ldsc_fast:latest`
+(or `apptainer pull docker://ghcr.io/fast-genetics/ldsc_fast:latest`), or the Apptainer
+image of the release, `ldsc_fast-X.Y.Z-x86_64.sif`.
 
 ## Quick start
 
@@ -95,10 +100,11 @@ files exactly, errors included, for reproducing or continuing an existing analys
 
 This is the exact mode on Linux x86-64, the reference platform, where "the same" means the
 same bytes in every file (a `.gz` file is compared decompressed, and the two lines of a log
-that hold the time are left out). The other three platforms are tested for every release
-against the same stored output and are identical too, because ldsc_fast takes nothing from
-the machine: the sums, the linear algebra, the special functions and the reading and
-printing of numbers come with it (from fast_core). Every row can be reproduced from public
+that hold the time are left out). On other platforms the same bytes are expected, because ldsc_fast takes nothing from the
+machine: the sums, the linear algebra, the special functions and the reading and printing
+of numbers come with it (from fast_core, which is tested on all four platforms), and the
+vector code of the LD scores has a portable path that the tests run too. No workflow of
+this repository runs on those platforms; `selftest` checks a build where it is made. Every row can be reproduced from public
 or synthetic data: [docs/VALIDATION.md](docs/VALIDATION.md).
 
 **Which original.** CBIIT/ldsc at commit `128f996` with Python 3.13, numpy 2.4.3, pandas
