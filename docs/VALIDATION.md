@@ -80,11 +80,26 @@ a Python traceback the first line and the line with the error are kept (ldsc_fas
 `Traceback (most recent call last):` and `ErrorClass: message`, without stack lines).
 
 **Platforms.** Linux x86-64 is the reference platform, and everything above was run there.
-The binaries for Linux arm64, macOS arm64 and Windows x86-64 are built and tested natively
-for every release (`release.yml`): the whole bundled key and `selftest` must give the
-reference's bytes there too. No tolerance is needed: nothing is taken from the platform's
-maths library, and the summation, linear algebra, special functions and number formatting
-are fast_core's portable code. Every reported number is identical on all four platforms.
+A release holds the binary for it; on Linux arm64, macOS and Windows ldsc_fast is built from
+source. What is known about those platforms:
+
+* Nothing is taken from the platform's maths library: the summation, linear algebra,
+  special functions and number formatting are fast_core's portable code, which fast_core
+  tests on all four platforms before each of its releases.
+* What ldsc_fast has of its own that depends on the processor is the vector code of the LD
+  scores (AVX2). It has a portable path beside it, and the tests run that path on Linux
+  x86-64 behind a switch (`LDSC_FAST_NO_AVX2=1`): the 58 LD score calls of the key in exact
+  mode, and in the default mode through its three kernels (tables with vector instructions,
+  tables without, pair by pair), give the original's bytes. Chromosome 22 of the public
+  campaign through the portable path gives the original's file in both modes.
+* `cargo check --release --tests` passes for the Linux arm64, macOS arm64 and Windows x86-64
+  targets.
+* No workflow of this repository runs on those platforms. That is weaker than running the
+  tests there. One run did, on 3 December 2026, before the organisation stopped such runs:
+  on macOS arm64 the whole bundled key and `selftest` gave the reference's bytes; the Linux
+  arm64 and Windows jobs of that run were cancelled before they finished.
+* `selftest` (five calls, every byte) and `cargo test --release` (the whole key) check a
+  build on the machine where it is made.
 
 ## The bundled answer key
 

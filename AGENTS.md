@@ -21,11 +21,11 @@ Python 3 version of bulik/ldsc) that takes the same options and writes the same 
 
 ### Getting it
 
-One file, nothing else to install: the release file for your platform from
-<https://github.com/fast-genetics/ldsc_fast/releases/latest> (`ldsc_fast-x86_64-linux`,
-`-aarch64-linux`, `-arm64-macos`, `-x86_64-windows.exe`), or
-`apptainer pull docker://ghcr.io/fast-genetics/ldsc_fast:latest`. Check it with
-`ldsc_fast selftest`.
+On Linux x86-64 one file, nothing else to install: `ldsc_fast-x86_64-linux` from
+<https://github.com/fast-genetics/ldsc_fast/releases/latest>, or the Apptainer image of the
+release, or `apptainer pull docker://ghcr.io/fast-genetics/ldsc_fast:latest`. On Linux
+arm64, macOS and Windows build it from source: `cargo build --release` in a clone of the
+repository (a Rust toolchain is all it needs). Check it with `ldsc_fast selftest`.
 
 ### Commands
 
@@ -82,6 +82,13 @@ Everything else is the same in both modes. `docs/LDSC_NOTES.md` has the details.
   `.frq` files of `--frqfile-chr` unless `--not-M-5-50`.
 * LD scores computed with other windows, panels or MAF filters are other numbers; identity
   is with the original on the same input.
+* **A p-value stored as 0** (below 4.9e-324 in a table of a very large study):
+  `munge-sumstats` removes these SNPs, as the original does, and counts them in the log
+  (`Removed n SNPs with out-of-bounds p-values`). They are the strongest SNPs of the study.
+  `--h2` removes them later anyway (chi-square cut-off); `--rg` has no cut-off unless
+  `--chisq-max` is given. Tell the user when the count is not 0. Nothing else in ldsc_fast
+  reads a p-value. See docs/LDSC_NOTES.md; whether the default mode should keep them is an
+  open decision.
 
 ### Do not
 
@@ -137,11 +144,17 @@ Rules:
   (`apptainer exec --bind $PWD ldsc_original.sif /opt/ref/bin/python validation/golden/make_golden.py tests/golden`),
   and commit data and expected output together. Synthetic data only.
 * **CI minutes:** no budget; count them at a release with `ci_minutes.sh` of the port-tool
-  skill and report the number. `ci.yml` runs once per pull request and on main;
-  `release.yml` builds the four platforms on a tag or by hand.
-* **Releasing:** tag `vX.Y.Z` on a commit of main that CI has tested; `release.yml` attaches
-  the four binaries and pushes the Docker image; then build the Apptainer image locally from
-  a clean checkout of the tag (`container/ldsc_fast.def`) and attach it.
+  skill and report the number. `ci.yml` runs once per pull request and on main.
+  No workflow runs on macOS, Windows or Linux arm64.
+* **Releasing:** merge a pull request that raises `version` in `Cargo.toml` and adds
+  `docs/releases/vX.Y.Z.md`. `release.yml` then builds and tests the Linux x86-64 binary and
+  the Apptainer image, tags the commit, publishes the release and pushes the Docker image.
+  Nobody makes a tag or an image by hand. Started by hand, it builds and tests and
+  publishes nothing.
+* **Platform-specific code** (the AVX2 kernels of `src/ldscore.rs`) keeps a portable path
+  beside it, which `cargo test` runs behind `LDSC_FAST_NO_AVX2=1`; before a release also
+  run `cargo check --release --tests --target` for `aarch64-unknown-linux-gnu`,
+  `aarch64-apple-darwin` and `x86_64-pc-windows-msvc`.
 * Commit authors must not carry a machine's user or host name.
 * The rules for contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
