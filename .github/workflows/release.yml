@@ -1,0 +1,137 @@
+# Release of a fast-genetics tool: copy to .github/workflows/release.yml and replace TOOL.
+#
+# On a version tag (v1.2.3): build and test the binary natively on each platform, attach the
+# binaries and their checksums to a GitHub release, and publish the Docker image
+# ghcr.io/<owner>/<tool>:<version> (and :latest). The Apptainer image is not built here: it is
+# built locally and attached to the release afterwards (see the port-tool skill, step 9).
+#
+# On demand (Actions tab, or
+#   gh api -X POST repos/fast-genetics/ldsc_fast/actions/workflows/release.yml/dispatches -f ref=BRANCH):
+# the same builds and tests, nothing published. Use it before tagging a change that touches
+# platform-specific code.
+#
+# Platforms: Linux x86-64 is the reference platform (exact mode identical to the original).
+# Linux arm64, macOS arm64 and Windows x86-64 run the bundled cases with the tolerance of the
+# skill. Minutes: a macOS job is billed ten times its length, a Windows job twice, which is
+# why these builds run here and not in ci.yml. If the repository cannot use the
+# ubuntu-24.04-arm runner, that job waits for a runner and is cancelled after a day without
+# cost; build it under QEMU instead (docker/setup-qemu-action with the same image).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  TOOL: ldsc_fast
+  CARGO_TERM_COLOR: never
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - platform: x86_64-linux
+            os: ubuntu-latest
+            image: quay.io/pypa/manylinux2014_x86_64
+          - platform: aarch64-linux
+            os: ubuntu-24.04-arm
+            image: quay.io/pypa/manylinux2014_aarch64
+          - platform: arm64-macos
+            os: macos-15
+          - platform: x86_64-windows
+            os: windows-latest
+            ext: .exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - name: Keep the bundled files byte for byte on Windows (no CRLF conversion)
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Name of the release file
+        run: echo "ASSET=$TOOL-${{ matrix.platform }}${{ matrix.ext }}" >> "$GITHUB_ENV"
+
+      - name: Linux, in manylinux2014 (glibc 2.17), linked to the system maths library on purpose
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD":/src -w /src ${{ matrix.image }} bash -euc '
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+            . "$HOME/.cargo/env"
+            cargo test --release --locked -- --nocapture
+            cargo build --release --locked'
+          echo "newest glibc symbol needed:"
+          objdump -T target/release/$TOOL | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+          docker run --rm -v "$PWD/target/release":/dist ${{ matrix.image }} /dist/$TOOL selftest
+
+      - name: macOS and Windows, natively (the toolchain of rust-toolchain.toml)
+        if: runner.os != 'Linux'
+        run: |
+          cargo test --release --locked -- --nocapture
+          cargo build --release --locked
+
+      - name: Selftest on the runner
+        run: target/release/$TOOL${{ matrix.ext }} selftest
+
+      - name: Keep the binary for the release
+        run: |
+          mkdir dist
+          cp target/release/$TOOL${{ matrix.ext }} dist/$ASSET
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ASSET }}
+          path: dist/${{ env.ASSET }}
+          retention-days: 7
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Release with checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          for f in *; do sha256sum "$f" > "$f.sha256"; done
+          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" \
+            --title "$TOOL ${GITHUB_REF_NAME#v}" --generate-notes
+
+  container:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, check and push the image
+        run: |
+          IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$TOOL
+          V=${GITHUB_REF_NAME#v}
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -f container/Dockerfile -t $IMG:$V -t $IMG:latest \
+            --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY .
+          docker run --rm $IMG:$V selftest
+          # the registry sometimes drops a connection: try each push up to three times
+          push () { for i in 1 2 3; do docker push "$1" && return 0; sleep 20; done; return 1; }
+          push $IMG:$V
+          push $IMG:latest

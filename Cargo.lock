@@ -124,25 +124,25 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "fast_libm"
-version = "0.4.0"
+version = "0.5.0"
 
 [[package]]
 name = "fast_numpy"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "fast_libm",
 ]
 
 [[package]]
 name = "fast_pandas"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "fast_numpy",
 ]
 
 [[package]]
 name = "fast_scipy"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "fast_libm",
 ]

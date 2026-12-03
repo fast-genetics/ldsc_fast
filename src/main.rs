@@ -8,6 +8,7 @@ mod ldscore;
 mod log;
 mod munge;
 mod regress;
+mod selftest;
 mod show;
 mod sumstats;
 mod tbl;
@@ -96,6 +97,7 @@ fn main() {
     if argv.iter().any(|x| x == "--exact") { EXACT.store(true, std::sync::atomic::Ordering::Relaxed); argv.retain(|x| x != "--exact"); }
     let status = match argv.first().map(|s| s.as_str()) {
         Some("version") | Some("--version") => { println!("ldsc_fast {}", env!("CARGO_PKG_VERSION")); 0 }
+        Some("selftest") => selftest::run(),
         Some("munge-sumstats") => match Args::parse(args::munge_specs(), &argv[1..]) {
             Err(e) => { eprintln!("munge_sumstats.py: error: {e}"); 2 }
             Ok(a) => munge::run(&a),

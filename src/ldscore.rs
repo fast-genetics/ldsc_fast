@@ -136,7 +136,7 @@ impl Bed {
         b = ((b as f64 / c as f64).ceil() * c as f64) as usize;
         if b > m { c = 1; b = m; }
         let mut l_a = 0usize;
-        let mut a_mat = self.next_snps(b);                          // n x b, column-major
+        let a_mat = self.next_snps(b);                              // n x b, column-major
         let mut b_mat: Vec<f64> = Vec::new();                       // n x c
         // rfunc[i, j] for i in A, j in B, row-major b x c. Every element is the sum over the
         // individuals, in their order, of a[l, i] * (b[l, j] / n), as the reference BLAS adds it.
@@ -169,39 +169,53 @@ impl Bed {
             b_mat = bm;
         }
         let b0 = b;
+        let (mut a_buf, mut a_off) = (a_mat, 0usize);
         let md = c * (m / c);
         let end = if md != m { md + 1 } else { md };
+        let prof = std::env::var("LDSC_FAST_PROFILE").is_ok();
+        let (mut t_snps, mut t_cross, mut t_acc, mut t_shift) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
         let mut l_b = b0;
         while l_b < end {
+            let t0 = std::time::Instant::now();
             let old_b = b;
             b = block_sizes[l_b];
+            // A is kept as the columns a_off.. of a_buf: SNPs leave at the front and arrive at the
+            // back without the rest being copied each time
             if l_b > b0 && b > 0 {
                 // A = hstack((A[:, old_b - b + c:old_b], B))
                 let from = old_b + c - b;
-                let mut na = a_mat[from * n..old_b * n].to_vec();
-                na.extend_from_slice(&b_mat);
-                a_mat = na;
+                a_off += from;
+                a_buf.extend_from_slice(&b_mat);
                 l_a += old_b + c - b;
             } else if l_b == b0 && b > 0 {
-                a_mat = a_mat[(b0 - b) * n..b0 * n].to_vec();
+                a_off += b0 - b;
                 l_a = b0 - b;
             } else if b == 0 {
-                a_mat = Vec::new();
+                a_buf.clear();
+                a_off = 0;
                 l_a = l_b;
             }
+            if a_off > 4096 && a_off * n * 2 > a_buf.len() { a_buf.drain(..a_off * n); a_off = 0; }
+            let a_mat: &[f64] = &a_buf[a_off * n..(a_off + b) * n];
             if l_b == md { c = m - md; }
+            t_shift += t0.elapsed().as_secs_f64(); let t0 = std::time::Instant::now();
             b_mat = self.next_snps(c);
+            t_snps += t0.elapsed().as_secs_f64();
             let (p1, p2) = (zero_rows(l_a, b), zero_rows(l_b, c));
             if !(p1 && p2) {
-                let r = cross(&a_mat, b, &b_mat, c);
+                let t0 = std::time::Instant::now();
+                let r = cross(a_mat, b, &b_mat, c);
+                t_cross += t0.elapsed().as_secs_f64(); let t0 = std::time::Instant::now();
                 for i in 0..b { for a in 0..n_a { let mut s = 0.0f64; for k in 0..c { s += r[i * c + k] * annot[(l_b + k) * n_a + a]; } cor_sum[(l_a + i) * n_a + a] += s; } }
                 // cor_sum[l_B:l_B+c, :] += dot(annot[l_A:l_A+b, :].T, rfuncAB).T
                 for k in 0..c { for a in 0..n_a { let mut s = 0.0f64; for i in 0..b { s += annot[(l_a + i) * n_a + a] * r[i * c + k]; } cor_sum[(l_b + k) * n_a + a] += s; } }
                 let rbb = cross(&b_mat, c, &b_mat, c);
                 for i in 0..c { for a in 0..n_a { let mut s = 0.0f64; for k in 0..c { s += rbb[i * c + k] * annot[(l_b + k) * n_a + a]; } cor_sum[(l_b + i) * n_a + a] += s; } }
+                t_acc += t0.elapsed().as_secs_f64();
             }
             l_b += c;
         }
+        if prof { eprintln!("profile: shifting A {t_shift:.1} s, standardising {t_snps:.1} s, products {t_cross:.1} s, sums with annotations {t_acc:.1} s"); }
         Ok(cor_sum)
     }
 }
