@@ -65,6 +65,12 @@ the two lines changed.
   to the check, not the columns. `--rg` does check.
 * **`munge_sumstats.py`** runs most of its work inside a loop over the columns and returns in
   the first pass, so only the first column is checked for a repeated name.
+* **`make_annot.py` writes more rows than the `.bim` file has** when two SNPs share a
+  position (multi-allelic sites) inside an annotated region: it joins the SNPs with the
+  annotated positions on the position alone, so each of the two SNPs gets a row per SNP at
+  that position. The annotation file is then longer than the panel and no longer lines up
+  with it; `--l2 --thin-annot` does not notice. Reproduced as it is. On panels with one SNP
+  per position the files line up.
 * **`--extract` and `--keep` with a repeated id.** The positions kept come from a join, and
   an id that is twice in the list shifts every position after it.
 * **`--no-intercept` prints `1` and `0`, `--intercept-h2 1` prints `1.`:** an integer and a

@@ -174,6 +174,13 @@ def simulate():
                 if (i // 45) % 3 != 1: f.write(f"G{c}_{i}\n")
     with open(os.path.join(data, "cts.ldcts"), "w") as f:
         f.write("cell_zero\tdata/cell0.\ncell_one\tdata/cell1.\nboth\tdata/cell0.,data/cell1.\n")
+    # a set of annotations with a missing value in its .annot file: the overlap table then has empty fields
+    for c in (1, 2, 3):
+        for suf in (".l2.ldscore.gz", ".l2.M", ".l2.M_5_50"): shutil.copy(os.path.join(work, f"data/annot.{c}{suf}"), os.path.join(work, f"data/gap.{c}{suf}"))
+        t = gzip.open(os.path.join(data, f"annot.{c}.annot.gz"), "rt").read().split("\n")
+        if c == 3: r = t[7].split("\t"); r[5] = "NA"; t[7] = "\t".join(r)
+        with gzip.open(os.path.join(work, f"data/gap.{c}.annot.gz"), "wt") as g: g.write("\n".join(t))
+        for suf in (".l2.ldscore.gz", ".l2.M", ".l2.M_5_50", ".annot.gz"): shutil.copy(os.path.join(work, f"data/gap.{c}{suf}"), os.path.join(data, f"gap.{c}{suf}"))      # inputs of the tests too
     for f in ("ss", "regions.bed", "genes.txt", "gene_coord.txt", "cts.ldcts"):
         s, t = os.path.join(data, f), os.path.join(work, "data", f)
         shutil.copytree(s, t) if os.path.isdir(s) else shutil.copy(s, t)
@@ -200,6 +207,7 @@ for name, a in [
     ("part_liab", "--h2 data/ss/C.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --samp-prev 0.3 --pop-prev 0.01"),
     ("part_int", "--h2 data/ss/A.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --intercept-h2 1 --chisq-max 9"),
     ("part_big", "--h2 data/ss/big.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w."),
+    ("part_gap", "--h2 data/ss/A.sumstats.gz --ref-ld-chr data/gap. --w-ld-chr ld/w. --overlap-annot --not-M-5-50 --print-coefficients"),
     ("bins", "--h2 data/ss/A.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w."), ("bins_overlap", "--h2 data/ss/B.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w. --overlap-annot --not-M-5-50 --print-coefficients"),
     ("pq", "--h2 data/ss/A.sumstats.gz --ref-ld ld/v_pq --w-ld ld/w.3"), ("cts_ld", "--h2 data/ss/A.sumstats.gz --ref-ld ld/v_cts_two --w-ld ld/w.3"),
     ("err_no_w", "--h2 data/ss/A.sumstats.gz --ref-ld-chr ld/base."), ("err_both_ref", f"--h2 data/ss/A.sumstats.gz {R} --ref-ld ld/base.3"), ("err_prev", f"--h2 data/ss/A.sumstats.gz {R} --samp-prev 0.3"),

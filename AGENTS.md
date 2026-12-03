@@ -95,7 +95,7 @@ Everything else is the same in both modes. `docs/LDSC_NOTES.md` has the details.
 
 ```bash
 ./build.sh                      # target/release/ldsc_fast -> bin/ldsc_fast, then selftest
-cargo test --release            # the bundled answer key (tests/golden): 195 calls, every byte
+cargo test --release            # the bundled answer key (tests/golden): 196 calls, every byte
 LDSC_FAST_ONLY=rg_ cargo test --release      # only the calls whose name starts with rg_
 python3 validation/golden/run_port.py target/release/ldsc_fast tests/golden /tmp/work h2_    # the same, with the first differing line of each file
 ```

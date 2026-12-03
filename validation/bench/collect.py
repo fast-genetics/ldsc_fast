@@ -10,13 +10,19 @@ by validation/sampled.py, whose rows "LABEL end WALL CPU PEAK_MB" are the totals
 import csv, glob, os, sys
 res, out = sys.argv[1:3]
 rows = []
+# Where a stage was timed again with a newer build of ldsc_fast, the newer file is taken for ldsc_fast
+# (usage4_*, usage5.tsv) and the first one for the original only.
+def newest(stage, name):
+    return any(os.path.exists(os.path.join(res, stage, n)) for n in ("usage5.tsv",)) and name == "usage.tsv"
 for f in sorted(glob.glob(os.path.join(res, "*", "usage*.tsv"))):
-    stage = os.path.basename(os.path.dirname(f))
+    stage, name = os.path.basename(os.path.dirname(f)), os.path.basename(f)
+    if stage == "l2" and name == "usage_default.tsv" and os.path.exists(os.path.join(res, stage, "usage4_default.tsv")): continue
     for line in open(f):
         t = line.rstrip("\n").split("\t")
         if len(t) >= 5 and t[1] == "end":
             label = t[0]
             prog = "original" if "orig" in label.split("_")[:2] else "ldsc_fast --exact" if "exact" in label.split("_")[:2] else "ldsc_fast"
+            if prog != "original" and newest(stage, name) and not label.startswith(("l2_", "annot_", "cts_")): continue
             rows.append((stage, label, prog, float(t[2]), float(t[3]), float(t[4])))
 with open(out, "w") as f:
     f.write("stage\trun\tprogram\twall_s\tcpu_s\tpeak_mb\n")

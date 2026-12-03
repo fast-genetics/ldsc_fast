@@ -87,6 +87,7 @@ h2_part_single	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld data/annot.3 --w-ld ld/w
 h2_part_liab	ldsc	--h2 data/ss/C.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --samp-prev 0.3 --pop-prev 0.01 --out h2/part_liab	0
 h2_part_int	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --intercept-h2 1 --chisq-max 9 --out h2/part_int	0
 h2_part_big	ldsc	--h2 data/ss/big.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --out h2/part_big	0
+h2_part_gap	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld-chr data/gap. --w-ld-chr ld/w. --overlap-annot --not-M-5-50 --print-coefficients --out h2/part_gap	0
 h2_bins	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w. --out h2/bins	0
 h2_bins_overlap	ldsc	--h2 data/ss/B.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w. --overlap-annot --not-M-5-50 --print-coefficients --out h2/bins_overlap	0
 h2_pq	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld ld/v_pq --w-ld ld/w.3 --out h2/pq	0

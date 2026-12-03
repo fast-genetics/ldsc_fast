@@ -427,11 +427,12 @@ fn overlap_output(h: &LdReg, names: &[String], overlap: &Mat, m_annot: &[f64], m
         let row: Vec<f64> = (0..p).map(|k| { let mut t = 0.0f64; for j in 0..p { t += diff.at(i, j) * h.coef_cov.at(j, k); } t }).collect();
         let mut t = 0.0f64; for k in 0..p { t += row[k] * diff.at(i, k); } t.sqrt()
     }).collect();
-    let diff_p: Vec<String> = (0..p).map(|i| if diff_se[i] == 0.0 { "NA".to_string() } else { repr_float(2.0 * fast_scipy::t_sf((diff_est[i] / diff_se[i]).abs(), h.n_blocks as f64)) }).collect();
+    let diff_p: Vec<String> = (0..p).map(|i| if diff_se[i] == 0.0 { "NA".to_string() } else { let v = 2.0 * fast_scipy::t_sf((diff_est[i] / diff_se[i]).abs(), h.n_blocks as f64); if v.is_nan() { String::new() } else { repr_float(v) } }).collect();
     let mut head = vec!["Category", "Prop._SNPs", "Prop._h2", "Prop._h2_std_error", "Enrichment", "Enrichment_std_error", "Enrichment_p"];
     if print_coefficients { head.extend(["Coefficient", "Coefficient_std_error", "Coefficient_z-score"]); }
     let mut t = format!("{}\n", head.join("\t"));
-    let r = repr_float;
+    // to_csv writes a missing value as an empty field
+    let r = |x: f64| if x.is_nan() { String::new() } else { repr_float(x) };
     for i in 0..p {
         let mut f = vec![names[i].clone(), r(prop_m[i]), r(prop_hsq[i]), r(se[i]), r(enrichment[i]), r(enrichment_se[i]), diff_p[i].clone()];
         if print_coefficients { f.extend([r(h.coef[i]), r(h.coef_se[i]), r(h.coef[i] / h.coef_se[i])]); }
@@ -636,7 +637,8 @@ pub fn cell_type_specific(a: &Args, log: &mut Logger) -> PyResult<()> {
     }
     let order = fast_pandas::stats::sort_order(&results.iter().map(|r| r.3).collect::<Vec<_>>());
     let mut text = String::from("Name\tCoefficient\tCoefficient_std_error\tCoefficient_P_value\n");
-    for &i in &order { let r = &results[i]; text.push_str(&format!("{}\t{}\t{}\t{}\n", r.0, repr_float(r.1), repr_float(r.2), repr_float(r.3))); }
+    let cell = |x: f64| if x.is_nan() { String::new() } else { repr_float(x) };
+    for &i in &order { let r = &results[i]; text.push_str(&format!("{}\t{}\t{}\t{}\n", r.0, cell(r.1), cell(r.2), cell(r.3))); }
     let out = a.str("--out").unwrap();
     write_text(&format!("{out}.cell_type_results.txt"), &text)?;
     log.log(&format!("Results printed to {out}.cell_type_results.txt"));
