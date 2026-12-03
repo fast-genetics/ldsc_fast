@@ -231,7 +231,7 @@ pub struct LdSumstats { pub m_annot: Vec<f64>, pub w_ld_cname: String, pub ref_l
 fn read_ld_sumstats(a: &Args, log: &mut Logger, fh: &str, alleles: bool) -> PyResult<LdSumstats> {
     let prof = std::env::var("LDSC_FAST_PROFILE").is_ok();
     let t0 = std::time::Instant::now();
-    let mut lap = |what: &str| { if prof { eprintln!("profile: {what} at {:.2} s", t0.elapsed().as_secs_f64()); } };
+    let lap = |what: &str| { if prof { eprintln!("profile: {what} at {:.2} s", t0.elapsed().as_secs_f64()); } };
     let sumstats = read_sumstats(log, fh, alleles, true)?;
     lap("summary statistics read");
     let ref_ld = match read_ld(a, log, "--ref-ld-chr", "--ref-ld", "reference panel LD Score")? { Ok(t) => t, Err(_) => return Err("TypeError: object of type 'ValueError' has no len()".into()) };

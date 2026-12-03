@@ -22,9 +22,9 @@ NAMES = {"orig": "ldsc, reference BLAS", "pip": "ldsc, pip (OpenBLAS)", "exact":
 ORDER = ["ldsc, reference BLAS", "ldsc, pip (OpenBLAS)", "ldsc_fast --exact", "ldsc_fast"]
 # (stage, file, the programs taken from it)
 SOURCES = [("l2", "usage_orig.tsv", {"orig"}), ("l2", "usage_pip.tsv", {"pip"}), ("l2", "usage8_exact.tsv", {"exact"}), ("l2", "usage7_default.tsv", {"default"}),
-           ("reg", "usage.tsv", {"orig"}), ("reg", "usage_pip.tsv", {"pip"}), ("reg", "usage5.tsv", {"exact", "default"}),
+           ("reg", "usage.tsv", {"orig"}), ("reg", "usage_pip.tsv", {"pip"}), ("reg", "usage9.tsv", {"exact", "default"}),
            ("part", "usage.tsv", {"annot"}),
-           ("part2", "usage.tsv", {"orig", "h2", "cts"}), ("part2", "usage8.tsv", {"exact", "default"}), ("part2", "usage_pip.tsv", {"pip"})]
+           ("part2", "usage.tsv", {"orig"}), ("part2", "usage8.tsv", {"exact", "default"}), ("part2", "usage9.tsv", {"exact", "default"}), ("part2", "usage_pip.tsv", {"pip"})]
 rows = []
 for stage, name, take in SOURCES:
     f = os.path.join(res, stage, name)
@@ -37,7 +37,6 @@ for stage, name, take in SOURCES:
         if kind is None: continue
         first = parts[0]
         if "annot" in take: ok = first == "annot"
-        elif stage == "part2" and name == "usage.tsv": ok = kind == "orig" or first in ("h2", "cts")
         else: ok = kind in take
         if ok: rows.append((stage, t[0], NAMES[kind], float(t[2]), float(t[3]), float(t[4])))
 with open(out, "w") as f:
