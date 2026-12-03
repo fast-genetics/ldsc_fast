@@ -83,40 +83,90 @@ fn gather(pi: &[u64], w: usize, nb: usize, t: &ChunkTables, acc: &mut [u32]) {
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2")]
 unsafe fn gather_avx2(pi: &[u64], w: usize, nb: usize, t: &ChunkTables, acc: &mut [u32]) {
+    // 16-bit sums hold up to 4 n: beyond that, and for very long chunks, the plain path
+    if t.groups * GB > 16000 { return gather(pi, w, nb, t, acc); }
+    match t.st / 4 {
+        1 => gather_avx2_n::<1>(pi, w, nb, t, acc),
+        2 => gather_avx2_n::<2>(pi, w, nb, t, acc),
+        3 => gather_avx2_n::<3>(pi, w, nb, t, acc),
+        4 => gather_avx2_n::<4>(pi, w, nb, t, acc),
+        _ => gather(pi, w, nb, t, acc),
+    }
+}
+/// For a chunk of up to 32 * NV SNPs. The number of registers is known when this is compiled,
+/// so the running sums stay in registers over the whole pass.
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+#[inline]
+unsafe fn gather_avx2_n<const NV: usize>(pi: &[u64], w: usize, nb: usize, t: &ChunkTables, acc: &mut [u32]) {
     use std::arch::x86_64::*;
     let (sub, per_word, st) = (1usize << GB, 64 / GB, t.st);
-    let nv = st / 4;
-    // 16-bit sums hold up to 4 n: beyond that, and for very long chunks, the plain path
-    if nv > 4 || t.groups * GB > 16000 { return gather(pi, w, nb, t, acc); }
-    let mut v = [_mm256_setzero_si256(); 4];
-    let mut wide = [_mm256_setzero_si256(); 8];             // 16 SNPs to a register
+    let mut wide = [[_mm256_setzero_si256(); 2]; NV];       // 16 SNPs to a register
     let g = t.g.as_ptr();
-    let mut pending = 0usize;
-    for grp in 0..t.groups {
-        let shift = GB * (grp % per_word);
-        let o = ((*pi.get_unchecked(grp / per_word) >> shift) & (sub as u64 - 1)) as usize;
-        let tw = ((*pi.get_unchecked(w + grp / per_word) >> shift) & (sub as u64 - 1)) as usize;
-        let base = grp * sub * st;
-        let (pa, pb) = (g.add(base + o * st) as *const __m256i, g.add(base + tw * st) as *const __m256i);
-        for k in 0..nv {
-            let x = _mm256_add_epi8(_mm256_loadu_si256(pa.add(k)), _mm256_loadu_si256(pb.add(k)));
-            *v.get_unchecked_mut(k) = _mm256_add_epi8(*v.get_unchecked(k), x);
-        }
-        pending += 1;
-        if pending == FLUSH || grp + 1 == t.groups {
-            for k in 0..nv {
-                let lo = _mm256_cvtepu8_epi16(_mm256_castsi256_si128(v[k]));
-                let hi = _mm256_cvtepu8_epi16(_mm256_extracti128_si256(v[k], 1));
-                wide[2 * k] = _mm256_add_epi16(wide[2 * k], lo);
-                wide[2 * k + 1] = _mm256_add_epi16(wide[2 * k + 1], hi);
-                v[k] = _mm256_setzero_si256();
+    let mut grp = 0usize;
+    while grp < t.groups {
+        let end = (grp + FLUSH).min(t.groups);
+        let mut v = [_mm256_setzero_si256(); NV];
+        // one word of each bit set, then its groups in turn
+        while grp < end {
+            let (mut wo, mut wt) = (*pi.get_unchecked(grp / per_word), *pi.get_unchecked(w + grp / per_word));
+            let first = grp % per_word;
+            wo >>= GB * first; wt >>= GB * first;
+            let stop = (grp - first + per_word).min(end);
+            while grp < stop {
+                let (o, tw) = ((wo & (sub as u64 - 1)) as usize, (wt & (sub as u64 - 1)) as usize);
+                wo >>= GB; wt >>= GB;
+                let row = g.add(grp * sub * st);
+                let (pa, pb) = (row.add(o * st) as *const __m256i, row.add(tw * st) as *const __m256i);
+                for k in 0..NV { v[k] = _mm256_add_epi8(v[k], _mm256_add_epi8(_mm256_loadu_si256(pa.add(k)), _mm256_loadu_si256(pb.add(k)))); }
+                grp += 1;
             }
-            pending = 0;
+        }
+        for k in 0..NV {
+            wide[k][0] = _mm256_add_epi16(wide[k][0], _mm256_cvtepu8_epi16(_mm256_castsi256_si128(v[k])));
+            wide[k][1] = _mm256_add_epi16(wide[k][1], _mm256_cvtepu8_epi16(_mm256_extracti128_si256(v[k], 1)));
         }
     }
     let mut out = [0u16; 128];
-    for k in 0..2 * nv { _mm256_storeu_si256(out.as_mut_ptr().add(16 * k) as *mut __m256i, wide[k]); }
+    for k in 0..NV { for h in 0..2 { _mm256_storeu_si256(out.as_mut_ptr().add(32 * k + 16 * h) as *mut __m256i, wide[k][h]); } }
     for j in 0..nb { acc[j] = out[j] as u32; }
+}
+
+/// From the sums of products to correlations, where no call is missing: the same operations
+/// in the same order for every pair, whatever the width of the registers.
+#[inline(always)]
+fn row_tail(row: &mut [f64], acc: &[u32], avg: &[f64], rden: &[f64], nai: f64, ri: f64, inv_n: f64) {
+    for (((r, &s), &a), &d) in row.iter_mut().zip(acc).zip(avg).zip(rden) { *r = (s as f64 - nai * a) * ri * d * inv_n; }
+}
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn row_tail_avx2(row: &mut [f64], acc: &[u32], avg: &[f64], rden: &[f64], nai: f64, ri: f64, inv_n: f64) { row_tail(row, acc, avg, rden, nai, ri, inv_n) }
+
+/// `out[i, a] += sum over k of r[i, k] * w[k, a]`, each sum over k in order (the row sums of
+/// `dot(r, w)`); four rows are carried at a time, which changes no sum.
+fn add_row_dots(out: &mut [f64], r: &[f64], nrow: usize, c: usize, w: &[f64], n_a: usize) {
+    if c == 0 { return; }
+    for a in 0..n_a {
+        let mut i = 0;
+        while i + 4 <= nrow {
+            let (r0, r1, r2, r3) = (&r[i * c..(i + 1) * c], &r[(i + 1) * c..(i + 2) * c], &r[(i + 2) * c..(i + 3) * c], &r[(i + 3) * c..(i + 4) * c]);
+            let (mut s0, mut s1, mut s2, mut s3) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+            for k in 0..c { let x = w[k * n_a + a]; s0 += r0[k] * x; s1 += r1[k] * x; s2 += r2[k] * x; s3 += r3[k] * x; }
+            out[i * n_a + a] += s0; out[(i + 1) * n_a + a] += s1; out[(i + 2) * n_a + a] += s2; out[(i + 3) * n_a + a] += s3;
+            i += 4;
+        }
+        while i < nrow { let mut s = 0.0f64; for k in 0..c { s += r[i * c + k] * w[k * n_a + a]; } out[i * n_a + a] += s; i += 1; }
+    }
+}
+/// `out[k, a] += sum over i of w[i, a] * r[i, k]`, each sum over i in order (the column sums):
+/// the rows of r are added one after the other to all columns at once.
+fn add_col_dots(out: &mut [f64], r: &[f64], nrow: usize, c: usize, w: &[f64], n_a: usize, tmp: &mut Vec<f64>) {
+    if c == 0 { return; }
+    for a in 0..n_a {
+        tmp.clear(); tmp.resize(c, 0.0);
+        for i in 0..nrow { let x = w[i * n_a + a]; for (t, &v) in tmp.iter_mut().zip(&r[i * c..(i + 1) * c]) { *t += x * v; } }
+        for k in 0..c { out[k * n_a + a] += tmp[k]; }
+    }
 }
 
 /// The lookup tables of one chunk of SNPs (see `Bed::chunk_tables`).
@@ -359,7 +409,9 @@ impl Bed {
             // the common case, without a branch: a few multiplications per pair
             let (avg, rden) = (&self.avg[first_b..first_b + nb], &self.rden[first_b..first_b + nb]);
             let nai = nf * ai;
-            for j in 0..nb { row[j] = (acc[j] as f64 - nai * avg[j]) * ri * rden[j] * inv_n; }
+            #[cfg(target_arch = "x86_64")]
+            { if avx2 { unsafe { row_tail_avx2(row, acc, avg, rden, nai, ri, inv_n) }; return; } }
+            row_tail(row, acc, avg, rden, nai, ri, inv_n);
             return;
         }
         for j in 0..nb {
@@ -498,7 +550,7 @@ impl Bed {
             let bm = if counts { Vec::new() } else { a_mat[l_b * n..(l_b + cc) * n].to_vec() };
             let r = if counts { cross_counts(0, b, l_b, cc) } else { cross(&a_mat, b, &bm, cc) };
             // cor_sum[l_A:l_A+b, :] += dot(rfuncAB, annot[l_B:l_B+c, :])
-            for i in 0..b { for a in 0..n_a { let mut s = 0.0f64; for k in 0..cc { s += r[i * cc + k] * annot[(l_b + k) * n_a + a]; } cor_sum[(l_a + i) * n_a + a] += s; } }
+            add_row_dots(&mut cor_sum[l_a * n_a..(l_a + b) * n_a], &r, b, cc, &annot[l_b * n_a..(l_b + cc) * n_a], n_a);
             b_mat = bm;
         }
         let b0 = b;
@@ -508,6 +560,7 @@ impl Bed {
         let prof = std::env::var("LDSC_FAST_PROFILE").is_ok();
         let (mut t_snps, mut t_cross, mut t_acc, mut t_shift) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
         let mut l_b = b0;
+        let mut tmp: Vec<f64> = Vec::new();
         while l_b < end {
             let t0 = std::time::Instant::now();
             let old_b = b;
@@ -539,11 +592,11 @@ impl Bed {
                 let t0 = std::time::Instant::now();
                 let r = if counts { cross_counts(l_a, b, l_b, c) } else { cross(a_mat, b, &b_mat, c) };
                 t_cross += t0.elapsed().as_secs_f64(); let t0 = std::time::Instant::now();
-                for i in 0..b { for a in 0..n_a { let mut s = 0.0f64; for k in 0..c { s += r[i * c + k] * annot[(l_b + k) * n_a + a]; } cor_sum[(l_a + i) * n_a + a] += s; } }
+                add_row_dots(&mut cor_sum[l_a * n_a..(l_a + b) * n_a], &r, b, c, &annot[l_b * n_a..(l_b + c) * n_a], n_a);
                 // cor_sum[l_B:l_B+c, :] += dot(annot[l_A:l_A+b, :].T, rfuncAB).T
-                for k in 0..c { for a in 0..n_a { let mut s = 0.0f64; for i in 0..b { s += annot[(l_a + i) * n_a + a] * r[i * c + k]; } cor_sum[(l_b + k) * n_a + a] += s; } }
+                add_col_dots(&mut cor_sum[l_b * n_a..(l_b + c) * n_a], &r, b, c, &annot[l_a * n_a..(l_a + b) * n_a], n_a, &mut tmp);
                 let rbb = if counts { cross_counts(l_b, c, l_b, c) } else { cross(&b_mat, c, &b_mat, c) };
-                for i in 0..c { for a in 0..n_a { let mut s = 0.0f64; for k in 0..c { s += rbb[i * c + k] * annot[(l_b + k) * n_a + a]; } cor_sum[(l_b + i) * n_a + a] += s; } }
+                add_row_dots(&mut cor_sum[l_b * n_a..(l_b + c) * n_a], &rbb, c, c, &annot[l_b * n_a..(l_b + c) * n_a], n_a);
                 t_acc += t0.elapsed().as_secs_f64();
             }
             l_b += c;
