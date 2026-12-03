@@ -127,23 +127,45 @@ struct ChunkTables { g: Vec<u64>, groups: usize, st: usize, all_complete: bool }
 unsafe fn and_count_popcnt(a: &[u64], b: &[u64]) -> u32 { let mut c = 0u32; for (x, y) in a.iter().zip(b) { c += (x & y).count_ones(); } c }
 fn and_count_plain(a: &[u64], b: &[u64]) -> u32 { let mut c = 0u32; for (x, y) in a.iter().zip(b) { c += (x & y).count_ones(); } c }
 /// `row[j] += a[l] * b[l, j]` for every individual l in order: one multiplication and one
-/// addition per element, never fused, so wider registers give the same bits.
+/// addition per element, never fused, so wider registers give the same bits. `st` is the
+/// length of a row of `bdiv` (the SNPs of the chunk, padded to a multiple of four).
 #[inline(always)]
-fn add_individuals_body(row: &mut [f64], ai: &[f64], bdiv: &[f64], nb: usize) {
+fn add_individuals_body(row: &mut [f64], ai: &[f64], bdiv: &[f64], st: usize) {
+    let nb = row.len();
     for (l, &x) in ai.iter().enumerate() {
-        let bl = &bdiv[l * nb..(l + 1) * nb];
+        let bl = &bdiv[l * st..l * st + nb];
         for (rj, &bj) in row.iter_mut().zip(bl) { *rj += x * bj; }
     }
 }
+/// The same with the running sums of up to 52 SNPs kept in 13 registers of 256 bits: the
+/// multiplication and the addition are separate instructions, in the same order per element.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2")]
-unsafe fn add_individuals_avx2(row: &mut [f64], ai: &[f64], bdiv: &[f64], nb: usize) { add_individuals_body(row, ai, bdiv, nb) }
+unsafe fn add_individuals_avx2(row: &mut [f64], ai: &[f64], bdiv: &[f64], st: usize) {
+    use std::arch::x86_64::*;
+    let nv = st / 4;
+    if nv > 13 || nv == 0 { return add_individuals_body(row, ai, bdiv, st); }
+    let mut acc = [_mm256_setzero_pd(); 13];
+    let b = bdiv.as_ptr();
+    macro_rules! pass { ($($k:literal)*) => {
+        for (l, &x) in ai.iter().enumerate() {
+            let xv = _mm256_set1_pd(x);
+            let p = b.add(l * st);
+            $( if $k < nv { acc[$k] = _mm256_add_pd(acc[$k], _mm256_mul_pd(xv, _mm256_loadu_pd(p.add(4 * $k)))); } )*
+        }
+    } }
+    pass!(0 1 2 3 4 5 6 7 8 9 10 11 12);
+    let mut out = [0.0f64; 52];
+    for k in 0..nv { _mm256_storeu_pd(out.as_mut_ptr().add(4 * k), acc[k]); }
+    // the sums started from zero: adding them to the row (zero as well) changes nothing but -0
+    for (rj, o) in row.iter_mut().zip(out.iter()) { *rj += *o; }
+}
 #[inline]
-fn add_individuals(row: &mut [f64], ai: &[f64], bdiv: &[f64], nb: usize, avx2: bool) {
+fn add_individuals(row: &mut [f64], ai: &[f64], bdiv: &[f64], st: usize, avx2: bool) {
     #[cfg(target_arch = "x86_64")]
-    { if avx2 { return unsafe { add_individuals_avx2(row, ai, bdiv, nb) }; } }
+    { if avx2 { return unsafe { add_individuals_avx2(row, ai, bdiv, st) }; } }
     let _ = avx2;
-    add_individuals_body(row, ai, bdiv, nb)
+    add_individuals_body(row, ai, bdiv, st)
 }
 /// The number of individuals in both sets.
 #[inline]
@@ -454,15 +476,19 @@ impl Bed {
             r
         };
         let cross = |a: &[f64], na: usize, bm: &[f64], nb: usize| -> Vec<f64> {
-            let mut bdiv = vec![0.0f64; n * nb];                    // individuals by SNPs of B
-            for j in 0..nb { for l in 0..n { bdiv[l * nb + j] = bm[j * n + l] / nf; } }
+            let st = nb.div_ceil(4) * 4;                            // a row of bdiv, padded to whole registers
+            let mut bdiv = vec![0.0f64; n * st];                    // individuals by SNPs of B
+            for j in 0..nb { for l in 0..n { bdiv[l * st + j] = bm[j * n + l] / nf; } }
             let mut r = vec![0.0f64; na * nb];
             if nb == 0 { return r; }
             use rayon::prelude::*;
-            r.par_chunks_mut(nb).enumerate().for_each(|(i, row)| {
-                let ai = &a[i * n..(i + 1) * n];
-                add_individuals(row, ai, &bdiv, nb, avx2);
-                for rj in row.iter_mut() { *rj = func(*rj); }
+            r.par_chunks_mut(nb * 16).enumerate().for_each(|(blk, rows)| {
+                for (k, row) in rows.chunks_mut(nb).enumerate() {
+                    let i = blk * 16 + k;
+                    let ai = &a[i * n..(i + 1) * n];
+                    add_individuals(row, ai, &bdiv, st, avx2);
+                    for rj in row.iter_mut() { *rj = func(*rj); }
+                }
             });
             r
         };
