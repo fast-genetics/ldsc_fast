@@ -27,6 +27,31 @@ pub fn key(c: &Col, i: usize) -> Key {
     match c { Col::Int(v) => Key::I(v[i]), Col::Float(v) => if v[i].is_nan() { Key::Na } else if v[i] == v[i].trunc() && v[i].abs() < 9e15 { Key::I(v[i] as i64) } else { Key::F(v[i].to_bits()) }, Col::Str(v) => match &v[i] { Some(s) => Key::S(s.clone()), None => Key::Na } }
 }
 
+/// The same without copying the text, for the joins over millions of names.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum KeyRef<'a> { I(i64), F(u64), S(&'a str), Na }
+pub fn key_ref(c: &Col, i: usize) -> KeyRef<'_> {
+    match c { Col::Int(v) => KeyRef::I(v[i]), Col::Float(v) => if v[i].is_nan() { KeyRef::Na } else if v[i] == v[i].trunc() && v[i].abs() < 9e15 { KeyRef::I(v[i] as i64) } else { KeyRef::F(v[i].to_bits()) }, Col::Str(v) => match &v[i] { Some(s) => KeyRef::S(s.as_str()), None => KeyRef::Na } }
+}
+/// A fast hash for those joins (the multiply-rotate hash of the Rust compiler).
+#[derive(Default, Clone, Copy)]
+pub struct Fx(u64);
+impl std::hash::Hasher for Fx {
+    fn finish(&self) -> u64 { self.0 }
+    fn write(&mut self, bytes: &[u8]) {
+        let mut h = self.0;
+        let mut ch = bytes.chunks_exact(8);
+        for c in &mut ch { h = (h.rotate_left(5) ^ u64::from_le_bytes(c.try_into().unwrap())).wrapping_mul(0x517c_c1b7_2722_0a95); }
+        for &b in ch.remainder() { h = (h.rotate_left(5) ^ b as u64).wrapping_mul(0x517c_c1b7_2722_0a95); }
+        self.0 = h;
+    }
+    fn write_u64(&mut self, x: u64) { self.0 = (self.0.rotate_left(5) ^ x).wrapping_mul(0x517c_c1b7_2722_0a95); }
+    fn write_usize(&mut self, x: usize) { self.write_u64(x as u64); }
+    fn write_u8(&mut self, x: u8) { self.write_u64(x as u64); }
+}
+pub type FxMap<K, V> = HashMap<K, V, std::hash::BuildHasherDefault<Fx>>;
+pub type FxSet<K> = std::collections::HashSet<K, std::hash::BuildHasherDefault<Fx>>;
+
 /// `__filter__(fname, noun, verb, merge_obj)`: the positions of a left join of the ids of
 /// the panel with the ids of the list. An id that is twice in the list is twice in the
 /// join, which shifts the positions after it, as in the original.

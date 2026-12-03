@@ -59,14 +59,16 @@ fn ps_sumstats(fh: &str, alleles: bool, dropna: bool) -> PyResult<Table> {
     let o = ReadOpts { header: true, usecols: Some(usecols), na_values: na(), as_str: vec!["SNP".into(), "A1".into(), "A2".into()], as_float: vec!["Z".into(), "N".into()], ..Default::default() };
     let r = ps_read_csv(fh, &o, fh.ends_with("gz") || fh.ends_with("bz2")).map_err(|e| if e.starts_with("ValueError: ") || e.starts_with("AttributeError: ") { format!("ValueError: Improperly formatted sumstats file: ('{}',)", e.split_once(": ").unwrap().1) } else { e })?;
     let x = expect_table(r, "dropna")?;
-    if dropna { let keep: Vec<usize> = (0..x.nrow()).filter(|&i| x.cols.iter().all(|c| !c.is_na(i))).collect(); return Ok(x.take(&keep)); }
+    if dropna { let keep: Vec<usize> = (0..x.nrow()).filter(|&i| x.cols.iter().all(|c| !c.is_na(i))).collect(); return Ok(x.into_rows(&keep)); }
     Ok(x)
 }
 
 fn drop_duplicates(t: &Table, col: &str) -> Table {
     let c = t.col(col);
-    let mut seen = std::collections::HashSet::new();
-    let keep: Vec<usize> = (0..t.nrow()).filter(|&i| seen.insert(key(c, i))).collect();
+    let mut seen: crate::l2::FxSet<crate::l2::KeyRef> = Default::default();
+    seen.reserve(t.nrow());
+    let keep: Vec<usize> = (0..t.nrow()).filter(|&i| seen.insert(crate::l2::key_ref(c, i))).collect();
+    if keep.len() == t.nrow() { return t.clone(); }
     t.take(&keep)
 }
 
@@ -176,12 +178,19 @@ fn pandas_var(v: &[f64]) -> f64 {
 /// `smart_merge(x, y)` on the column SNP: the rows of `x` that have a partner in `y`, in the
 /// order of `x`, with the columns of both.
 fn merge_on_snp(x: &Table, y: &Table) -> Table {
+    use crate::l2::{key_ref, FxMap, KeyRef};
     let ys = y.col("SNP");
-    let mut pos: HashMap<Key, Vec<usize>> = HashMap::new();
-    for i in 0..y.nrow() { let k = key(ys, i); if k != Key::Na { pos.entry(k).or_default().push(i); } }
+    // the first row of every name, and the rows that repeat a name (rare: both sides are without duplicates here)
+    let mut pos: FxMap<KeyRef, usize> = Default::default();
+    pos.reserve(y.nrow());
+    let mut more: FxMap<KeyRef, Vec<usize>> = Default::default();
+    for i in 0..y.nrow() { let k = key_ref(ys, i); if k != KeyRef::Na { if pos.contains_key(&k) { more.entry(k).or_default().push(i); } else { pos.insert(k, i); } } }
     let xs = x.col("SNP");
     let (mut ix, mut iy) = (Vec::new(), Vec::new());
-    for i in 0..x.nrow() { if let Some(js) = pos.get(&key(xs, i)) { for &j in js { ix.push(i); iy.push(j); } } }
+    for i in 0..x.nrow() {
+        let k = key_ref(xs, i);
+        if let Some(&j) = pos.get(&k) { ix.push(i); iy.push(j); if let Some(js) = more.get(&k) { for &j in js { ix.push(i); iy.push(j); } } }
+    }
     let mut out = x.take(&ix);
     let ysub = y.take(&iy);
     for (name, col) in ysub.names.iter().zip(ysub.cols) { if name != "SNP" { out.push(name, col); } }
@@ -218,9 +227,14 @@ pub struct LdSumstats { pub m_annot: Vec<f64>, pub w_ld_cname: String, pub ref_l
 
 /// `_read_ld_sumstats(args, log, fh, alleles, dropna)`.
 fn read_ld_sumstats(a: &Args, log: &mut Logger, fh: &str, alleles: bool) -> PyResult<LdSumstats> {
+    let prof = std::env::var("LDSC_FAST_PROFILE").is_ok();
+    let t0 = std::time::Instant::now();
+    let mut lap = |what: &str| { if prof { eprintln!("profile: {what} at {:.2} s", t0.elapsed().as_secs_f64()); } };
     let sumstats = read_sumstats(log, fh, alleles, true)?;
+    lap("summary statistics read");
     let ref_ld = match read_ld(a, log, "--ref-ld-chr", "--ref-ld", "reference panel LD Score")? { Ok(t) => t, Err(_) => return Err("TypeError: object of type 'ValueError' has no len()".into()) };
     log.log(&format!("Read reference panel LD Scores for {} SNPs.", ref_ld.nrow()));
+    lap("reference LD scores read");
     let n_annot = ref_ld.names.len() - 1;
     // _read_M
     let m_list: Vec<f64> = if a.truthy("--M") {
@@ -247,10 +261,15 @@ fn read_ld_sumstats(a: &Args, log: &mut Logger, fh: &str, alleles: bool) -> PyRe
     if w_ld.names.len() != 2 { return Err("ValueError: --w-ld may only have one LD Score column.".into()); }
     w_ld.names = vec!["SNP".into(), "LD_weights".into()];
     log.log(&format!("Read regression weight LD Scores for {} SNPs.", w_ld.nrow()));
-    let s = merge_and_log(log, &ref_kept, &sumstats, "reference panel LD")?;
-    let s = merge_and_log(log, &s, &w_ld, "regression SNP LD")?;
+    lap("weight LD scores read");
+    let s1 = merge_and_log(log, &ref_kept, &sumstats, "reference panel LD")?;
+    let ref_ld_cnames = ref_kept.names[1..].to_vec();
+    drop(sumstats); drop(ref_kept); drop(ref_ld);
+    let s = merge_and_log(log, &s1, &w_ld, "regression SNP LD")?;
+    drop(s1); drop(w_ld);
+    lap("merged");
     let w_ld_cname = s.names.last().unwrap().clone();
-    Ok(LdSumstats { m_annot, w_ld_cname, ref_ld_cnames: ref_kept.names[1..].to_vec(), sumstats: s })
+    Ok(LdSumstats { m_annot, w_ld_cname, ref_ld_cnames, sumstats: s })
 }
 
 fn warn_length(log: &mut Logger, n: usize) { if n < 200000 { log.log("WARNING: number of SNPs less than 200k; this is almost always bad."); } }
@@ -477,12 +496,15 @@ pub fn estimate_rg(a: &Args, log: &mut Logger) -> PyResult<()> {
             let other = match ps_sumstats(p2, true, false) { Ok(t) => t, Err(e) if e.contains("'NoneType' object has no attribute 'dropna'") => return Err("TypeError: object of type 'NoneType' has no len()".into()), Err(e) if e.contains("'str' object has no attribute 'dropna'") => { log.log(&format!("Read summary statistics for {} SNPs.", 0)); return Err(e); } Err(e) => return Err(e) };
             log.log(&format!("Read summary statistics for {} SNPs.", other.nrow()));
             let m = other.nrow();
-            let mut other = drop_duplicates(&other, "SNP");
+            let n_before = other.nrow();
+            let mut other = { let d = drop_duplicates(&other, "SNP"); drop(other); d };
+            let _ = n_before;
             if m > other.nrow() { log.log(&format!("Dropped {} SNPs with duplicated rs numbers.", m - other.nrow())); }
             for (from, to) in [("A1", "A1x"), ("A2", "A2x"), ("N", "N2"), ("Z", "Z2")] { if let Some(k) = other.pos(from) { other.names[k] = to.into(); } }
             let lp = merge_and_log(log, &sumstats, &other, "summary statistics")?;
+            drop(other);
             let keep: Vec<usize> = (0..lp.nrow()).filter(|&r| lp.cols.iter().all(|c| !c.is_na(r))).collect();
-            let mut lp = lp.take(&keep);
+            let mut lp = lp.into_rows(&keep);
             let alleles: Vec<String> = (0..lp.nrow()).map(|r| format!("{}{}{}{}", lp.col("A1").text(r), lp.col("A2").text(r), lp.col("A1x").text(r), lp.col("A2x").text(r))).collect();
             if !a.flag("--no-check-alleles") {
                 let ok: Vec<usize> = (0..lp.nrow()).filter(|&r| flip_alleles(&alleles[r]).is_some()).collect();
@@ -496,7 +518,7 @@ pub fn estimate_rg(a: &Args, log: &mut Logger) -> PyResult<()> {
                 let z2: Vec<f64> = lp.col("Z2").f64s().iter().zip(&alleles).map(|(z, x)| match flip_alleles(x) { Some(true) => z * -1.0, _ => z * 1.0 }).collect();
                 let k = lp.pos("Z2").unwrap();
                 lp.cols[k] = Col::Float(z2);
-                lp = lp.take(&ok);
+                lp = lp.into_rows(&ok);
             }
             for c in ["A1", "A1x", "A2", "A2x"] { lp.drop(c); }
             // _check_ld_condnum

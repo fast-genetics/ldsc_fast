@@ -187,7 +187,7 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
     // parse_dat
     log.log(&format!("Reading sumstats from {sumstats} into memory {chunksize} SNPs at a time."));
     let (info_min, maf_min) = (a.float("--info-min").unwrap(), a.float("--maf-min").unwrap());
-    let merge_keys: Option<std::collections::HashSet<Key>> = merge_alleles.as_ref().map(|(t, _)| (0..t.nrow()).map(|i| key(t.col("SNP"), i)).collect());
+    let merge_keys: Option<crate::l2::FxSet<crate::l2::KeyRef>> = merge_alleles.as_ref().map(|(t, _)| (0..t.nrow()).map(|i| crate::l2::key_ref(t.col("SNP"), i)).collect());
     let (mut tot_snps, mut drops) = (0usize, [0usize; 6]);       // NA, P, INFO, FRQ, A, MERGE
     let mut dat_list: Vec<Table> = Vec::new();
     for mut dat in chunks {
@@ -205,7 +205,7 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
         if let Some(keys) = &merge_keys {
             let old = ii.len();
             let snp = dat.col("SNP");
-            let m: Vec<usize> = (0..old).filter(|&i| keys.contains(&key(snp, i))).collect();
+            let m: Vec<usize> = (0..old).filter(|&i| keys.contains(&crate::l2::key_ref(snp, i))).collect();
             drops[5] += old - m.len();
             if m.is_empty() { continue; }
             dat = dat.take(&m);
@@ -266,9 +266,8 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
     log.log(&msg);
     if dat.nrow() == 0 { return Err("ValueError: After applying filters, no SNPs remain.".into()); }
     let old = dat.nrow();
-    let mut seen = std::collections::HashSet::new();
-    let keep: Vec<usize> = (0..old).filter(|&i| seen.insert(key(dat.col("SNP"), i))).collect();
-    dat = dat.take(&keep);
+    let keep: Vec<usize> = { let snp = dat.col("SNP"); let mut seen: crate::l2::FxSet<crate::l2::KeyRef> = Default::default(); seen.reserve(old); (0..old).filter(|&i| seen.insert(crate::l2::key_ref(snp, i))).collect() };
+    if keep.len() != old { dat = dat.take(&keep); }
     log.log(&format!("Removed {} SNPs with duplicated rs numbers ({} SNPs remain).", old - dat.nrow(), dat.nrow()));
     // process_n
     if dat.pos("N_CAS").is_some() && dat.pos("N_CON").is_some() {

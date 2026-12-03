@@ -26,6 +26,8 @@ impl Table {
     pub fn pos(&self, name: &str) -> Option<usize> { self.names.iter().position(|n| n == name) }
     pub fn col(&self, name: &str) -> &Col { &self.cols[self.pos(name).unwrap_or_else(|| panic!("no column {name}"))] }
     pub fn take(&self, idx: &[usize]) -> Table { Table { names: self.names.clone(), cols: self.cols.iter().map(|c| c.take(idx)).collect() } }
+    /// The rows `idx` of a table that is given up: nothing is copied when all rows stay in their order.
+    pub fn into_rows(self, idx: &[usize]) -> Table { if idx.len() == self.nrow() && idx.iter().enumerate().all(|(k, &i)| k == i) { self } else { self.take(idx) } }
     pub fn drop(&mut self, name: &str) { if let Some(k) = self.pos(name) { self.names.remove(k); self.cols.remove(k); } }
     pub fn push(&mut self, name: &str, c: Col) { self.names.push(name.to_string()); self.cols.push(c); }
 }
