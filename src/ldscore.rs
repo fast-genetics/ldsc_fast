@@ -138,12 +138,25 @@ impl Bed {
         let mut l_a = 0usize;
         let mut a_mat = self.next_snps(b);                          // n x b, column-major
         let mut b_mat: Vec<f64> = Vec::new();                       // n x c
-        let dot_cols = |a: &[f64], bdiv: &[f64]| -> f64 { let mut s = 0.0f64; for l in 0..n { s += a[l] * bdiv[l]; } s };
-        // rfunc[i, j] for i in A, j in B, row-major b x c
+        // rfunc[i, j] for i in A, j in B, row-major b x c. Every element is the sum over the
+        // individuals, in their order, of a[l, i] * (b[l, j] / n), as the reference BLAS adds it.
+        // The loops are arranged so that one individual is added to a whole row at a time (the
+        // order within each element is unchanged), and the rows are shared among the threads.
         let cross = |a: &[f64], na: usize, bm: &[f64], nb: usize| -> Vec<f64> {
-            let bdiv: Vec<f64> = bm.iter().map(|v| v / nf).collect();
+            let mut bdiv = vec![0.0f64; n * nb];                    // individuals by SNPs of B
+            for j in 0..nb { for l in 0..n { bdiv[l * nb + j] = bm[j * n + l] / nf; } }
             let mut r = vec![0.0f64; na * nb];
-            for i in 0..na { for j in 0..nb { r[i * nb + j] = func(dot_cols(&a[i * n..(i + 1) * n], &bdiv[j * n..(j + 1) * n])); } }
+            if nb == 0 { return r; }
+            use rayon::prelude::*;
+            r.par_chunks_mut(nb).enumerate().for_each(|(i, row)| {
+                let ai = &a[i * n..(i + 1) * n];
+                for l in 0..n {
+                    let x = ai[l];
+                    let bl = &bdiv[l * nb..(l + 1) * nb];
+                    for (rj, &bj) in row.iter_mut().zip(bl) { *rj += x * bj; }
+                }
+                for rj in row.iter_mut() { *rj = func(*rj); }
+            });
             r
         };
         let zero_rows = |lo: usize, k: usize| annot[lo * n_a..(lo + k) * n_a].iter().all(|&v| v == 0.0);
