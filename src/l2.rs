@@ -163,7 +163,7 @@ pub fn ldscore(a: &Args, log: &mut Logger) -> PyResult<()> {
     log.log(&format!("Read list of {n} individuals from {ind_file}"));
     let keep_indivs = match a.str("--keep") { Some(f) if !f.is_empty() => Some(filter(f, "individuals", "include", fam.col("IID"))?), _ => None };
     log.log(&format!("Reading genotypes from {array_file}"));
-    let (mut geno, filtered) = Bed::read(&array_file, m, n, keep_snps.as_deref(), keep_indivs.as_deref(), a.float("--maf"))?;
+    let (geno, filtered) = Bed::read(&array_file, m, n, keep_snps.as_deref(), keep_indivs.as_deref(), a.float("--maf"))?;
     for msg in &filtered.messages { println!("{msg}"); }
     if let Some(am) = annot.as_mut() { *am = am.take(&geno.kept_snps); }
     let winds = [a.truthy("--ld-wind-snps"), a.truthy("--ld-wind-kb"), a.truthy("--ld-wind-cm")];

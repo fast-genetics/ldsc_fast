@@ -29,6 +29,26 @@ pub struct Bed {
     pub freq: Vec<f64>,
     pub maf: Vec<f64>,
     current: usize,
+    /// For the default mode: per SNP three bit sets over the individuals (at least one copy,
+    /// two copies, called), then the mean and the divisor of its standardisation.
+    planes: Vec<u64>,
+    words: usize,
+    avg: Vec<f64>,
+    denom: Vec<f64>,
+    complete: Vec<bool>,
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "popcnt")]
+unsafe fn and_count_popcnt(a: &[u64], b: &[u64]) -> u32 { let mut c = 0u32; for (x, y) in a.iter().zip(b) { c += (x & y).count_ones(); } c }
+fn and_count_plain(a: &[u64], b: &[u64]) -> u32 { let mut c = 0u32; for (x, y) in a.iter().zip(b) { c += (x & y).count_ones(); } c }
+/// The number of individuals in both sets.
+#[inline]
+fn and_count(a: &[u64], b: &[u64], popcnt: bool) -> u32 {
+    #[cfg(target_arch = "x86_64")]
+    { if popcnt { return unsafe { and_count_popcnt(a, b) }; } }
+    let _ = popcnt;
+    and_count_plain(a, b)
 }
 
 /// What the original prints on standard output while it filters.
@@ -89,17 +109,80 @@ impl Bed {
         if m_poly == 0 { return Err("ValueError: After filtering, no SNPs remain".into()); }
         messages.push(format!("After filtering, {m_poly} SNPs remain"));
         let maf: Vec<f64> = freq.iter().map(|&f| f.min(1.0 - f)).collect();
-        Ok((Bed { geno, m: m_poly, n: n_new, kept_snps: kept, freq, maf, current: 0 }, Filtered { messages }))
+        let mut bed = Bed { geno, m: m_poly, n: n_new, kept_snps: kept, freq, maf, current: 0, planes: Vec::new(), words: 0, avg: Vec::new(), denom: Vec::new(), complete: Vec::new() };
+        if !crate::exact() { bed.build_planes(); }
+        Ok((bed, Filtered { messages }))
+    }
+
+    /// The mean of the called genotypes of SNP `j` and the divisor of its standardisation, as
+    /// `nextSNPs` computes them (the standard deviation after the missing calls took the mean).
+    fn mean_and_divisor(&self, j: usize, x: &mut [f64]) -> (f64, f64) {
+        let n = self.n;
+        let g = &self.geno[j * n..(j + 1) * n];
+        let present: Vec<f64> = g.iter().filter(|&&v| v != 9).map(|&v| v as f64).collect();
+        let avg = pairwise_sum(&present) / present.len() as f64;
+        for (xi, &v) in x.iter_mut().zip(g) { *xi = if v == 9 { avg } else { v as f64 }; }
+        let mean = pairwise_sum(x) / n as f64;
+        let var = pairwise_by(n, &|i| { let d = x[i] - mean; d * d }) / n as f64;
+        let mut denom = var.sqrt();
+        if denom == 0.0 { denom = 1.0; }
+        (avg, denom)
+    }
+
+    fn build_planes(&mut self) {
+        let (n, m) = (self.n, self.m);
+        let w = n.div_ceil(64);
+        self.words = w;
+        self.planes = vec![0u64; m * 3 * w];
+        let mut x = vec![0.0f64; n];
+        for j in 0..m {
+            let (avg, denom) = self.mean_and_divisor(j, &mut x);
+            self.avg.push(avg); self.denom.push(denom);
+            let g = &self.geno[j * n..(j + 1) * n];
+            let p = &mut self.planes[j * 3 * w..(j + 1) * 3 * w];
+            let mut all = true;
+            for (l, &v) in g.iter().enumerate() {
+                let bit = 1u64 << (l % 64);
+                if v == 9 { all = false; continue; }
+                p[2 * w + l / 64] |= bit;
+                if v >= 1 { p[l / 64] |= bit; }
+                if v == 2 { p[w + l / 64] |= bit; }
+            }
+            self.complete.push(all);
+        }
+    }
+
+    /// The correlation of the SNPs `i` and `j` from counts: the sum over the individuals of the
+    /// products of the two standardised genotypes, divided by n, written out in the counts of
+    /// the genotype pairs. The same quantity as the sum the exact mode takes, by another route.
+    #[inline]
+    fn corr_counts(&self, i: usize, j: usize, popcnt: bool) -> f64 {
+        let w = self.words;
+        let (pi, pj) = (&self.planes[i * 3 * w..(i + 1) * 3 * w], &self.planes[j * 3 * w..(j + 1) * 3 * w]);
+        let (oi, ti, ci) = (&pi[..w], &pi[w..2 * w], &pi[2 * w..]);
+        let (oj, tj, cj) = (&pj[..w], &pj[w..2 * w], &pj[2 * w..]);
+        let s = (and_count(oi, oj, popcnt) + and_count(oi, tj, popcnt) + and_count(ti, oj, popcnt) + and_count(ti, tj, popcnt)) as f64;
+        let (ai, aj) = (self.avg[i], self.avg[j]);
+        let num = if self.complete[i] && self.complete[j] {
+            s - self.n as f64 * ai * aj
+        } else {
+            let sgi = (and_count(oi, cj, popcnt) + and_count(ti, cj, popcnt)) as f64;
+            let sgj = (and_count(oj, ci, popcnt) + and_count(tj, ci, popcnt)) as f64;
+            let nij = and_count(ci, cj, popcnt) as f64;
+            s - aj * sgi - ai * sgj + ai * aj * nij
+        };
+        num / (self.denom[i] * self.denom[j]) / self.n as f64
     }
 
     /// `nextSNPs(b)`: the next `b` SNPs standardised, column after column (`n` values each):
     /// missing calls take the mean, then `(x - mean) / std`.
-    fn next_snps(&mut self, b: usize) -> Vec<f64> {
+    fn next_snps(&self, current: &mut usize, b: usize) -> Vec<f64> {
+        if !self.planes.is_empty() { *current += b; return Vec::new(); }
         let n = self.n;
         let mut y = vec![0.0f64; n * b];
         let mut x = vec![0.0f64; n];
         for j in 0..b {
-            let g = &self.geno[(self.current + j) * n..(self.current + j + 1) * n];
+            let g = &self.geno[(*current + j) * n..(*current + j + 1) * n];
             let present: Vec<f64> = g.iter().filter(|&&v| v != 9).map(|&v| v as f64).collect();
             let avg = pairwise_sum(&present) / present.len() as f64;
             for (xi, &v) in x.iter_mut().zip(g) { *xi = if v == 9 { avg } else { v as f64 }; }
@@ -110,14 +193,14 @@ impl Bed {
             if denom == 0.0 { denom = 1.0; }
             for (yi, &xi) in y[j * n..(j + 1) * n].iter_mut().zip(&x) { *yi = (xi - avg) / denom; }
         }
-        self.current += b;
+        *current += b;
         y
     }
 
     /// `ldScoreVarBlocks(block_left, c, annot)`: the LD scores of every SNP with every
     /// annotation (`annot`: m rows of `n_a` values, or None for one annotation of ones).
     /// Returns m rows of n_a values.
-    pub fn ld_score_var_blocks(&mut self, block_left: &[usize], c_in: usize, annot: Option<(&[f64], usize)>) -> Result<Vec<f64>, String> {
+    pub fn ld_score_var_blocks(&self, block_left: &[usize], c_in: usize, annot: Option<(&[f64], usize)>) -> Result<Vec<f64>, String> {
         let (m, n) = (self.m, self.n);
         let nf = n as f64;
         let denom = if n > 2 { (n - 2) as f64 } else { nf };
@@ -135,13 +218,28 @@ impl Bed {
         // (numpy.any(b) of the tuple of indices is false when the first such index is 0)
         b = ((b as f64 / c as f64).ceil() * c as f64) as usize;
         if b > m { c = 1; b = m; }
+        let mut current = self.current;
         let mut l_a = 0usize;
-        let a_mat = self.next_snps(b);                              // n x b, column-major
+        let a_mat = self.next_snps(&mut current, b);                              // n x b, column-major
         let mut b_mat: Vec<f64> = Vec::new();                       // n x c
         // rfunc[i, j] for i in A, j in B, row-major b x c. Every element is the sum over the
         // individuals, in their order, of a[l, i] * (b[l, j] / n), as the reference BLAS adds it.
         // The loops are arranged so that one individual is added to a whole row at a time (the
         // order within each element is unchanged), and the rows are shared among the threads.
+        let counts = !self.planes.is_empty();
+        #[cfg(target_arch = "x86_64")]
+        let popcnt = std::arch::is_x86_feature_detected!("popcnt");
+        #[cfg(not(target_arch = "x86_64"))]
+        let popcnt = false;
+        let this: &Bed = self;
+        // the default mode: the same b x c block from the counts of SNPs first_a.. and first_b..
+        let cross_counts = |first_a: usize, na: usize, first_b: usize, nb: usize| -> Vec<f64> {
+            let mut r = vec![0.0f64; na * nb];
+            if nb == 0 { return r; }
+            use rayon::prelude::*;
+            r.par_chunks_mut(nb).enumerate().for_each(|(i, row)| { for (j, rj) in row.iter_mut().enumerate() { *rj = func(this.corr_counts(first_a + i, first_b + j, popcnt)); } });
+            r
+        };
         let cross = |a: &[f64], na: usize, bm: &[f64], nb: usize| -> Vec<f64> {
             let mut bdiv = vec![0.0f64; n * nb];                    // individuals by SNPs of B
             for j in 0..nb { for l in 0..n { bdiv[l * nb + j] = bm[j * n + l] / nf; } }
@@ -162,8 +260,8 @@ impl Bed {
         let zero_rows = |lo: usize, k: usize| annot[lo * n_a..(lo + k) * n_a].iter().all(|&v| v == 0.0);
         for l_b in (0..b).step_by(c) {
             let cc = c.min(b - l_b);
-            let bm = a_mat[l_b * n..(l_b + cc) * n].to_vec();
-            let r = cross(&a_mat, b, &bm, cc);
+            let bm = if counts { Vec::new() } else { a_mat[l_b * n..(l_b + cc) * n].to_vec() };
+            let r = if counts { cross_counts(0, b, l_b, cc) } else { cross(&a_mat, b, &bm, cc) };
             // cor_sum[l_A:l_A+b, :] += dot(rfuncAB, annot[l_B:l_B+c, :])
             for i in 0..b { for a in 0..n_a { let mut s = 0.0f64; for k in 0..cc { s += r[i * cc + k] * annot[(l_b + k) * n_a + a]; } cor_sum[(l_a + i) * n_a + a] += s; } }
             b_mat = bm;
@@ -195,21 +293,21 @@ impl Bed {
                 a_off = 0;
                 l_a = l_b;
             }
-            if a_off > 4096 && a_off * n * 2 > a_buf.len() { a_buf.drain(..a_off * n); a_off = 0; }
-            let a_mat: &[f64] = &a_buf[a_off * n..(a_off + b) * n];
+            if !counts && a_off > 4096 && a_off * n * 2 > a_buf.len() { a_buf.drain(..a_off * n); a_off = 0; }
+            let a_mat: &[f64] = if counts { &[] } else { &a_buf[a_off * n..(a_off + b) * n] };
             if l_b == md { c = m - md; }
             t_shift += t0.elapsed().as_secs_f64(); let t0 = std::time::Instant::now();
-            b_mat = self.next_snps(c);
+            b_mat = self.next_snps(&mut current, c);
             t_snps += t0.elapsed().as_secs_f64();
             let (p1, p2) = (zero_rows(l_a, b), zero_rows(l_b, c));
             if !(p1 && p2) {
                 let t0 = std::time::Instant::now();
-                let r = cross(a_mat, b, &b_mat, c);
+                let r = if counts { cross_counts(l_a, b, l_b, c) } else { cross(a_mat, b, &b_mat, c) };
                 t_cross += t0.elapsed().as_secs_f64(); let t0 = std::time::Instant::now();
                 for i in 0..b { for a in 0..n_a { let mut s = 0.0f64; for k in 0..c { s += r[i * c + k] * annot[(l_b + k) * n_a + a]; } cor_sum[(l_a + i) * n_a + a] += s; } }
                 // cor_sum[l_B:l_B+c, :] += dot(annot[l_A:l_A+b, :].T, rfuncAB).T
                 for k in 0..c { for a in 0..n_a { let mut s = 0.0f64; for i in 0..b { s += annot[(l_a + i) * n_a + a] * r[i * c + k]; } cor_sum[(l_b + k) * n_a + a] += s; } }
-                let rbb = cross(&b_mat, c, &b_mat, c);
+                let rbb = if counts { cross_counts(l_b, c, l_b, c) } else { cross(&b_mat, c, &b_mat, c) };
                 for i in 0..c { for a in 0..n_a { let mut s = 0.0f64; for k in 0..c { s += rbb[i * c + k] * annot[(l_b + k) * n_a + a]; } cor_sum[(l_b + i) * n_a + a] += s; } }
                 t_acc += t0.elapsed().as_secs_f64();
             }
