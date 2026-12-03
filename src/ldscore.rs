@@ -434,7 +434,7 @@ impl Bed {
         // The loops are arranged so that one individual is added to a whole row at a time (the
         // order within each element is unchanged), and the rows are shared among the threads.
         #[cfg(target_arch = "x86_64")]
-        let avx2 = std::arch::is_x86_feature_detected!("avx2");
+        let avx2 = std::arch::is_x86_feature_detected!("avx2") && std::env::var("LDSC_FAST_NO_AVX2").is_err();
         #[cfg(not(target_arch = "x86_64"))]
         let avx2 = false;
         let counts = !self.planes.is_empty();
