@@ -1,0 +1,32 @@
+# Apptainer / Singularity image of ldsc_fast, built from source. From a clean checkout of a tag:
+#   apptainer build ldsc_fast-X.Y.Z-x86_64.sif container/ldsc_fast.def
+#   apptainer run ldsc_fast-X.Y.Z-x86_64.sif selftest
+Bootstrap: docker
+From: rust:1-bookworm
+Stage: build
+
+%files
+    Cargo.toml /src/Cargo.toml
+    Cargo.lock /src/Cargo.lock
+    src /src/src
+    tests/golden /src/tests/golden
+
+%post
+    cd /src && cargo build --release --locked
+
+Bootstrap: docker
+From: debian:bookworm-slim
+Stage: final
+
+%files from build
+    /src/target/release/ldsc_fast /usr/local/bin/ldsc_fast
+
+%test
+    ldsc_fast selftest
+
+%runscript
+    exec ldsc_fast "$@"
+
+%help
+    ldsc_fast: LD score regression, the numbers of ldsc (CBIIT/ldsc). The options of ldsc.py;
+    munge-sumstats and make-annot for munge_sumstats.py and make_annot.py; selftest; version.
