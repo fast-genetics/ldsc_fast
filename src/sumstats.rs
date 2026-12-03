@@ -40,7 +40,7 @@ pub enum Read { Table(Table), NoneValue, Text }
 fn ps_read_csv(fh: &str, o: &ReadOpts, compression_given: bool) -> PyResult<Read> {
     if fh.ends_with(".gz") {
         let bytes = match read_bytes(fh) { Ok(b) => b, Err(e) => { println!("An error occurred while reading the file {fh}: [Errno {}] {}: '{fh}'", e.raw_os_error().unwrap_or(2), crate::log::os_text(&e)); return Ok(Read::NoneValue); } };
-        match parse_table(&String::from_utf8_lossy(&bytes), o) {
+        match parse_table(&bytes, o) {
             Ok(t) => { if compression_given { println!("RuntimeWarning: compression has no effect when passing a non-binary object as input for file {fh}"); } Ok(Read::Table(t)) }
             Err(e) => { println!("An error occurred while reading the file {fh} with pandas: {}", e.split_once(": ").map(|x| x.1).unwrap_or(&e)); Ok(Read::Text) }
         }

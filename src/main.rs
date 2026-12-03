@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of ldsc_fast (https://github.com/fast-genetics/ldsc_fast). See LICENSE and THIRD_PARTY.md.
+mod annot;
 mod args;
 mod jackknife;
 mod l2;
 mod ldscore;
 mod log;
+mod munge;
 mod regress;
 mod show;
 mod sumstats;
@@ -90,6 +92,14 @@ fn main() {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let status = match argv.first().map(|s| s.as_str()) {
         Some("version") | Some("--version") => { println!("ldsc_fast {}", env!("CARGO_PKG_VERSION")); 0 }
+        Some("munge-sumstats") => match Args::parse(args::munge_specs(), &argv[1..]) {
+            Err(e) => { eprintln!("munge_sumstats.py: error: {e}"); 2 }
+            Ok(a) => munge::run(&a),
+        },
+        Some("make-annot") => match Args::parse(args::annot_specs(), &argv[1..]) {
+            Err(e) => { eprintln!("make_annot.py: error: {e}"); 2 }
+            Ok(a) => match annot::run(&a) { Ok(()) => 0, Err(e) => { eprintln!("{}", traceback(&e)); 1 } },
+        },
         _ => run_ldsc(&argv),
     };
     std::process::exit(status);

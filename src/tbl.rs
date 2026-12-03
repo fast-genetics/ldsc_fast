@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of ldsc_fast (https://github.com/fast-genetics/ldsc_fast). See LICENSE and THIRD_PARTY.md.
 //! Tables as the original holds them (pandas data frames): typed columns read from text.
-//! TEMPORARY reader: to be replaced by fast_pandas::io (the tokenizer, type inference and
-//! number parsing of pandas' read_csv).
+//! The reading is pandas' own (`fast_pandas::io`): its tokenizer, its type inference and its
+//! number parser, which is not correctly rounded.
 use crate::PyResult;
 use std::io::Read;
 
@@ -59,43 +59,56 @@ pub struct ReadOpts {
     pub sep: Option<char>,
 }
 
-const NA_DEFAULT: [&str; 17] = ["", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan", "1.#IND", "1.#QNAN", "<NA>", "N/A", "NA", "NULL", "NaN", "None", "n/a"];
-fn is_na(t: &str, extra: &[String]) -> bool { NA_DEFAULT.contains(&t) || t == "nan" || t == "null" || extra.iter().any(|e| e == t) }
-
-fn infer(tokens: Vec<String>, extra: &[String], force: u8) -> Col {
-    if force == 1 { return Col::Str(tokens.into_iter().map(|t| if is_na(&t, extra) { None } else { Some(t) }).collect()); }
-    if force == 0 && tokens.iter().all(|t| t.parse::<i64>().is_ok() && !t.starts_with('+')) && !tokens.is_empty() { return Col::Int(tokens.iter().map(|t| t.parse().unwrap()).collect()); }
-    let fl: Option<Vec<f64>> = tokens.iter().map(|t| if is_na(t, extra) { Some(f64::NAN) } else { match t.to_ascii_lowercase().as_str() { "inf" | "+inf" | "infinity" => Some(f64::INFINITY), "-inf" | "-infinity" => Some(f64::NEG_INFINITY), _ => if t.bytes().all(|c| c.is_ascii_digit() || b"+-.eE".contains(&c)) { t.parse::<f64>().ok() } else { None } } }).collect();
-    match fl { Some(v) => Col::Float(v), None => Col::Str(tokens.into_iter().map(|t| if is_na(&t, extra) { None } else { Some(t) }).collect()) }
+fn py_class(c: &fast_pandas::io::ErrorClass) -> &'static str {
+    use fast_pandas::io::ErrorClass::*;
+    match c { ParserError => "pandas.errors.ParserError", EmptyDataError => "pandas.errors.EmptyDataError", ValueError => "ValueError", UnicodeDecodeError => "UnicodeDecodeError", _ => "NotImplementedError" }
+}
+fn convert(f: fast_pandas::io::Frame) -> Table {
+    use fast_pandas::io::{Column, Obj};
+    let cols = f.cols.into_iter().map(|c| match c {
+        Column::Int(v) => Col::Int(v),
+        Column::UInt(v) => Col::Float(v.into_iter().map(|x| x as f64).collect()),
+        Column::Float(v) => Col::Float(v),
+        Column::Bool(v) => Col::Str(v.into_iter().map(|b| Some(if b { "True".to_string() } else { "False".to_string() })).collect()),
+        Column::Obj(v) => Col::Str(v.into_iter().map(|o| match o {
+            Obj::Str(s) => Some(s),
+            Obj::Float(x) if x.is_nan() => None,
+            Obj::Float(x) => Some(fast_numpy::text::repr_float(x)),
+            Obj::Int(x) => Some(x.to_string()),
+            Obj::UInt(x) => Some(x.to_string()),
+            Obj::Bool(b) => Some(if b { "True".to_string() } else { "False".to_string() }),
+        }).collect()),
+    }).collect();
+    Table { names: f.names, cols }
+}
+fn options(o: &ReadOpts) -> fast_pandas::io::ReadOptions {
+    use fast_pandas::io::{Dtype, Header, ReadOptions, Sep, Usecols};
+    let mut dtype: Vec<(String, Dtype)> = o.as_str.iter().map(|n| (n.clone(), Dtype::Str)).collect();
+    dtype.extend(o.as_float.iter().map(|n| (n.clone(), Dtype::Float64)));
+    ReadOptions {
+        sep: match o.sep { Some(c) => Sep::Char(c as u8), None => Sep::Whitespace },
+        header: if o.header { Header::Row0 } else { Header::None },
+        names: o.names.clone(),
+        usecols: match (&o.usecols, &o.usecols_pos) { (Some(n), _) => Some(Usecols::Names(n.clone())), (_, Some(p)) => Some(Usecols::Positions(p.clone())), _ => None },
+        na_values: if o.na_values.is_empty() { None } else { Some(o.na_values.clone()) },
+        dtype,
+        low_memory: true,
+    }
 }
 
-/// `pandas.read_csv(path, sep='\s+', ...)` of an already decompressed text.
-pub fn parse_table(text: &str, o: &ReadOpts) -> PyResult<Table> {
-    let split = |l: &str| -> Vec<String> { match o.sep { Some(c) => l.split(c).map(|s| s.to_string()).collect(), None => l.split_whitespace().map(|s| s.to_string()).collect() } };
-    let mut lines = text.lines().filter(|l| !l.trim().is_empty());
-    let mut rows: Vec<Vec<String>> = Vec::new();
-    let mut names: Vec<String> = Vec::new();
-    if o.header { match lines.next() { Some(h) => names = split(h), None => return Err("pandas.errors.EmptyDataError: No columns to parse from file".into()) } }
-    for l in lines { rows.push(split(l)); }
-    let ncol = if o.header { names.len() } else { rows.first().map(|r| r.len()).unwrap_or(0) };
-    if !o.header { names = (0..ncol).map(|i| i.to_string()).collect(); }
-    let keep: Vec<usize> = if let Some(u) = &o.usecols {
-        let missing: Vec<&String> = u.iter().filter(|n| !names.contains(n)).collect();
-        if !missing.is_empty() { return Err(format!("ValueError: Usecols do not match columns, columns expected but not found: [{}]", missing.iter().map(|m| format!("'{m}'")).collect::<Vec<_>>().join(", "))); }
-        (0..ncol).filter(|&i| u.contains(&names[i])).collect()
-    } else if let Some(u) = &o.usecols_pos { (0..ncol).filter(|i| u.contains(i)).collect() } else { (0..ncol).collect() };
-    let mut t = Table::default();
-    for (k, &i) in keep.iter().enumerate() {
-        let name = match &o.names { Some(n) => n[k].clone(), None => names[i].clone() };
-        let tokens: Vec<String> = rows.iter().map(|r| r.get(i).cloned().unwrap_or_default()).collect();
-        let force = if o.as_str.contains(&name) { 1 } else if o.as_float.contains(&name) { 2 } else { 0 };
-        let col = infer(tokens, &o.na_values, force);
-        if force == 2 { if let Col::Str(v) = &col { let bad = v.iter().flatten().next().cloned().unwrap_or_default(); return Err(format!("ValueError: could not convert string to float: '{bad}'")); } }
-        t.push(&name, col);
-    }
-    Ok(t)
+/// `pandas.read_csv` of an already decompressed text, through fast_pandas::io: the
+/// tokenizer, the types and the numbers of pandas.
+pub fn parse_table(bytes: &[u8], o: &ReadOpts) -> PyResult<Table> {
+    fast_pandas::io::read_csv(bytes, &options(o)).map(convert).map_err(|e| format!("{}: {}", py_class(&e.class), e.message))
+}
+/// `pandas.read_csv(..., iterator=True, chunksize=n)`: the chunks, each with its own types.
+pub fn parse_chunks(bytes: &[u8], o: &ReadOpts, chunksize: usize) -> PyResult<Vec<Table>> {
+    let it = fast_pandas::io::read_csv_chunks(bytes, &options(o), chunksize).map_err(|e| format!("{}: {}", py_class(&e.class), e.message))?;
+    let mut out = Vec::new();
+    for c in it { out.push(convert(c.map_err(|e| format!("{}: {}", py_class(&e.class), e.message))?)); }
+    Ok(out)
 }
 pub fn read_table(path: &str, o: &ReadOpts) -> PyResult<Table> {
     let b = read_bytes(path).map_err(|e| no_file(path, &e))?;
-    parse_table(&String::from_utf8_lossy(&b), o)
+    parse_table(&b, o)
 }
