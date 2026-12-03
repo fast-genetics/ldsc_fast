@@ -80,6 +80,11 @@ the two lines changed.
   after a line on standard output that names the file: the reader catches the first error.
 * **Messages on standard output only.** `RuntimeWarning: compression has no effect ...` and
   the counts of `--extract` and `--keep` are printed and not written to the log.
+* **The p-values of the `--rg` summary table have four decimals.** The table at the end of a
+  `--rg` log is printed with pandas' fixed format, so a p-value below 0.00005 reads
+  `0.0000`. The Python 2 version (bulik/ldsc 1.0.1 with its pandas) printed the same column
+  as `1.1056e-14`. The value is in the log above the table (`P: 1.1056e-14`) in both, and
+  that line is the one to read. Reproduced in both modes.
 * **A fit that the installation decides.** With numpy and scipy from pip the linear algebra
   is OpenBLAS, whose last digits depend on the processor; the reference installation uses
   the reference BLAS and LAPACK ([VALIDATION.md](VALIDATION.md)).
