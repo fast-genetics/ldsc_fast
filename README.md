@@ -1,0 +1,226 @@
+<h1 align="center">ldsc_fast</h1>
+
+<p align="center"><b>LD score regression: LD scores, heritability, genetic correlation.<br>The output of <code>ldsc</code>, byte for byte, with 6.9× less CPU time for LD scores.</b></p>
+
+<p align="center">
+  <a href="https://github.com/fast-genetics/ldsc_fast/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/fast-genetics/ldsc_fast?color=2a78d6"></a>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-2a78d6"></a>
+  <a href="#install"><img alt="platform" src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-59636e"></a>
+  <a href="docs/VALIDATION.md"><img alt="validated" src="https://img.shields.io/badge/validated-196%20calls%20%2B%2011.3M%20LD%20scores%2C%200%20different-1baf7a"></a>
+</p>
+
+| 6.9× | 0 of 11,344,198 | 1 file |
+|:---:|:---:|:---:|
+| less CPU time for the LD scores of a genome than ldsc installed with pip (30× less than ldsc on the reference BLAS) | LD scores differ from ldsc | no Python, no packages; Linux, macOS, Windows |
+
+ldsc_fast is a rewrite in Rust of LDSC, the standard tool for SNP heritability, partitioned
+heritability and genetic correlation from GWAS summary statistics: `ldsc.py`,
+`munge_sumstats.py` and `make_annot.py`. It takes the same options and writes the same
+files. It does not change the method: in exact mode it repeats the original's arithmetic
+step for step, with NumPy's, SciPy's and pandas' own ways of adding, solving, reading and
+printing numbers, so the files are the same to the last byte.
+
+The original is [CBIIT/ldsc](https://github.com/CBIIT/ldsc), the maintained Python 3 version
+of [bulik/ldsc](https://github.com/bulik/ldsc). The time goes into LD scores: an hour of
+CPU time for a genome of this panel on one core, more with more people and with
+annotations, and the original has no option for a second core. ldsc_fast needs 9 minutes
+of CPU time for the same files, and uses all cores. A heritability or a genetic
+correlation of one trait takes the original seconds, and there the gain is smaller (2.4×
+for `--h2`, 1.8× for `--rg`, 4.8× for munging); what you gain there is one file instead of
+an installation of Python with pinned packages.
+
+`--exact` repeats the original's sums in the original's order and is as fast as the
+optimised BLAS under a pip installation (1.1×). The default mode computes the same
+correlations from genotype counts; on this campaign it wrote the same LD score files.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/speedup-dark.svg">
+  <img alt="CPU time of ldsc against ldsc_fast for the LD scores of the 22 autosomes of the 1000 Genomes European panel and for the regressions of four GWAS" src="docs/img/speedup-light.svg" width="760">
+</picture>
+
+<sub>CPU time (user plus system) of whole runs, one thread each, on the same machine and input; ldsc is the pip installation (numpy and scipy on OpenBLAS, one thread): LD scores of the 22 autosomes of the 1000 Genomes European panel (633 people, 11,344,198 SNPs, 1 Mb windows), and munging, heritability and genetic correlation of four public GWAS. Details and wall time: <a href="docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>.</sub>
+
+## Install
+
+```bash
+curl -L -o ldsc_fast https://github.com/fast-genetics/ldsc_fast/releases/latest/download/ldsc_fast-x86_64-linux
+chmod +x ldsc_fast && ./ldsc_fast selftest
+```
+
+One file, nothing else to install. For other systems replace the last part of the address:
+
+| System | File | Results |
+|---|---|---|
+| Linux, Intel or AMD (glibc 2.17 or newer) | `ldsc_fast-x86_64-linux` | identical to the original (the reference platform) |
+| Linux, arm64 (glibc 2.17 or newer) | `ldsc_fast-aarch64-linux` | identical to the reference |
+| macOS 11 or newer, Apple silicon | `ldsc_fast-arm64-macos` | identical to the reference |
+| Windows 10 or newer, x86-64 | `ldsc_fast-x86_64-windows.exe` | identical to the reference |
+
+`selftest` runs five bundled calls and compares every byte they write. On macOS, a file
+downloaded with a browser first needs `xattr -d com.apple.quarantine ldsc_fast-arm64-macos`.
+Containers: `apptainer pull docker://ghcr.io/fast-genetics/ldsc_fast:latest` (or
+`docker run ghcr.io/fast-genetics/ldsc_fast:latest`), or the `.sif` file of the release.
+From source: `./build.sh` (needs a Rust toolchain).
+
+## Quick start
+
+The command lines of the original, with the program name changed:
+
+```bash
+ldsc_fast --bfile panel.22 --l2 --ld-wind-cm 1 --out ld/base.22                         # ldsc.py --bfile ... --l2
+ldsc_fast munge-sumstats --sumstats gwas.txt.gz --merge-alleles w_hm3.snplist --out t1   # munge_sumstats.py
+ldsc_fast --h2 t1.sumstats.gz --ref-ld-chr ld/base. --w-ld-chr ld/weights. --out t1_h2   # ldsc.py --h2
+ldsc_fast --rg t1.sumstats.gz,t2.sumstats.gz --ref-ld-chr ld/base. --w-ld-chr ld/weights. --out t1_t2
+ldsc_fast make-annot --bed-file regions.bed --bimfile panel.22.bim --annot-file regions.22.annot.gz
+```
+
+It reads and writes the original's files (`.l2.ldscore.gz`, `.l2.M`, `.annot`, `.sumstats.gz`,
+the log), so it can be mixed with the original and with published LD scores. A runnable
+example is in [`examples/`](examples).
+
+By default ldsc_fast runs with the changes listed under
+[Errors of ldsc that are fixed here](#errors-that-are-fixed). `--exact` gives the original's
+files exactly, errors included, for reproducing or continuing an existing analysis.
+
+## Is it really the same?
+
+| What was compared with the original | How much | Different |
+|---|---:|---:|
+| Everything `ldsc.py`, `munge_sumstats.py` and `make_annot.py` write (standard output, log, every result file, exit status) on synthetic data, including the calls the original stops on | 196 calls | **0** |
+| LD scores of the 22 autosomes of the 1000 Genomes European panel, 1 Mb windows: the `.l2.ldscore.gz`, `.l2.M`, `.l2.M_5_50` files and the log with its summaries | 11,344,198 SNPs | **0** |
+| Munging of four public GWAS (LDL, triglycerides, total cholesterol, coronary artery disease) | 8 files | **0** |
+| Heritability of the four traits in four variants (two-step, constrained, liability scale), with covariances and jackknife delete values in full precision | 64 files | **0** |
+| Genetic correlation of the four traits, five calls | 23 files | **0** |
+| LD scores with annotations, partitioned heritability with `--overlap-annot`, `make_annot` | 26 files | **0** |
+
+This is the exact mode on Linux x86-64, the reference platform, where "the same" means the
+same bytes in every file (a `.gz` file is compared decompressed, and the two lines of a log
+that hold the time are left out). The other three platforms are tested for every release
+against the same stored output and are identical too, because ldsc_fast takes nothing from
+the machine: the sums, the linear algebra, the special functions and the reading and
+printing of numbers come with it (from fast_core). Every row can be reproduced from public
+or synthetic data: [docs/VALIDATION.md](docs/VALIDATION.md).
+
+**Which original.** CBIIT/ldsc at commit `128f996` with Python 3.13, numpy 2.4.3, pandas
+2.3.3 and scipy 1.15.0, numpy and scipy on the reference BLAS and LAPACK. With numpy and
+scipy from pip the linear algebra is OpenBLAS, whose last digits depend on the processor:
+on the machine used here the pip installation wrote the same LD scores (all 22 chromosomes),
+the same munged files and the same printed results as the reference installation, and its
+jackknife delete values and covariances, printed with 18 digits, differed from it by at
+most 3e-14 relative. It is also about four times faster than the reference installation on
+LD scores, and it is what most people run, so **the speeds on this page are against the
+pip installation**; the bytes are compared with the reference installation
+([docs/VALIDATION.md](docs/VALIDATION.md)).
+
+<a name="errors-that-are-fixed"></a>
+<details>
+<summary><b>Errors of ldsc that are fixed here</b></summary>
+
+**`--h2-cts` cannot run.** The cell-type analysis selects columns by number from a table
+whose columns have names, which pandas 2 refuses: every call stops with a `TypeError` at
+its first regression. Here it runs, as the line was meant.
+
+**`--rg` stops on the first SNP whose alleles do not match.** The SNPs whose alleles do not
+fit between the two traits are removed and counted in the log, and the next line then
+stops on the first of them with `Incompatible alleles in .sumstats files`. Here they stay
+removed. Files munged with `--merge-alleles` have no such SNPs, in either program.
+
+**`munge_sumstats.py --info-list` stops.** Two checks reject a table with more than one INFO
+column, which is what the option is for. Here both let INFO columns through.
+
+Each correction is checked against the original with the same lines changed (14 calls of
+the bundled answer key, and the cell-type analysis of two public GWAS: 4 files, 0 different).
+
+One change of the default mode is not a correction but leaves the original's path of
+operations:
+
+* **The correlation of two SNPs is computed from the counts of their genotype pairs**, not
+  as a sum of one product per person. It is the same quantity, so only last digits can
+  differ: of the 11,344,198 LD scores of the public campaign, printed to three decimals as
+  ldsc prints them, none differs. This is where the default mode gets its speed.
+
+`--exact` turns all of this off. Long form, with the behaviour of the original that looks
+odd and is reproduced: [docs/LDSC_NOTES.md](docs/LDSC_NOTES.md).
+
+</details>
+
+<details>
+<summary><b>Commands and options</b></summary>
+
+| Command | Program of the original | Options |
+|---|---|---|
+| `ldsc_fast ...` | `ldsc.py`: `--l2` with `--bfile`; `--h2`; `--rg`; `--h2-cts` | all 49, under their names: windows (`--ld-wind-cm`, `--ld-wind-kb`, `--ld-wind-snps`), `--annot`, `--thin-annot`, `--cts-bin`, `--extract`, `--keep`, `--maf`, `--pq-exp`, `--per-allele`, `--print-snps`, `--ref-ld[-chr]`, `--w-ld[-chr]`, `--overlap-annot`, `--frqfile[-chr]`, `--intercept-h2`, `--intercept-gencov`, `--no-intercept`, `--two-step`, `--chisq-max`, `--M`, `--not-M-5-50`, `--samp-prev`, `--pop-prev`, `--n-blocks`, `--print-cov`, `--print-delete-vals`, `--print-coefficients`, ... |
+| `ldsc_fast munge-sumstats ...` | `munge_sumstats.py` | all 29 |
+| `ldsc_fast make-annot ...` | `make_annot.py` | all 7 |
+| `ldsc_fast selftest`, `ldsc_fast version` | | |
+
+`--exact` on any of them. `--l2` uses all cores (`RAYON_NUM_THREADS=1` for one); the result
+does not depend on the number of threads. The original has no option for more than one
+core. Not ported: the web application of the CBIIT
+repository (`app.py`). Everything in detail: [AGENTS.md](AGENTS.md).
+
+</details>
+<details>
+<summary><b>How it is fast without changing the result</b></summary>
+
+* The genotypes are decoded once, not into a Python bit array that is sliced for every SNP.
+* **Exact mode:** in the LD score sums, one person is added to a whole row of SNP pairs at
+  a time, with the running sums kept in processor registers. Every pair's sum still runs
+  over the people in the original's order, one multiplication and one addition each, so
+  wider registers and several threads give the same bits. This is as fast as that order of
+  operations allows, and about the speed of an optimised BLAS.
+* **Default mode:** a genotype is 0, 1 or 2, so the sum of products of two SNPs is a count.
+  For a chunk of SNPs a small table holds, for every group of eight people and every subset
+  of the group, the genotype sums of the chunk; the sums of one SNP against the whole chunk
+  are then two table rows per group, added as bytes in 256-bit registers. The counts are
+  exact integers; the correlation is formed from them.
+* The window of SNPs slides without being copied.
+* Tables are parsed once, with pandas' own number parser reproduced, and joined by lookups;
+  a p-value that occurs many times is converted to a z-score once.
+* The regressions are the original's: the same weighted least squares on the reference
+  LAPACK's routines, the same block jackknife on the normal equations.
+
+</details>
+
+<details>
+<summary><b>Limitations</b></summary>
+
+* In scope is LD score regression from start to end: annotation files, LD scores, munging,
+  heritability, partitioned heritability, genetic correlation, cell-type analysis.
+* Out of scope, with the reason: the web application around the same functions (a service,
+  not computation); the Python 2 version bulik/ldsc 1.0.1 as a second reference (compared
+  on public data in docs/VALIDATION.md, not reproduced digit for digit).
+* Identity is with the reference installation of the original. LD scores of other windows,
+  panels or filters are other numbers in both programs.
+* The log shows a Python error as `ErrorClass: message` without the stack lines.
+* `sort_values` of the cell-type results follows NumPy's sort on x86-64 with AVX2; the
+  order of rows with exactly equal p-values is that sort's.
+* Memory: the genotypes of one chromosome at one byte per call
+  (in exact mode, 0.97 GB at most on the panel used here, where the original needed 0.86 GB; the default mode keeps three bits per call and needed 0.68 GB).
+
+</details>
+
+## Upstream and licence
+
+| | |
+|---|---|
+| Original | [CBIIT/ldsc](https://github.com/CBIIT/ldsc), branch `ldsc313`, commit `128f996`: the Python 3 version of [bulik/ldsc](https://github.com/bulik/ldsc) by Brendan Bulik-Sullivan and Hilary Finucane |
+| Licence of the original | GPL-3.0 |
+| What was ported | `ldsc.py`, `munge_sumstats.py`, `make_annot.py` and `ldscore/*.py`, operation for operation, from the source. Nothing was written from the papers alone |
+| Other code followed | [fast_core](https://github.com/fast-genetics/fast_core) 0.6.0 for everything of NumPy, SciPy and pandas that the results rest on (notices in [THIRD_PARTY.md](THIRD_PARTY.md)) |
+| Licence of ldsc_fast | GPL-3.0-or-later |
+
+The methods are those of the LDSC papers; please cite them, not this repository:
+
+* Bulik-Sullivan BK, Loh PR, Finucane HK, et al. LD Score regression distinguishes confounding from polygenicity in genome-wide association studies. *Nature Genetics* 2015; 47: 291-295.
+* Bulik-Sullivan B, Finucane HK, Anttila V, et al. An atlas of genetic correlations across human diseases and traits. *Nature Genetics* 2015; 47: 1236-1241.
+* Finucane HK, Bulik-Sullivan B, Gusev A, et al. Partitioning heritability by functional annotation using genome-wide association summary statistics. *Nature Genetics* 2015; 47: 1228-1235.
+* Finucane HK, Reshef YA, Anttila V, et al. Heritability enrichment of specifically expressed genes identifies disease-relevant tissues and cell types. *Nature Genetics* 2018; 50: 621-629.
+
+## More
+
+* [AGENTS.md](AGENTS.md): the guide for scripts and AI agents, and for work on this repository
+* [docs/VALIDATION.md](docs/VALIDATION.md): what was compared, on what, and how to repeat it
+* [docs/BENCHMARKS.md](docs/BENCHMARKS.md): every timed run
+* [docs/LDSC_NOTES.md](docs/LDSC_NOTES.md): the errors and oddities of the original
+* Issues are filed in [fast-genetics/skills](https://github.com/fast-genetics/skills/issues)

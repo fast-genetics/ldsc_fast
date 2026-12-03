@@ -21,7 +21,7 @@ for (mode in names(theme)) { t <- theme[[mode]]
     bar <- function(k, v, col, label, bold) { w <- max(3, x1 * v / r$stock); yy <- y + 20 + k * 24
       sprintf('<rect x="0" y="%d" width="%.1f" height="18" rx="3" fill="%s"/><text x="%.1f" y="%d" font-size="12" fill="%s"%s>%s</text>', yy, w, col, w + 8, yy + 13, t$text, if (bold) ' font-weight="600"' else "", label) }
     s <- c(s, sprintf('<text x="0" y="%d" font-size="14" font-weight="600" fill="%s">%s</text>', y + 12, t$text, r$name),
-           bar(0, r$stock, t$stock, sprintf("ldsc %s", tm(r$stock)), FALSE),
+           bar(0, r$stock, t$stock, sprintf("ldsc (pip install) %s", tm(r$stock)), FALSE),
            bar(1, r$exact, t$exact, sprintf("ldsc_fast --exact %s (%.1f times less)", tm(r$exact), r$stock / r$exact), FALSE),
            bar(2, r$fast, t$fast, sprintf("ldsc_fast %s (%.1f times less)", tm(r$fast), r$stock / r$fast), TRUE)) }
   writeLines(paste(c(s, "</svg>"), collapse = ""), file.path(out, sprintf("speedup-%s.svg", mode)))

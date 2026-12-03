@@ -1,0 +1,271 @@
+stage	run	program	wall_s	cpu_s	peak_mb
+l2	orig_3	ldsc, reference BLAS	1123.35	1092.19	742.0
+l2	orig_1	ldsc, reference BLAS	1207.02	1176.27	821.0
+l2	orig_2	ldsc, reference BLAS	1272.9	1241.28	855.0
+l2	orig_5	ldsc, reference BLAS	982.5	972.5	689.0
+l2	orig_4	ldsc, reference BLAS	1164.96	1154.14	760.0
+l2	orig_6	ldsc, reference BLAS	1247.79	1237.01	755.0
+l2	orig_9	ldsc, reference BLAS	727.8	721.22	522.0
+l2	orig_8	ldsc, reference BLAS	911.92	904.3	602.0
+l2	orig_7	ldsc, reference BLAS	983.15	974.61	660.0
+l2	orig_12	ldsc, reference BLAS	766.35	759.8	558.0
+l2	orig_11	ldsc, reference BLAS	783.81	776.14	562.0
+l2	orig_10	ldsc, reference BLAS	861.29	853.35	581.0
+l2	orig_15	ldsc, reference BLAS	452.65	445.92	411.0
+l2	orig_14	ldsc, reference BLAS	517.58	509.55	446.0
+l2	orig_13	ldsc, reference BLAS	595.41	585.56	453.0
+l2	orig_17	ldsc, reference BLAS	435.86	431.49	415.0
+l2	orig_18	ldsc, reference BLAS	456.45	452.14	412.0
+l2	orig_16	ldsc, reference BLAS	574.7	569.92	447.0
+l2	orig_21	ldsc, reference BLAS	286.11	283.29	304.0
+l2	orig_20	ldsc, reference BLAS	428.38	424.68	347.0
+l2	orig_19	ldsc, reference BLAS	543.88	538.92	401.0
+l2	orig_22	ldsc, reference BLAS	273.89	272.89	316.0
+l2	pip_3	ldsc, pip (OpenBLAS)	266.05	258.9	761.0
+l2	pip_1	ldsc, pip (OpenBLAS)	290.13	281.62	846.0
+l2	pip_2	ldsc, pip (OpenBLAS)	301.85	293.74	878.0
+l2	pip_5	ldsc, pip (OpenBLAS)	235.44	231.49	704.0
+l2	pip_4	ldsc, pip (OpenBLAS)	275.7	271.23	771.0
+l2	pip_6	ldsc, pip (OpenBLAS)	292.56	289.05	775.0
+l2	pip_9	ldsc, pip (OpenBLAS)	170.89	168.2	534.0
+l2	pip_8	ldsc, pip (OpenBLAS)	220.62	217.35	611.0
+l2	pip_7	ldsc, pip (OpenBLAS)	229.16	225.71	669.0
+l2	pip_12	ldsc, pip (OpenBLAS)	188.0	179.5	567.0
+l2	pip_11	ldsc, pip (OpenBLAS)	192.15	184.29	571.0
+l2	pip_10	ldsc, pip (OpenBLAS)	207.13	199.4	598.0
+l2	pip_15	ldsc, pip (OpenBLAS)	109.93	107.66	421.0
+l2	pip_14	ldsc, pip (OpenBLAS)	125.08	122.67	460.0
+l2	pip_13	ldsc, pip (OpenBLAS)	141.89	139.27	465.0
+l2	pip_17	ldsc, pip (OpenBLAS)	105.52	103.87	429.0
+l2	pip_18	ldsc, pip (OpenBLAS)	108.22	106.76	400.0
+l2	pip_16	ldsc, pip (OpenBLAS)	136.73	134.57	455.0
+l2	pip_21	ldsc, pip (OpenBLAS)	57.18	55.68	312.0
+l2	pip_20	ldsc, pip (OpenBLAS)	87.88	86.27	358.0
+l2	pip_19	ldsc, pip (OpenBLAS)	109.36	107.58	410.0
+l2	pip_22	ldsc, pip (OpenBLAS)	58.56	57.97	324.0
+l2	exact_3	ldsc_fast --exact	240.54	234.29	838.0
+l2	exact_1	ldsc_fast --exact	262.45	255.18	951.0
+l2	exact_2	ldsc_fast --exact	263.93	255.78	992.0
+l2	exact_5	ldsc_fast --exact	220.62	206.49	759.0
+l2	exact_4	ldsc_fast --exact	258.44	243.2	847.0
+l2	exact_6	ldsc_fast --exact	262.29	249.15	855.0
+l2	exact_9	ldsc_fast --exact	153.9	147.48	530.0
+l2	exact_8	ldsc_fast --exact	199.33	191.09	661.0
+l2	exact_7	ldsc_fast --exact	208.79	200.66	709.0
+l2	exact_12	ldsc_fast --exact	170.1	161.03	583.0
+l2	exact_11	ldsc_fast --exact	173.62	164.56	584.0
+l2	exact_10	ldsc_fast --exact	183.37	174.97	621.0
+l2	exact_15	ldsc_fast --exact	95.88	92.16	384.0
+l2	exact_14	ldsc_fast --exact	115.04	111.24	412.0
+l2	exact_13	ldsc_fast --exact	132.74	128.31	460.0
+l2	exact_17	ldsc_fast --exact	95.47	91.94	350.0
+l2	exact_18	ldsc_fast --exact	101.17	97.95	356.0
+l2	exact_16	ldsc_fast --exact	121.33	118.1	412.0
+l2	exact_21	ldsc_fast --exact	48.81	47.43	221.0
+l2	exact_20	ldsc_fast --exact	80.92	78.68	295.0
+l2	exact_19	ldsc_fast --exact	102.23	99.82	329.0
+l2	exact_22	ldsc_fast --exact	58.86	55.79	249.0
+l2	default_3	ldsc_fast	39.75	34.89	591.0
+l2	default_1	ldsc_fast	44.7	39.7	670.0
+l2	default_2	ldsc_fast	50.86	46.04	697.0
+l2	default_5	ldsc_fast	37.96	34.03	538.0
+l2	default_6	ldsc_fast	44.01	40.1	561.0
+l2	default_4	ldsc_fast	44.01	39.71	597.0
+l2	default_9	ldsc_fast	27.59	24.9	368.0
+l2	default_8	ldsc_fast	33.49	30.44	460.0
+l2	default_7	ldsc_fast	37.79	34.78	504.0
+l2	default_11	ldsc_fast	31.26	26.03	421.0
+l2	default_12	ldsc_fast	31.36	26.12	419.0
+l2	default_10	ldsc_fast	33.26	28.21	442.0
+l2	default_15	ldsc_fast	18.45	16.76	249.0
+l2	default_14	ldsc_fast	19.95	17.99	280.0
+l2	default_13	ldsc_fast	21.95	20.01	307.0
+l2	default_17	ldsc_fast	17.2	15.07	243.0
+l2	default_18	ldsc_fast	17.2	15.24	240.0
+l2	default_16	ldsc_fast	19.96	18.03	268.0
+l2	default_21	ldsc_fast	8.54	8.0	124.0
+l2	default_20	ldsc_fast	13.19	11.86	193.0
+l2	default_19	ldsc_fast	16.19	14.97	212.0
+l2	default_22	ldsc_fast	9.68	9.01	130.0
+reg	munge_orig_GCST90239658	ldsc, reference BLAS	20.55	18.24	667.0
+reg	munge_orig_GCST90239664	ldsc, reference BLAS	19.84	18.33	671.0
+reg	munge_orig_GCST90239676	ldsc, reference BLAS	19.34	18.05	667.0
+reg	munge_orig_GCST90132314	ldsc, reference BLAS	18.69	17.38	661.0
+reg	h2_orig_GCST90239658	ldsc, reference BLAS	9.83	7.98	613.0
+reg	h2_orig_GCST90239658_int	ldsc, reference BLAS	9.43	7.58	616.0
+reg	h2_orig_GCST90239658_notwo	ldsc, reference BLAS	10.28	8.31	617.0
+reg	h2_orig_GCST90239658_liab	ldsc, reference BLAS	10.63	8.49	620.0
+reg	h2_orig_GCST90239664	ldsc, reference BLAS	10.49	8.51	615.0
+reg	h2_orig_GCST90239664_int	ldsc, reference BLAS	9.88	8.01	612.0
+reg	h2_orig_GCST90239664_notwo	ldsc, reference BLAS	9.68	7.92	615.0
+reg	h2_orig_GCST90239664_liab	ldsc, reference BLAS	9.38	7.55	615.0
+reg	h2_orig_GCST90239676	ldsc, reference BLAS	9.28	7.58	616.0
+reg	h2_orig_GCST90239676_int	ldsc, reference BLAS	9.03	7.28	616.0
+reg	h2_orig_GCST90239676_notwo	ldsc, reference BLAS	9.43	7.6	618.0
+reg	h2_orig_GCST90239676_liab	ldsc, reference BLAS	9.98	7.52	623.0
+reg	h2_orig_GCST90132314	ldsc, reference BLAS	9.18	7.4	615.0
+reg	h2_orig_GCST90132314_int	ldsc, reference BLAS	8.88	7.19	618.0
+reg	h2_orig_GCST90132314_notwo	ldsc, reference BLAS	9.13	7.3	624.0
+reg	h2_orig_GCST90132314_liab	ldsc, reference BLAS	9.28	7.41	625.0
+reg	rg_orig_all	ldsc, reference BLAS	17.39	15.56	762.0
+reg	rg_orig_rev	ldsc, reference BLAS	18.69	15.95	764.0
+reg	rg_orig_two	ldsc, reference BLAS	19.09	16.97	746.0
+reg	rg_orig_int	ldsc, reference BLAS	17.89	15.32	758.0
+reg	rg_orig_print	ldsc, reference BLAS	17.84	15.72	732.0
+reg	munge_pip_GCST90239658	ldsc, pip (OpenBLAS)	19.29	17.82	673.0
+reg	h2_pip_GCST90239658	ldsc, pip (OpenBLAS)	8.53	7.31	630.0
+reg	h2_pip_GCST90239658_int	ldsc, pip (OpenBLAS)	7.88	7.09	625.0
+reg	h2_pip_GCST90239658_notwo	ldsc, pip (OpenBLAS)	8.01	7.22	626.0
+reg	h2_pip_GCST90239658_liab	ldsc, pip (OpenBLAS)	8.03	7.27	624.0
+reg	munge_pip_GCST90239664	ldsc, pip (OpenBLAS)	18.02	17.81	672.0
+reg	h2_pip_GCST90239664	ldsc, pip (OpenBLAS)	8.13	7.24	622.0
+reg	h2_pip_GCST90239664_int	ldsc, pip (OpenBLAS)	7.93	7.1	621.0
+reg	h2_pip_GCST90239664_notwo	ldsc, pip (OpenBLAS)	8.23	7.34	625.0
+reg	h2_pip_GCST90239664_liab	ldsc, pip (OpenBLAS)	8.78	7.27	623.0
+reg	munge_pip_GCST90239676	ldsc, pip (OpenBLAS)	17.84	17.54	676.0
+reg	h2_pip_GCST90239676	ldsc, pip (OpenBLAS)	8.83	7.3	630.0
+reg	h2_pip_GCST90239676_int	ldsc, pip (OpenBLAS)	8.69	7.1	622.0
+reg	h2_pip_GCST90239676_notwo	ldsc, pip (OpenBLAS)	8.28	7.17	628.0
+reg	h2_pip_GCST90239676_liab	ldsc, pip (OpenBLAS)	8.43	7.17	631.0
+reg	munge_pip_GCST90132314	ldsc, pip (OpenBLAS)	17.24	16.89	673.0
+reg	h2_pip_GCST90132314	ldsc, pip (OpenBLAS)	8.29	7.19	627.0
+reg	h2_pip_GCST90132314_int	ldsc, pip (OpenBLAS)	8.23	6.97	628.0
+reg	h2_pip_GCST90132314_notwo	ldsc, pip (OpenBLAS)	8.59	7.24	631.0
+reg	h2_pip_GCST90132314_liab	ldsc, pip (OpenBLAS)	8.74	7.27	624.0
+reg	rg_pip_all	ldsc, pip (OpenBLAS)	17.09	15.68	743.0
+reg	rg_pip_rev	ldsc, pip (OpenBLAS)	17.11	15.79	730.0
+reg	rg_pip_two	ldsc, pip (OpenBLAS)	17.99	16.97	742.0
+reg	rg_pip_int	ldsc, pip (OpenBLAS)	16.59	15.54	773.0
+reg	rg_pip_print	ldsc, pip (OpenBLAS)	17.54	15.78	807.0
+reg	munge_exact_GCST90239658	ldsc_fast --exact	4.13	3.62	619.0
+reg	h2_exact_GCST90239658	ldsc_fast --exact	4.33	3.06	539.0
+reg	h2_exact_GCST90239658_int	ldsc_fast --exact	4.18	2.87	530.0
+reg	h2_exact_GCST90239658_notwo	ldsc_fast --exact	4.38	3.13	539.0
+reg	h2_exact_GCST90239658_liab	ldsc_fast --exact	4.13	3.1	530.0
+reg	munge_exact_GCST90239664	ldsc_fast --exact	3.98	3.63	619.0
+reg	h2_exact_GCST90239664	ldsc_fast --exact	4.23	3.08	539.0
+reg	h2_exact_GCST90239664_int	ldsc_fast --exact	3.93	2.85	539.0
+reg	h2_exact_GCST90239664_notwo	ldsc_fast --exact	4.58	3.03	549.0
+reg	h2_exact_GCST90239664_liab	ldsc_fast --exact	4.64	3.05	530.0
+reg	munge_exact_GCST90239676	ldsc_fast --exact	3.98	3.6	619.0
+reg	h2_exact_GCST90239676	ldsc_fast --exact	4.08	3.04	534.0
+reg	h2_exact_GCST90239676_int	ldsc_fast --exact	3.98	2.85	549.0
+reg	h2_exact_GCST90239676_notwo	ldsc_fast --exact	4.38	3.06	539.0
+reg	h2_exact_GCST90239676_liab	ldsc_fast --exact	4.18	3.1	539.0
+reg	munge_exact_GCST90132314	ldsc_fast --exact	4.13	3.6	616.0
+reg	h2_exact_GCST90132314	ldsc_fast --exact	4.23	3.13	533.0
+reg	h2_exact_GCST90132314_int	ldsc_fast --exact	3.98	2.92	533.0
+reg	h2_exact_GCST90132314_notwo	ldsc_fast --exact	4.33	3.28	540.0
+reg	h2_exact_GCST90132314_liab	ldsc_fast --exact	4.13	3.12	530.0
+reg	rg_exact_all	ldsc_fast --exact	10.13	8.73	877.0
+reg	rg_exact_rev	ldsc_fast --exact	10.03	8.73	878.0
+reg	rg_exact_two	ldsc_fast --exact	10.93	9.66	885.0
+reg	rg_exact_int	ldsc_fast --exact	9.68	8.33	864.0
+reg	rg_exact_print	ldsc_fast --exact	10.48	8.7	857.0
+reg	munge_default_GCST90239658	ldsc_fast	4.08	3.62	619.0
+reg	h2_default_GCST90239658	ldsc_fast	4.48	3.07	539.0
+reg	h2_default_GCST90239658_int	ldsc_fast	4.75	3.01	539.0
+reg	h2_default_GCST90239658_notwo	ldsc_fast	4.78	3.08	539.0
+reg	h2_default_GCST90239658_liab	ldsc_fast	4.48	3.1	539.0
+reg	munge_default_GCST90239664	ldsc_fast	4.02	3.64	619.0
+reg	h2_default_GCST90239664	ldsc_fast	4.13	3.03	545.0
+reg	h2_default_GCST90239664_int	ldsc_fast	4.33	2.82	542.0
+reg	h2_default_GCST90239664_notwo	ldsc_fast	4.28	3.09	535.0
+reg	h2_default_GCST90239664_liab	ldsc_fast	4.38	3.12	548.0
+reg	munge_default_GCST90239676	ldsc_fast	3.98	3.6	619.0
+reg	h2_default_GCST90239676	ldsc_fast	4.49	3.05	539.0
+reg	h2_default_GCST90239676_int	ldsc_fast	4.43	2.84	539.0
+reg	h2_default_GCST90239676_notwo	ldsc_fast	4.33	3.13	539.0
+reg	h2_default_GCST90239676_liab	ldsc_fast	4.18	3.02	549.0
+reg	munge_default_GCST90132314	ldsc_fast	4.13	3.62	617.0
+reg	h2_default_GCST90132314	ldsc_fast	4.33	3.12	530.0
+reg	h2_default_GCST90132314_int	ldsc_fast	4.08	2.93	540.0
+reg	h2_default_GCST90132314_notwo	ldsc_fast	4.24	3.11	540.0
+reg	h2_default_GCST90132314_liab	ldsc_fast	4.33	3.16	530.0
+reg	rg_default_all	ldsc_fast	10.39	8.85	877.0
+reg	rg_default_rev	ldsc_fast	10.18	8.68	862.0
+reg	rg_default_two	ldsc_fast	11.52	9.72	886.0
+reg	rg_default_int	ldsc_fast	9.84	8.39	863.0
+reg	rg_default_print	ldsc_fast	10.94	8.79	863.0
+part	annot_port_ldl_1	ldsc_fast	0.99	0.52	160.0
+part	annot_port_cad_1	ldsc_fast	0.64	0.49	160.0
+part	annot_port_ldl_2	ldsc_fast	1.13	0.56	165.0
+part	annot_port_cad_2	ldsc_fast	0.64	0.53	165.0
+part	annot_port_ldl_3	ldsc_fast	0.82	0.46	141.0
+part	annot_port_cad_3	ldsc_fast	0.54	0.44	141.0
+part	annot_port_ldl_4	ldsc_fast	0.67	0.45	142.0
+part	annot_port_cad_4	ldsc_fast	0.51	0.43	142.0
+part	annot_port_ldl_5	ldsc_fast	0.62	0.39	129.0
+part	annot_port_cad_5	ldsc_fast	0.62	0.52	129.0
+part	annot_port_ldl_6	ldsc_fast	0.77	0.42	134.0
+part	annot_port_cad_6	ldsc_fast	0.47	0.41	133.0
+part	annot_port_ldl_7	ldsc_fast	0.72	0.38	121.0
+part	annot_port_cad_7	ldsc_fast	0.52	0.38	121.0
+part	annot_port_ldl_8	ldsc_fast	0.57	0.33	112.0
+part	annot_port_cad_8	ldsc_fast	0.42	0.32	112.0
+part	annot_port_ldl_9	ldsc_fast	0.51	0.28	95.0
+part	annot_port_cad_9	ldsc_fast	0.38	0.28	95.0
+part	annot_port_ldl_10	ldsc_fast	0.63	0.32	109.0
+part	annot_port_cad_10	ldsc_fast	0.37	0.32	109.0
+part	annot_port_ldl_11	ldsc_fast	0.82	0.31	104.0
+part	annot_port_cad_11	ldsc_fast	0.37	0.31	104.0
+part	annot_port_ldl_12	ldsc_fast	0.51	0.31	104.0
+part	annot_port_cad_12	ldsc_fast	0.38	0.3	104.0
+part	annot_port_ldl_13	ldsc_fast	0.47	0.23	83.0
+part	annot_port_cad_13	ldsc_fast	0.33	0.23	83.0
+part	annot_port_ldl_14	ldsc_fast	0.42	0.21	76.0
+part	annot_port_cad_14	ldsc_fast	0.27	0.21	76.0
+part	annot_port_ldl_15	ldsc_fast	0.37	0.19	69.0
+part	annot_port_cad_15	ldsc_fast	0.27	0.18	69.0
+part	annot_port_ldl_16	ldsc_fast	0.37	0.2	74.0
+part	annot_port_cad_16	ldsc_fast	0.27	0.2	74.0
+part	annot_port_ldl_17	ldsc_fast	0.43	0.18	68.0
+part	annot_port_cad_17	ldsc_fast	0.27	0.18	68.0
+part	annot_port_ldl_18	ldsc_fast	0.38	0.17	67.0
+part	annot_port_cad_18	ldsc_fast	0.27	0.17	67.0
+part	annot_port_ldl_19	ldsc_fast	0.33	0.16	61.0
+part	annot_port_cad_19	ldsc_fast	0.22	0.16	61.0
+part	annot_orig_ldl_20	ldsc, reference BLAS	4.47	3.06	206.0
+part	annot_port_ldl_20	ldsc_fast	0.32	0.15	59.0
+part	annot_orig_cad_20	ldsc, reference BLAS	3.22	3.1	207.0
+part	annot_port_cad_20	ldsc_fast	0.32	0.15	59.0
+part	annot_orig_ldl_21	ldsc, reference BLAS	3.38	2.41	160.0
+part	annot_port_ldl_21	ldsc_fast	0.22	0.09	40.0
+part	annot_orig_cad_21	ldsc, reference BLAS	2.42	2.36	160.0
+part	annot_port_cad_21	ldsc_fast	0.27	0.09	40.0
+part	annot_orig_ldl_22	ldsc, reference BLAS	3.52	2.53	165.0
+part	annot_port_ldl_22	ldsc_fast	0.27	0.1	42.0
+part	annot_orig_cad_22	ldsc, reference BLAS	2.52	2.42	164.0
+part	annot_port_cad_22	ldsc_fast	0.27	0.09	42.0
+part2	l2_orig_20	ldsc, reference BLAS	358.61	355.75	378.0
+part2	l2_orig_21	ldsc, reference BLAS	233.06	230.22	311.0
+part2	l2_orig_22	ldsc, reference BLAS	264.83	262.0	329.0
+part2	h2_orig_GCST90239658	ldsc, reference BLAS	12.02	9.0	661.0
+part2	h2_orig_GCST90239664	ldsc, reference BLAS	11.68	9.06	653.0
+part2	h2_orig_GCST90239676	ldsc, reference BLAS	11.63	9.1	649.0
+part2	h2_orig_GCST90132314	ldsc, reference BLAS	11.79	9.28	672.0
+part2	cts_orig_GCST90239658	ldsc, reference BLAS	20.9	15.0	786.0
+part2	cts_orig_GCST90132314	ldsc, reference BLAS	20.69	15.01	788.0
+part2	l2_exact_20	ldsc_fast --exact	80.12	78.16	311.0
+part2	l2_default_20	ldsc_fast	16.5	14.9	206.0
+part2	l2_exact_21	ldsc_fast --exact	49.37	48.14	228.0
+part2	l2_default_21	ldsc_fast	10.79	9.33	130.0
+part2	l2_exact_22	ldsc_fast --exact	55.89	54.28	256.0
+part2	l2_default_22	ldsc_fast	13.67	10.32	138.0
+part2	h2_exact_GCST90239658	ldsc_fast --exact	6.33	4.92	590.0
+part2	h2_default_GCST90239658	ldsc_fast	6.23	4.82	594.0
+part2	h2_exact_GCST90239664	ldsc_fast --exact	6.05	4.82	594.0
+part2	h2_default_GCST90239664	ldsc_fast	6.24	4.81	613.0
+part2	h2_exact_GCST90239676	ldsc_fast --exact	6.43	4.82	603.0
+part2	h2_default_GCST90239676	ldsc_fast	6.28	4.76	594.0
+part2	h2_exact_GCST90132314	ldsc_fast --exact	6.33	4.81	594.0
+part2	h2_default_GCST90132314	ldsc_fast	6.48	4.82	594.0
+part2	cts_default_GCST90239658	ldsc_fast	11.78	8.38	532.0
+part2	cts_default_GCST90132314	ldsc_fast	11.93	8.33	530.0
+part2	l2_pip_20	ldsc, pip (OpenBLAS)	82.31	79.79	386.0
+part2	l2_pip_21	ldsc, pip (OpenBLAS)	57.1	52.4	323.0
+part2	l2_pip_22	ldsc, pip (OpenBLAS)	62.03	59.92	336.0
+part2	h2_pip_GCST90239658	ldsc, pip (OpenBLAS)	11.39	9.16	651.0
+part2	h2_pip_GCST90239664	ldsc, pip (OpenBLAS)	10.88	9.2	666.0
+part2	h2_pip_GCST90239676	ldsc, pip (OpenBLAS)	10.38	9.07	648.0
+part2	h2_pip_GCST90132314	ldsc, pip (OpenBLAS)	10.34	9.06	657.0

@@ -1,0 +1,150 @@
+# Benchmarks: ldsc against ldsc_fast
+
+Every timed run of the public campaign of [VALIDATION.md](VALIDATION.md): the original
+(CBIIT/ldsc at `128f996`) in two installations, `ldsc_fast --exact` and `ldsc_fast`. The
+outputs of these same runs are the ones compared there.
+
+**Two installations of the original.** *pip* is what `pip install -r requirements.txt`
+gives: numpy and scipy on OpenBLAS 0.3.31, run on one thread (`OPENBLAS_NUM_THREADS=1`).
+It is what most people run, and **the speed-ups quoted for ldsc_fast are against it**.
+*Reference BLAS* is the installation whose output is the answer key (numpy and scipy from
+conda-forge on the netlib BLAS and LAPACK): its matrix product is about four times slower,
+so against it every ratio of the LD scores is four times larger. Both columns are given.
+
+## How it was measured
+
+* **Machine:** a virtual machine with 4 cores of an Intel Xeon Platinum 8358 (2.6 GHz) and
+  15.6 GB of memory, Ubuntu 22.04. **Storage:** inputs and outputs on a network share (CIFS).
+* **What is recorded:** for every run the CPU time (user plus system, of the program and
+  everything it starts), the wall time and the peak memory, by `/usr/bin/time`, and samples
+  of CPU and memory over the run ([`validation/sampled.py`](../validation/sampled.py)).
+  The totals of every run are in [`results/runs.tsv`](results/runs.tsv).
+* **CPU time is what is compared.** Wall time also counts waiting for the share and depends
+  on how many cores a program is given. The original uses one core and has no option for
+  more; ldsc_fast was run on one thread here (`RAYON_NUM_THREADS=1`), so that the
+  columns measure the same thing. With all four cores the wall time of `ldsc_fast --l2`
+  drops further (chromosome 22: 7 s against 12 s on one thread and 59 s for the original;
+  the CPU time rises from 9 to 11 s).
+* **Runs at once:** the LD score runs without annotations three chromosomes at a time, each
+  on its own core; everything else one run at a time.
+* **Thread count does not change the result:** the outputs on one and on four threads are
+  the same files.
+
+## When the gain is worth having
+
+* **LD scores are where the time is.** A genome takes the original an hour of CPU time on
+  this panel of 633 people (4.5 hours on the reference BLAS), on one core, and the time
+  grows with the number of people and of annotations. ldsc_fast takes 9 minutes of CPU
+  time and spreads them over the cores.
+* **A single heritability or genetic correlation** takes the original seconds to a minute.
+  ldsc_fast is faster there too, but nobody waits for it; the gain is one file to install.
+* **Exact mode against default mode:** they differ only in how the correlation of two SNPs
+  is computed. `--exact` adds one product per person in the original's order; that order
+  fixes the speed, which is that of an optimised BLAS (1.1 times less CPU time than the pip
+  installation). The default mode counts genotype pairs and is 6.9 times faster than the
+  pip installation; on the 11.3 million SNPs of this campaign the two modes wrote the same
+  files. Use `--exact` if the file must be the original's whatever the panel.
+* **Munging, heritability, genetic correlation:** no linear algebra to speak of, so the two
+  installations of the original take the same time; the gain (1.8 to 4.8 times) is in
+  reading, joining and writing tables.
+
+## Results
+
+CPU seconds are sums over the runs of a row. "Times less" is the CPU time of the original
+divided by that of the row.
+
+
+LD scores, 22 chromosomes: 22 runs
+
+| Program | CPU s | times less than pip | times less than reference | wall s | largest peak GB |
+|---|---:|---:|---:|---:|---:|
+| ldsc, reference BLAS | 16,377 | 0.2 | 1.0 | 16,598 | 0.83 |
+| ldsc, pip (OpenBLAS) | 3,823 | 1.0 | 4.3 | 3,910 | 0.86 |
+| ldsc_fast --exact | 3,405 | 1.1 | 4.8 | 3,550 | 0.97 |
+| ldsc_fast | 552 | 6.9 | 29.7 | 618 | 0.68 |
+
+munge_sumstats, four GWAS: 4 runs
+
+| Program | CPU s | times less than pip | times less than reference | wall s | largest peak GB |
+|---|---:|---:|---:|---:|---:|
+| ldsc, reference BLAS | 72.0 | 1.0 | 1.0 | 78.4 | 0.66 |
+| ldsc, pip (OpenBLAS) | 70.1 | 1.0 | 1.0 | 72.4 | 0.66 |
+| ldsc_fast --exact | 14.4 | 4.8 | 5.0 | 16.2 | 0.60 |
+| ldsc_fast | 14.5 | 4.8 | 5.0 | 16.2 | 0.60 |
+
+--h2, four traits in four variants: 16 runs
+
+| Program | CPU s | times less than pip | times less than reference | wall s | largest peak GB |
+|---|---:|---:|---:|---:|---:|
+| ldsc, reference BLAS | 124 | 0.9 | 1.0 | 154 | 0.61 |
+| ldsc, pip (OpenBLAS) | 115 | 1.0 | 1.1 | 134 | 0.62 |
+| ldsc_fast --exact | 48.7 | 2.4 | 2.5 | 67.7 | 0.54 |
+| ldsc_fast | 48.7 | 2.4 | 2.5 | 70.0 | 0.54 |
+
+--rg, four traits, five calls: 5 runs
+
+| Program | CPU s | times less than pip | times less than reference | wall s | largest peak GB |
+|---|---:|---:|---:|---:|---:|
+| ldsc, reference BLAS | 79.5 | 1.0 | 1.0 | 90.9 | 0.75 |
+| ldsc, pip (OpenBLAS) | 79.8 | 1.0 | 1.0 | 86.3 | 0.79 |
+| ldsc_fast --exact | 44.2 | 1.8 | 1.8 | 51.2 | 0.86 |
+| ldsc_fast | 44.4 | 1.8 | 1.8 | 52.9 | 0.87 |
+
+LD scores with three annotations, chromosomes 20 to 22: 3 runs
+
+| Program | CPU s | times less than pip | times less than reference | wall s | largest peak GB |
+|---|---:|---:|---:|---:|---:|
+| ldsc, reference BLAS | 848 | 0.2 | 1.0 | 856 | 0.37 |
+| ldsc, pip (OpenBLAS) | 192 | 1.0 | 4.4 | 201 | 0.38 |
+| ldsc_fast --exact | 181 | 1.1 | 4.7 | 185 | 0.30 |
+| ldsc_fast | 34.5 | 5.6 | 24.5 | 41.0 | 0.20 |
+
+partitioned --h2 with --overlap-annot, four traits: 4 runs
+
+| Program | CPU s | times less than pip | times less than reference | wall s | largest peak GB |
+|---|---:|---:|---:|---:|---:|
+| ldsc, reference BLAS | 36.4 | 1.0 | 1.0 | 47.1 | 0.66 |
+| ldsc, pip (OpenBLAS) | 36.5 | 1.0 | 1.0 | 43.0 | 0.65 |
+| ldsc_fast --exact | 19.4 | 1.9 | 1.9 | 25.1 | 0.59 |
+| ldsc_fast | 19.2 | 1.9 | 1.9 | 25.2 | 0.60 |
+
+--h2-cts, two traits (the original with its line corrected): 2 runs
+
+| Program | CPU s | times less than pip | times less than reference | wall s | largest peak GB |
+|---|---:|---:|---:|---:|---:|
+| ldsc, reference BLAS | 30.0 |  | 1.0 | 41.6 | 0.77 |
+| ldsc_fast | 16.7 |  | 1.8 | 23.7 | 0.52 |
+
+make_annot, chromosomes 20 to 22, two BED files: 6 runs
+
+| Program | CPU s | times less than pip | times less than reference | wall s | largest peak GB |
+|---|---:|---:|---:|---:|---:|
+| ldsc, reference BLAS | 15.9 |  | 1.0 | 19.5 | 0.20 |
+| ldsc_fast | 0.7 |  | 23.7 | 1.7 | 0.06 |
+
+LD scores by chromosome, CPU seconds:
+
+| chr | reference | pip | --exact | default | peak GB, pip | peak GB, default |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1,176 | 282 | 255 | 40 | 0.83 | 0.65 |
+| 2 | 1,241 | 294 | 256 | 46 | 0.86 | 0.68 |
+| 3 | 1,092 | 259 | 234 | 35 | 0.74 | 0.58 |
+| 4 | 1,154 | 271 | 243 | 40 | 0.75 | 0.58 |
+| 5 | 972 | 231 | 206 | 34 | 0.69 | 0.53 |
+| 6 | 1,237 | 289 | 249 | 40 | 0.76 | 0.55 |
+| 7 | 975 | 226 | 201 | 35 | 0.65 | 0.49 |
+| 8 | 904 | 217 | 191 | 30 | 0.60 | 0.45 |
+| 9 | 721 | 168 | 147 | 25 | 0.52 | 0.36 |
+| 10 | 853 | 199 | 175 | 28 | 0.58 | 0.43 |
+| 11 | 776 | 184 | 165 | 26 | 0.56 | 0.41 |
+| 12 | 760 | 180 | 161 | 26 | 0.55 | 0.41 |
+| 13 | 586 | 139 | 128 | 20 | 0.45 | 0.30 |
+| 14 | 510 | 123 | 111 | 18 | 0.45 | 0.27 |
+| 15 | 446 | 108 | 92 | 17 | 0.41 | 0.24 |
+| 16 | 570 | 135 | 118 | 18 | 0.44 | 0.26 |
+| 17 | 431 | 104 | 92 | 15 | 0.42 | 0.24 |
+| 18 | 452 | 107 | 98 | 15 | 0.39 | 0.23 |
+| 19 | 539 | 108 | 100 | 15 | 0.40 | 0.21 |
+| 20 | 425 | 86 | 79 | 12 | 0.35 | 0.19 |
+| 21 | 283 | 56 | 47 | 8 | 0.30 | 0.12 |
+| 22 | 273 | 58 | 56 | 9 | 0.32 | 0.13 |
