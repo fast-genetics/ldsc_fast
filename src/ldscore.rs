@@ -103,7 +103,11 @@ impl Bed {
         let maf_min = maf_min.unwrap_or(0.0);
         // bit pair (low, high) of the file -> the original's code: 00 -> 0, 01 (low 0, high 1) -> 1, 11 -> 2, 10 (low 1, high 0) -> 9
         const CODE: [u8; 4] = [0, 9, 1, 2];
-        let (mut geno, mut kept, mut freq) = (Vec::with_capacity(snps.len() * n_new), Vec::new(), Vec::new());
+        // the exact mode keeps one byte per call; the default mode keeps three bits and no bytes
+        let counts = !crate::exact();
+        let mut bed = Bed { geno: Vec::new(), m: 0, n: n_new, kept_snps: Vec::new(), freq: Vec::new(), maf: Vec::new(), current: 0, planes: Vec::new(), words: n_new.div_ceil(64), avg: Vec::new(), denom: Vec::new(), complete: Vec::new() };
+        let mut x = vec![0.0f64; n_new];
+        let (mut geno, mut kept, mut freq) = (Vec::with_capacity(if counts { 0 } else { snps.len() * n_new }), Vec::new(), Vec::new());
         let mut col = vec![0u8; n_new];
         for &j in snps {
             let row = &raw[3 + j * bytes_per..3 + (j + 1) * bytes_per];
@@ -120,7 +124,7 @@ impl Bed {
             let het_miss_ct = a + b - 2 * c;
             if f.min(1.0 - f) > maf_min && het_miss_ct < n_new {
                 freq.push(f);
-                geno.extend_from_slice(&col);
+                if counts { bed.push_planes(&col, &mut x); } else { geno.extend_from_slice(&col); }
                 kept.push(j);
             }
         }
@@ -128,16 +132,14 @@ impl Bed {
         if m_poly == 0 { return Err("ValueError: After filtering, no SNPs remain".into()); }
         messages.push(format!("After filtering, {m_poly} SNPs remain"));
         let maf: Vec<f64> = freq.iter().map(|&f| f.min(1.0 - f)).collect();
-        let mut bed = Bed { geno, m: m_poly, n: n_new, kept_snps: kept, freq, maf, current: 0, planes: Vec::new(), words: 0, avg: Vec::new(), denom: Vec::new(), complete: Vec::new() };
-        if !crate::exact() { bed.build_planes(); }
+        bed.geno = geno; bed.m = m_poly; bed.kept_snps = kept; bed.freq = freq; bed.maf = maf;
         Ok((bed, Filtered { messages }))
     }
 
     /// The mean of the called genotypes of SNP `j` and the divisor of its standardisation, as
     /// `nextSNPs` computes them (the standard deviation after the missing calls took the mean).
-    fn mean_and_divisor(&self, j: usize, x: &mut [f64]) -> (f64, f64) {
-        let n = self.n;
-        let g = &self.geno[j * n..(j + 1) * n];
+    fn mean_and_divisor(g: &[u8], x: &mut [f64]) -> (f64, f64) {
+        let n = g.len();
         let present: Vec<f64> = g.iter().filter(|&&v| v != 9).map(|&v| v as f64).collect();
         let avg = pairwise_sum(&present) / present.len() as f64;
         for (xi, &v) in x.iter_mut().zip(g) { *xi = if v == 9 { avg } else { v as f64 }; }
@@ -148,27 +150,23 @@ impl Bed {
         (avg, denom)
     }
 
-    fn build_planes(&mut self) {
-        let (n, m) = (self.n, self.m);
-        let w = n.div_ceil(64);
-        self.words = w;
-        self.planes = vec![0u64; m * 3 * w];
-        let mut x = vec![0.0f64; n];
-        for j in 0..m {
-            let (avg, denom) = self.mean_and_divisor(j, &mut x);
-            self.avg.push(avg); self.denom.push(denom);
-            let g = &self.geno[j * n..(j + 1) * n];
-            let p = &mut self.planes[j * 3 * w..(j + 1) * 3 * w];
-            let mut all = true;
-            for (l, &v) in g.iter().enumerate() {
-                let bit = 1u64 << (l % 64);
-                if v == 9 { all = false; continue; }
-                p[2 * w + l / 64] |= bit;
-                if v >= 1 { p[l / 64] |= bit; }
-                if v == 2 { p[w + l / 64] |= bit; }
-            }
-            self.complete.push(all);
+    /// Adds one SNP to the bit sets of the default mode.
+    fn push_planes(&mut self, g: &[u8], x: &mut [f64]) {
+        let w = self.words;
+        let (avg, denom) = Bed::mean_and_divisor(g, x);
+        self.avg.push(avg); self.denom.push(denom);
+        let start = self.planes.len();
+        self.planes.resize(start + 3 * w, 0);
+        let p = &mut self.planes[start..];
+        let mut all = true;
+        for (l, &v) in g.iter().enumerate() {
+            let bit = 1u64 << (l % 64);
+            if v == 9 { all = false; continue; }
+            p[2 * w + l / 64] |= bit;
+            if v >= 1 { p[l / 64] |= bit; }
+            if v == 2 { p[w + l / 64] |= bit; }
         }
+        self.complete.push(all);
     }
 
     /// The correlation of the SNPs `i` and `j` from counts: the sum over the individuals of the

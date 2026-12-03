@@ -1,0 +1,28 @@
+# The first LDSC (bulik/ldsc 1.0.1, Python 2.7) with the versions of its environment.yml, for
+# comparing its results with the pinned original (CBIIT/ldsc on Python 3). Not the reference.
+#   apptainer build ldsc_py2.sif container/original/ldsc_py2.def
+#   apptainer exec ldsc_py2.sif ldsc --h2 ...
+Bootstrap: docker
+From: mambaorg/micromamba:2.0.5-debian12-slim
+
+%post
+    set -e
+    export MAMBA_ROOT_PREFIX=/opt/mamba
+    # as bulik/ldsc's environment.yml: Python and bitarray from conda, numpy, pandas and scipy from pip
+    micromamba create -y -p /opt/py2 -c conda-forge -c bioconda python=2.7 bitarray=0.8 pip git
+    /opt/py2/bin/pip install --no-cache-dir --only-binary :all: numpy==1.16.6 pandas==0.20.3 scipy==0.18.1
+    /opt/py2/bin/git clone https://github.com/bulik/ldsc.git /opt/ldsc
+    /opt/py2/bin/git -C /opt/ldsc rev-parse HEAD > /opt/ldsc_commit.txt
+    micromamba clean -a -y
+    for p in ldsc munge_sumstats; do
+      printf '#!/bin/sh\nexport PATH=/opt/py2/bin:$PATH OMP_NUM_THREADS=1\nexec /opt/py2/bin/python /opt/ldsc/%s.py "$@"\n' $p > /usr/local/bin/$p
+      chmod 755 /usr/local/bin/$p
+    done
+
+%environment
+    export LC_ALL=C.UTF-8
+    export PYTHONDONTWRITEBYTECODE=1
+
+%test
+    cat /opt/ldsc_commit.txt
+    /opt/py2/bin/python -c "import numpy, scipy, pandas; print(numpy.__version__, scipy.__version__, pandas.__version__)"
