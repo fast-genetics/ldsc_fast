@@ -85,13 +85,16 @@ pub fn run(a: &Args) -> i32 {
     status
 }
 
+static T0: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
 fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
+    { if std::env::var("LDSC_FAST_PROFILE").is_ok() { eprintln!("profile: start at {:.2} s", T0.get_or_init(std::time::Instant::now).elapsed().as_secs_f64()); } }
     let sumstats = a.str("--sumstats").ok_or("ValueError: The --sumstats flag is required.")?;
     if a.flag("--no-alleles") && a.truthy("--merge-alleles") { return Err("ValueError: --no-alleles and --merge-alleles are not compatible.".into()); }
     if a.flag("--daner") && a.flag("--daner-n") { return Err("ValueError: --daner and --daner-n are not compatible. Use --daner for sample size from FRQ_A/FRQ_U headers, use --daner-n for values from Nca/Nco columns".into()); }
     log.log(&a.call_header("munge_sumstats.py", &crate::log::masthead()));
     // read_header
     let bytes = read_bytes(sumstats).map_err(|e| crate::tbl::no_file(sumstats, &e))?;
+    { if std::env::var("LDSC_FAST_PROFILE").is_ok() { eprintln!("profile: bytes read at {:.2} s", T0.get_or_init(std::time::Instant::now).elapsed().as_secs_f64()); } }
     let text = String::from_utf8_lossy(&bytes);
     let file_cnames: Vec<String> = text.lines().next().unwrap_or("").split_whitespace().map(|s| s.to_string()).collect();
     // parse_flag_cnames
@@ -303,9 +306,13 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
         else if n_cas.map(|v| v != 0.0).unwrap_or(false) && n_con.map(|v| v != 0.0).unwrap_or(false) { dat.push("N", Col::Float(vec![n_cas.unwrap() + n_con.unwrap(); dat.nrow()])); }
         else { return Err("ValueError: Cannot determine N. This message indicates a bug.\nN should have been checked earlier in the program.".into()); }
     }
+    { if std::env::var("LDSC_FAST_PROFILE").is_ok() { eprintln!("profile: parsed and filtered at {:.2} s", T0.get_or_init(std::time::Instant::now).elapsed().as_secs_f64()); } }
     // p to z
     let kp = dat.pos("P").unwrap();
-    let mut z: Vec<f64> = dat.cols[kp].f64s().iter().map(|&p| fast_scipy::chi2_isf(p, 1.0).sqrt()).collect();
+    // p-values are printed with a few digits, so the same ones come back many times: each is converted once
+    let mut seen: crate::l2::FxMap<u64, f64> = Default::default();
+    let mut z: Vec<f64> = dat.cols[kp].f64s().iter().map(|&p| *seen.entry(p.to_bits()).or_insert_with(|| fast_scipy::chi2_isf(p, 1.0).sqrt())).collect();
+    drop(seen);
     dat.names[kp] = "Z".into();
     if !a.flag("--a1-inc") {
         let (null, null_int) = signed_null.unwrap();
@@ -318,6 +325,7 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
         dat.cols[kp] = Col::Float(z);
         dat.drop("SIGNED_SUMSTAT");
     } else { dat.cols[kp] = Col::Float(z); }
+    { if std::env::var("LDSC_FAST_PROFILE").is_ok() { eprintln!("profile: z done at {:.2} s", T0.get_or_init(std::time::Instant::now).elapsed().as_secs_f64()); } }
     if let Some((al, ma)) = &merge_alleles {
         // allele_merge: every SNP of the list, in its order, with the statistics where there are any
         let mut pos: std::collections::HashMap<Key, Vec<usize>> = std::collections::HashMap::new();
@@ -344,6 +352,7 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
         }
         dat = merged;
     }
+    { if std::env::var("LDSC_FAST_PROFILE").is_ok() { eprintln!("profile: merge done at {:.2} s", T0.get_or_init(std::time::Instant::now).elapsed().as_secs_f64()); } }
     let out_fname = format!("{out}.sumstats");
     let mut print_cols: Vec<usize> = (0..dat.names.len()).filter(|&k| ["SNP", "N", "Z", "A1", "A2"].contains(&dat.names[k].as_str())).collect();
     if a.flag("--keep-maf") { if let Some(k) = dat.pos("FRQ") { print_cols.push(k); } }
@@ -355,7 +364,9 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
         let f: Vec<String> = print_cols.iter().map(|&k| match &dat.cols[k] { Col::Int(v) => v[i].to_string(), Col::Float(v) => if v[i].is_nan() { String::new() } else { fixed(v[i], 3) }, Col::Str(v) => v[i].clone().unwrap_or_default() }).collect();
         text.push_str(&f.join("\t")); text.push('\n');
     }
+    { if std::env::var("LDSC_FAST_PROFILE").is_ok() { eprintln!("profile: text built at {:.2} s", T0.get_or_init(std::time::Instant::now).elapsed().as_secs_f64()); } }
     write_gz(&format!("{out_fname}.gz"), &text)?;
+    { if std::env::var("LDSC_FAST_PROFILE").is_ok() { eprintln!("profile: gz written at {:.2} s", T0.get_or_init(std::time::Instant::now).elapsed().as_secs_f64()); } }
     log.log("\nMetadata:");
     let chisq: Vec<f64> = dat.col("Z").f64s().iter().map(|z| z * z).collect();
     let mean_chisq = stats::mean(&chisq);

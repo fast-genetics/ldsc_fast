@@ -101,7 +101,12 @@ fn options(o: &ReadOpts) -> fast_pandas::io::ReadOptions {
 /// `pandas.read_csv` of an already decompressed text, through fast_pandas::io: the
 /// tokenizer, the types and the numbers of pandas.
 pub fn parse_table(bytes: &[u8], o: &ReadOpts) -> PyResult<Table> {
-    fast_pandas::io::read_csv(bytes, &options(o)).map(convert).map_err(|e| format!("{}: {}", py_class(&e.class), e.message))
+    let t0 = std::time::Instant::now();
+    let r = fast_pandas::io::read_csv(bytes, &options(o));
+    let t1 = std::time::Instant::now();
+    let r = r.map(convert).map_err(|e| format!("{}: {}", py_class(&e.class), e.message));
+    if std::env::var("LDSC_FAST_PROFILE").is_ok() { eprintln!("profile:   read_csv {:.3} s, convert {:.3} s, {} bytes", (t1 - t0).as_secs_f64(), t1.elapsed().as_secs_f64(), bytes.len()); }
+    r
 }
 /// `pandas.read_csv(..., iterator=True, chunksize=n)`: the chunks, each with its own types.
 pub fn parse_chunks(bytes: &[u8], o: &ReadOpts, chunksize: usize) -> PyResult<Vec<Table>> {

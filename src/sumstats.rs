@@ -63,12 +63,14 @@ fn ps_sumstats(fh: &str, alleles: bool, dropna: bool) -> PyResult<Table> {
     Ok(x)
 }
 
-fn drop_duplicates(t: &Table, col: &str) -> Table {
-    let c = t.col(col);
-    let mut seen: crate::l2::FxSet<crate::l2::KeyRef> = Default::default();
-    seen.reserve(t.nrow());
-    let keep: Vec<usize> = (0..t.nrow()).filter(|&i| seen.insert(crate::l2::key_ref(c, i))).collect();
-    if keep.len() == t.nrow() { return t.clone(); }
+fn drop_duplicates(t: Table, col: &str) -> Table {
+    let keep: Vec<usize> = {
+        let c = t.col(col);
+        let mut seen: crate::l2::FxSet<crate::l2::KeyRef> = Default::default();
+        seen.reserve(t.nrow());
+        (0..t.nrow()).filter(|&i| seen.insert(crate::l2::key_ref(c, i))).collect()
+    };
+    if keep.len() == t.nrow() { return t; }                 // nothing to drop: the table as it is
     t.take(&keep)
 }
 
@@ -78,7 +80,7 @@ fn read_sumstats(log: &mut Logger, fh: &str, alleles: bool, dropna: bool) -> PyR
     let s = ps_sumstats(fh, alleles, dropna)?;
     log.log(&format!("Read summary statistics for {} SNPs.", s.nrow()));
     let m = s.nrow();
-    let s = drop_duplicates(&s, "SNP");
+    let s = drop_duplicates(s, "SNP");
     if m > s.nrow() { log.log(&format!("Dropped {} SNPs with duplicated rs numbers.", m - s.nrow())); }
     Ok(s)
 }
@@ -112,9 +114,9 @@ fn ps_ldscore(fh: &str, num: Option<usize>) -> PyResult<Table> {
     let mut order: Vec<usize> = (0..x.nrow()).collect();
     let cmp = |c: &Col, a: usize, b: usize| -> std::cmp::Ordering { match c { Col::Int(v) => v[a].cmp(&v[b]), Col::Float(v) => v[a].partial_cmp(&v[b]).unwrap_or(std::cmp::Ordering::Equal), Col::Str(v) => v[a].cmp(&v[b]) } };
     order.sort_by(|&a, &b| cmp(&x.cols[chr], a, b).then(cmp(&x.cols[bp], a, b)));
-    x = x.take(&order);
+    if order.iter().enumerate().any(|(i, &o)| i != o) { x = x.take(&order); }   // already in order: no copy
     x.drop("CHR"); x.drop("BP");
-    Ok(drop_duplicates(&x, "SNP"))
+    Ok(drop_duplicates(x, "SNP"))
 }
 fn concat_rows(mut a: Table, b: Table) -> PyResult<Table> {
     if a.names != b.names { return Err("ValueError: the LD Score files of the chromosomes do not have the same columns".into()); }
@@ -136,7 +138,7 @@ fn ldscore_fromlist(flist: &[String], num: Option<usize>) -> PyResult<Table> {
         let mut y = ps_ldscore(fh, num)?;
         if i > 0 {
             let (a, b) = (out.col("SNP"), y.col("SNP"));
-            if a.len() != b.len() || (0..a.len()).any(|r| key(a, r) != key(b, r)) { return Err("ValueError: LD Scores for concatenation must have identical SNP columns.".into()); }
+            if a.len() != b.len() || (0..a.len()).any(|r| crate::l2::key_ref(a, r) != crate::l2::key_ref(b, r)) { return Err("ValueError: LD Scores for concatenation must have identical SNP columns.".into()); }
             y.drop("SNP");
         }
         for (name, col) in y.names.iter().zip(y.cols) { out.push(&if name == "SNP" { name.clone() } else { format!("{name}_{i}") }, col); }
@@ -498,7 +500,7 @@ pub fn estimate_rg(a: &Args, log: &mut Logger) -> PyResult<()> {
             log.log(&format!("Read summary statistics for {} SNPs.", other.nrow()));
             let m = other.nrow();
             let n_before = other.nrow();
-            let mut other = { let d = drop_duplicates(&other, "SNP"); drop(other); d };
+            let mut other = drop_duplicates(other, "SNP");
             let _ = n_before;
             if m > other.nrow() { log.log(&format!("Dropped {} SNPs with duplicated rs numbers.", m - other.nrow())); }
             for (from, to) in [("A1", "A1x"), ("A2", "A2x"), ("N", "N2"), ("Z", "Z2")] { if let Some(k) = other.pos(from) { other.names[k] = to.into(); } }
