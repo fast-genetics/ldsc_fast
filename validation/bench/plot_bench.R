@@ -6,7 +6,9 @@ d <- read.delim(a[1], stringsAsFactors = FALSE); out <- a[2]
 theme <- list(light = list(bg = "#ffffff", text = "#1f2328", sub = "#59636e", stock = "#898781", exact = "#7fb2ee", fast = "#2a78d6"),
               dark  = list(bg = "#0d1117", text = "#f0f6fc", sub = "#9198a1", stock = "#898781", exact = "#1f4f8f", fast = "#3987e5"))
 tm <- function(s) if (s >= 3600) sprintf("%.1f h", s / 3600) else if (s >= 120) sprintf("%.0f min", s / 60) else sprintf("%.0f s", s)
-grp <- function(name, sel) { x <- d[sel, ]; v <- tapply(x$cpu_s, x$program, sum); list(name = name, stock = v[["original"]], exact = v[["ldsc_fast --exact"]], fast = v[["ldsc_fast"]]) }
+# The bar of the original is the installation people have (pip: numpy and scipy on OpenBLAS); the
+# reference installation, whose output is the answer key, is in docs/BENCHMARKS.md.
+grp <- function(name, sel) { x <- d[sel, ]; v <- tapply(x$cpu_s, x$program, sum); list(name = name, stock = v[["ldsc, pip (OpenBLAS)"]], exact = v[["ldsc_fast --exact"]], fast = v[["ldsc_fast"]]) }
 rows <- list(grp("LD scores of 22 chromosomes (11.3 million SNPs)", d$stage == "l2"),
              grp("Munging of four GWAS", d$stage == "reg" & grepl("^munge", d$run)),
              grp("Heritability, 16 runs", d$stage == "reg" & grepl("^h2", d$run)),

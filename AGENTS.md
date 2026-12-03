@@ -97,6 +97,9 @@ Everything else is the same in both modes. `docs/LDSC_NOTES.md` has the details.
 ./build.sh                      # target/release/ldsc_fast -> bin/ldsc_fast, then selftest
 cargo test --release            # the bundled answer key (tests/golden): 196 calls, every byte
 LDSC_FAST_ONLY=rg_ cargo test --release      # only the calls whose name starts with rg_
+LDSC_FAST_NO_AVX2=1 ldsc_fast --l2 ...        # the portable path of the LD kernels on a machine with AVX2: must give the same files
+LDSC_FAST_PLAIN=1 ldsc_fast --l2 ...          # default mode with the counts taken pair by pair, not from tables: the same files
+LDSC_FAST_PROFILE=1 ldsc_fast ...             # where the time goes, on standard error
 python3 validation/golden/run_port.py target/release/ldsc_fast tests/golden /tmp/work h2_    # the same, with the first differing line of each file
 ```
 

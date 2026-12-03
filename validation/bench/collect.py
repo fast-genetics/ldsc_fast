@@ -21,10 +21,10 @@ res, out = sys.argv[1:3]
 NAMES = {"orig": "ldsc, reference BLAS", "pip": "ldsc, pip (OpenBLAS)", "exact": "ldsc_fast --exact", "default": "ldsc_fast", "port": "ldsc_fast"}
 ORDER = ["ldsc, reference BLAS", "ldsc, pip (OpenBLAS)", "ldsc_fast --exact", "ldsc_fast"]
 # (stage, file, the programs taken from it)
-SOURCES = [("l2", "usage_orig.tsv", {"orig"}), ("l2", "usage_pip.tsv", {"pip"}), ("l2", "usage8_exact.tsv", {"exact"}), ("l2", "usage7_default.tsv", {"default"}),
+SOURCES = [("l2", "usage_orig.tsv", {"orig"}), ("l2", "usage_pip.tsv", {"pip"}), ("l2", "usage10_exact.tsv", {"exact"}), ("l2", "usage10_default.tsv", {"default"}),
            ("reg", "usage.tsv", {"orig"}), ("reg", "usage_pip.tsv", {"pip"}), ("reg", "usage9.tsv", {"exact", "default"}),
            ("part", "usage.tsv", {"annot"}),
-           ("part2", "usage.tsv", {"orig"}), ("part2", "usage8.tsv", {"exact", "default"}), ("part2", "usage9.tsv", {"exact", "default"}), ("part2", "usage_pip.tsv", {"pip"})]
+           ("part2", "usage.tsv", {"orig"}), ("part2", "usage10.tsv", {"exact", "default"}), ("part2", "usage9.tsv", {"exact", "default"}), ("part2", "usage_pip.tsv", {"pip"})]
 rows = []
 for stage, name, take in SOURCES:
     f = os.path.join(res, stage, name)
