@@ -1,0 +1,30 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out out/A_h2 \
+--h2 out/A.sumstats.gz \
+--ref-ld-chr out/base. \
+--w-ld-chr out/w. 
+
+Reading summary statistics from out/A.sumstats.gz ...
+Read summary statistics for 1139 SNPs.
+Reading reference panel LD Score from out/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from out/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1125 SNPs remain.
+After merging with regression SNP LD, 742 SNPs remain.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+Using two-step estimator with cutoff at 30.
+Total Observed scale h2: 0.4665 (0.1121)
+Lambda GC: 1.5622
+Mean Chi^2: 1.6648
+Intercept: 0.7058 (0.2056)
+Ratio < 0 (usually indicates GC correction).
