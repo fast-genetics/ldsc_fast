@@ -1,0 +1,36 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out cts/fixed_cts_big \
+--h2-cts data/ss/big.sumstats.gz \
+--ref-ld-chr data/annot. \
+--w-ld-chr ld/w. \
+--ref-ld-chr-cts data/cts.ldcts 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/big.sumstats.gz ...
+Read summary statistics for 1530 SNPs.
+Reading reference panel LD Score from data/annot.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1508 SNPs remain.
+After merging with regression SNP LD, 1006 SNPs remain.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+Removed 358 SNPs with chi^2 > 80 (648 SNPs remain)
+Reading cts reference panel LD Score from data/cell0.[1-22] ... (ldscore_fromlist)
+Performing regression.
+Reading cts reference panel LD Score from data/cell1.[1-22] ... (ldscore_fromlist)
+Performing regression.
+Reading cts reference panel LD Score from data/cell0.,data/cell1.[1-22] ... (ldscore_fromlist)
+Performing regression.
+Results printed to cts/fixed_cts_big.cell_type_results.txt
+Analysis finished at <time>
+Total time elapsed: <time>

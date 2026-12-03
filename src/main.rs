@@ -17,6 +17,9 @@ use args::Args;
 /// What a run ends with: the Python exception of the original (its class and message), which
 /// decides the last lines of the log and the exit status.
 pub type PyResult<T> = Result<T, String>;
+/// `--exact`: the original with its errors. Without it the corrections of docs/LDSC_NOTES.md apply.
+pub static EXACT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+pub fn exact() -> bool { EXACT.load(std::sync::atomic::Ordering::Relaxed) }
 /// An exception raised while another was being handled: both are in the traceback.
 pub fn chain(first: &str, second: &str) -> String { format!("{first}\u{1}{second}") }
 /// `traceback.format_exc()` as it is compared: the stack lines are not reproduced.
@@ -68,7 +71,7 @@ fn run_ldsc(argv: &[String]) -> i32 {
             if a.flag("--overlap-annot") && !a.flag("--not-M-5-50") && !((any("--frqfile") && any("--ref-ld")) || (any("--frqfile-chr") && any("--ref-ld-chr"))) {
                 return Err("ValueError: Must set either --frqfile and --ref-ld or --frqfile-chr and --ref-ld-chr".into());
             }
-            if any("--rg") { sumstats::estimate_rg(&a, &mut log)?; } else if any("--h2") { sumstats::estimate_h2(&a, &mut log)?; } else { return Err("TypeError: cannot do slice indexing on Index with these indexers [1] of type int".into()); }
+            if any("--rg") { sumstats::estimate_rg(&a, &mut log)?; } else if any("--h2") { sumstats::estimate_h2(&a, &mut log)?; } else { sumstats::cell_type_specific(&a, &mut log)?; }
             return Ok(true);
         }
         Ok(false)
@@ -89,7 +92,8 @@ fn run_ldsc(argv: &[String]) -> i32 {
 }
 
 fn main() {
-    let argv: Vec<String> = std::env::args().skip(1).collect();
+    let mut argv: Vec<String> = std::env::args().skip(1).collect();
+    if argv.iter().any(|x| x == "--exact") { EXACT.store(true, std::sync::atomic::Ordering::Relaxed); argv.retain(|x| x != "--exact"); }
     let status = match argv.first().map(|s| s.as_str()) {
         Some("version") | Some("--version") => { println!("ldsc_fast {}", env!("CARGO_PKG_VERSION")); 0 }
         Some("munge-sumstats") => match Args::parse(args::munge_specs(), &argv[1..]) {

@@ -159,7 +159,8 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
     if numk > 1 { return Err(format!("ValueError: Found {numk} columns named {field}")); }
     let head = cname_translation.0.last().unwrap().1.clone();
     let numc = cname_translation.count_value(&head);
-    if numc > 1 { return Err(format!("ValueError: Found {numc} different {head} columns")); }
+    // correction: several INFO columns are what --info-list is for; the original stops on them
+    if numc > 1 && (crate::exact() || head != "INFO") { return Err(format!("ValueError: Found {numc} different {head} columns")); }
     let has = |d: &Dict, v: &str| d.has_value(v);
     if !a.truthy("--N") && !(n_cas.map(|v| v != 0.0).unwrap_or(false) && n_con.map(|v| v != 0.0).unwrap_or(false)) && !has(&cname_translation, "N") && (!has(&cname_translation, "N_CAS") || !has(&cname_translation, "N_CON")) {
         return Err("ValueError: Could not determine N.".into());

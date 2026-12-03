@@ -489,10 +489,11 @@ pub fn estimate_rg(a: &Args, log: &mut Logger) -> PyResult<()> {
                 if ok.is_empty() { return Err("ValueError: 0 SNPs with valid alleles.".into()); }
                 log.log(&format!("{} SNPs with valid alleles.", ok.len()));
                 // _align_alleles goes over every row of before the selection: the first that does not match stops it
-                if let Some(bad) = alleles.iter().find(|x| flip_alleles(x).is_none()) {
+                // correction: the rows that were just removed are not looked at again
+                if let Some(bad) = alleles.iter().find(|x| flip_alleles(x).is_none()).filter(|_| crate::exact()) {
                     return Err(chain(&format!("KeyError: '{bad}'"), &format!("KeyError: 'Incompatible alleles in .sumstats files: {bad}. Did you forget to use --merge-alleles with munge_sumstats.py?'")));
                 }
-                let z2: Vec<f64> = lp.col("Z2").f64s().iter().zip(&alleles).map(|(z, x)| if flip_alleles(x).unwrap() { z * -1.0 } else { z * 1.0 }).collect();
+                let z2: Vec<f64> = lp.col("Z2").f64s().iter().zip(&alleles).map(|(z, x)| match flip_alleles(x) { Some(true) => z * -1.0, _ => z * 1.0 }).collect();
                 let k = lp.pos("Z2").unwrap();
                 lp.cols[k] = Col::Float(z2);
                 lp = lp.take(&ok);
@@ -551,5 +552,71 @@ pub fn estimate_rg(a: &Args, log: &mut Logger) -> PyResult<()> {
     let liab = !a.is_none("--samp-prev") && !a.is_none("--pop-prev") && samp_prev.iter().all(|v| v.is_some()) && pop_prev.iter().all(|v| v.is_some());
     log.log(&format!("\nSummary of Genetic Correlation Results\n{}", crate::show::rg_table(&rg_paths, &results, if liab { Some((&samp_prev[..], &pop_prev[..])) } else { None })?));
     let _ = Val::None;
+    Ok(())
+}
+
+/// `cell_type_specific(args, log)`: for every line of `--ref-ld-chr-cts` a regression of the
+/// baseline annotations with the cell-type annotation in front, and the coefficient of the
+/// latter. The pinned original stops at its first regression (`.loc[:, 1:]` on a frame whose
+/// columns have names); `--exact` stops there too, and without it the selection is by
+/// position, as it was meant.
+pub fn cell_type_specific(a: &Args, log: &mut Logger) -> PyResult<()> {
+    let mut intercept_h2 = py_float_arg(a, "--intercept-h2")?;
+    if a.flag("--no-intercept") { intercept_h2 = Some(1.0); }
+    let ls = read_ld_sumstats(a, log, a.str("--h2-cts").unwrap(), false)?;
+    let mut sumstats = ls.sumstats;
+    warn_length(log, sumstats.nrow());
+    let n_snp = sumstats.nrow();
+    let n_blocks = n_snp.min(a.int("--n-blocks").unwrap() as usize);
+    let (chisq_max, int) = match a.float("--chisq-max") {
+        Some(v) => (v, false),
+        None => { let v = 0.001 * sumstats.col("N").f64s().iter().copied().fold(f64::NEG_INFINITY, f64::max); if 80.0 > v { (80.0, true) } else { (v, false) } }
+    };
+    let chisq: Vec<f64> = sumstats.col("Z").f64s().iter().map(|z| z * z).collect();
+    let keep: Vec<usize> = (0..n_snp).filter(|&i| chisq[i] < chisq_max).collect();
+    sumstats = sumstats.take(&keep);
+    log.log(&format!("Removed {} SNPs with chi^2 > {} ({} SNPs remain)", n_snp - keep.len(), num_text(chisq_max, int), keep.len()));
+    let chisq: Vec<f64> = keep.iter().map(|&i| chisq[i]).collect();
+    let all_regr = ref_matrix(&sumstats, &ls.ref_ld_cnames);
+    let cts_file = a.str("--ref-ld-chr-cts").ok_or("TypeError: expected str, bytes or os.PathLike object, not NoneType")?;
+    let lines = std::fs::read_to_string(cts_file).map_err(|e| crate::tbl::no_file(cts_file, &e))?;
+    let mut results: Vec<(String, f64, f64, f64)> = Vec::new();
+    for line in lines.lines() {
+        let f: Vec<&str> = line.split_whitespace().collect();
+        if f.len() != 2 { return Err(if f.len() < 2 { format!("ValueError: not enough values to unpack (expected 2, got {})", f.len()) } else { "ValueError: too many values to unpack (expected 2)".to_string() }); }
+        let (name, ct_ld_chr) = (f[0], f[1]);
+        log.log(&format!("Reading cts reference panel LD Score from {} ... (ldscore_fromlist)", sub_chr(ct_ld_chr, "[1-22]")));
+        let cts_all = match ldscore_fromlist(&splitp(ct_ld_chr), Some(N_CHR)) { Ok(t) => t, Err(e) if e.starts_with("ValueError: ") => { log.log("Error parsing cts reference panel LD Score."); return Err("TypeError: Can only merge Series or DataFrame objects, a <class 'ValueError'> was passed".into()); } Err(e) => return Err(e) };
+        log.log("Performing regression.");
+        if crate::exact() { return Err("TypeError: cannot do slice indexing on Index with these indexers [1] of type int".into()); }
+        // a left join on the SNPs of the regression
+        let mut pos: HashMap<Key, usize> = HashMap::new();
+        for i in 0..cts_all.nrow() { pos.entry(key(cts_all.col("SNP"), i)).or_insert(i); }
+        let k = cts_all.names.len() - 1;
+        let cts_cols: Vec<Vec<f64>> = cts_all.cols[1..].iter().map(|c| c.f64s()).collect();
+        let n = sumstats.nrow();
+        let p = k + all_regr.c;
+        let mut d = Vec::with_capacity(n * p);
+        for i in 0..n {
+            match pos.get(&key(sumstats.col("SNP"), i)) { Some(&j) => { for c in &cts_cols { d.push(c[j]); } } None => return Err("ValueError: Missing some LD scores from cts files. Are you sure all SNPs in ref-ld-chr are also in ref-ld-chr-cts".into()) }
+            d.extend_from_slice(&all_regr.d[i * all_regr.c..(i + 1) * all_regr.c]);
+        }
+        if d.iter().any(|v| v.is_nan()) { return Err("ValueError: Missing some LD scores from cts files. Are you sure all SNPs in ref-ld-chr are also in ref-ld-chr-cts".into()); }
+        let ref_ld = Mat::new(n, p, d);
+        let mut m_annot = m_fromlist(&splitp(ct_ld_chr), Some(N_CHR), !a.flag("--not-M-5-50"))?;
+        m_annot.extend_from_slice(&ls.m_annot);
+        let hsqhat = regress::hsq(&chisq, &ref_ld, &sumstats.col(&ls.w_ld_cname).f64s(), &sumstats.col("N").f64s(), &m_annot, n_blocks, intercept_h2, None, true)?;
+        let ratio = |c: f64, se: f64| -> PyResult<f64> { if se == 0.0 { Err(format!("FloatingPointError: {} encountered in scalar divide", if c == 0.0 || c.is_nan() { "invalid value" } else { "divide by zero" })) } else { Ok(c / se) } };
+        results.push((name.to_string(), hsqhat.coef[0], hsqhat.coef_se[0], fast_scipy::norm_sf(ratio(hsqhat.coef[0], hsqhat.coef_se[0])?)));
+        if a.flag("--print-all-cts") {
+            for i in 1..ct_ld_chr.split(',').count() { results.push((format!("{name}_{i}"), hsqhat.coef[i], hsqhat.coef_se[i], fast_scipy::norm_sf(ratio(hsqhat.coef[i], hsqhat.coef_se[i])?))); }
+        }
+    }
+    let order = fast_pandas::stats::sort_order(&results.iter().map(|r| r.3).collect::<Vec<_>>());
+    let mut text = String::from("Name\tCoefficient\tCoefficient_std_error\tCoefficient_P_value\n");
+    for &i in &order { let r = &results[i]; text.push_str(&format!("{}\t{}\t{}\t{}\n", r.0, repr_float(r.1), repr_float(r.2), repr_float(r.3))); }
+    let out = a.str("--out").unwrap();
+    write_text(&format!("{out}.cell_type_results.txt"), &text)?;
+    log.log(&format!("Results printed to {out}.cell_type_results.txt"));
     Ok(())
 }

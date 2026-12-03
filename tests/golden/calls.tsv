@@ -2,16 +2,19 @@ name	program	args	status
 l2_base_1	ldsc	--bfile data/panel.1 --l2 --ld-wind-cm 1 --out ld/base.1	0
 l2_w_1	ldsc	--bfile data/panel.1 --l2 --ld-wind-cm 1 --extract data/extract.1.txt --out ld/w.1	0
 l2_annot_1	ldsc	--bfile data/panel.1 --l2 --ld-wind-cm 1 --annot data/annot.1.annot.gz --out data/annot.1	0
+l2_bins_1	ldsc	--bfile data/panel.1 --l2 --ld-wind-cm 1 --cts-bin data/cont.1.cts,data/cont2.1.cts --cts-breaks N0.5,0.5x2.5,5,7.5 --out ld/bins.1	0
 l2_cell0_1	ldsc	--bfile data/panel.1 --l2 --ld-wind-cm 1 --annot data/cell0.1.annot.gz --out data/cell0.1	0
 l2_cell1_1	ldsc	--bfile data/panel.1 --l2 --ld-wind-cm 1 --annot data/cell1.1.annot.gz --out data/cell1.1	0
 l2_base_2	ldsc	--bfile data/panel.2 --l2 --ld-wind-cm 1 --out ld/base.2	0
 l2_w_2	ldsc	--bfile data/panel.2 --l2 --ld-wind-cm 1 --extract data/extract.2.txt --out ld/w.2	0
 l2_annot_2	ldsc	--bfile data/panel.2 --l2 --ld-wind-cm 1 --annot data/annot.2.annot.gz --out data/annot.2	0
+l2_bins_2	ldsc	--bfile data/panel.2 --l2 --ld-wind-cm 1 --cts-bin data/cont.2.cts,data/cont2.2.cts --cts-breaks N0.5,0.5x2.5,5,7.5 --out ld/bins.2	0
 l2_cell0_2	ldsc	--bfile data/panel.2 --l2 --ld-wind-cm 1 --annot data/cell0.2.annot.gz --out data/cell0.2	0
 l2_cell1_2	ldsc	--bfile data/panel.2 --l2 --ld-wind-cm 1 --annot data/cell1.2.annot.gz --out data/cell1.2	0
 l2_base_3	ldsc	--bfile data/panel.3 --l2 --ld-wind-cm 1 --out ld/base.3	0
 l2_w_3	ldsc	--bfile data/panel.3 --l2 --ld-wind-cm 1 --extract data/extract.3.txt --out ld/w.3	0
 l2_annot_3	ldsc	--bfile data/panel.3 --l2 --ld-wind-cm 1 --annot data/annot.3.annot.gz --out data/annot.3	0
+l2_bins_3	ldsc	--bfile data/panel.3 --l2 --ld-wind-cm 1 --cts-bin data/cont.3.cts,data/cont2.3.cts --cts-breaks N0.5,0.5x2.5,5,7.5 --out ld/bins.3	0
 l2_cell0_3	ldsc	--bfile data/panel.3 --l2 --ld-wind-cm 1 --annot data/cell0.3.annot.gz --out data/cell0.3	0
 l2_cell1_3	ldsc	--bfile data/panel.3 --l2 --ld-wind-cm 1 --annot data/cell1.3.annot.gz --out data/cell1.3	0
 l2v_kb	ldsc	--bfile data/panel.3 --l2 --ld-wind-kb 200 --out ld/v_kb	0
@@ -84,6 +87,8 @@ h2_part_single	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld data/annot.3 --w-ld ld/w
 h2_part_liab	ldsc	--h2 data/ss/C.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --samp-prev 0.3 --pop-prev 0.01 --out h2/part_liab	0
 h2_part_int	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --intercept-h2 1 --chisq-max 9 --out h2/part_int	0
 h2_part_big	ldsc	--h2 data/ss/big.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --out h2/part_big	0
+h2_bins	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w. --out h2/bins	0
+h2_bins_overlap	ldsc	--h2 data/ss/B.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w. --overlap-annot --not-M-5-50 --print-coefficients --out h2/bins_overlap	0
 h2_pq	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld ld/v_pq --w-ld ld/w.3 --out h2/pq	0
 h2_cts_ld	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld ld/v_cts_two --w-ld ld/w.3 --out h2/cts_ld	0
 h2_err_no_w	ldsc	--h2 data/ss/A.sumstats.gz --ref-ld-chr ld/base. --out h2/err_no_w	0
@@ -111,6 +116,7 @@ rg_chisq	ldsc	--rg data/ss/A.sumstats.gz,data/ss/B.sumstats.gz --ref-ld-chr ld/b
 rg_blocks	ldsc	--rg data/ss/A.sumstats.gz,data/ss/B.sumstats.gz --ref-ld-chr ld/base. --w-ld-chr ld/w. --n-blocks 20 --out rg/blocks	0
 rg_null	ldsc	--rg data/ss/null.sumstats.gz,data/ss/A.sumstats.gz,data/ss/B.sumstats.gz --ref-ld-chr ld/base. --w-ld-chr ld/w. --out rg/null	0
 rg_part	ldsc	--rg data/ss/A.sumstats.gz,data/ss/B.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --out rg/part	0
+rg_bins	ldsc	--rg data/ss/A.sumstats.gz,data/ss/B.sumstats.gz,data/ss/C.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w. --out rg/bins	0
 rg_single	ldsc	--rg data/ss/A.sumstats.gz,data/ss/B.sumstats.gz --ref-ld ld/base.3 --w-ld ld/w.3 --out rg/single	0
 rg_missing_file	ldsc	--rg data/ss/A.sumstats.gz,data/ss/none.sumstats.gz,data/ss/B.sumstats.gz --ref-ld-chr ld/base. --w-ld-chr ld/w. --out rg/missing_file	0
 rg_ambiguous	ldsc	--rg data/ss/A.sumstats.gz,data/ss/amb.sumstats.gz --ref-ld-chr ld/base. --w-ld-chr ld/w. --out rg/ambiguous	0
@@ -174,3 +180,17 @@ annot_bed_nomerge	make_annot	--bed-file data/regions.bed --nomerge --bimfile dat
 annot_genes	make_annot	--gene-set-file data/genes.txt --gene-coord-file data/gene_coord.txt --windowsize 5000 --bimfile data/panel.3.bim --annot-file annot/genes.3.annot.gz	0
 annot_genes_w0	make_annot	--gene-set-file data/genes.txt --gene-coord-file data/gene_coord.txt --windowsize 0 --bimfile data/panel.2.bim --annot-file annot/genes.2.annot	0
 l2_made_annot	ldsc	--bfile data/panel.3 --l2 --ld-wind-cm 1 --annot annot/bed.3.annot.gz --thin-annot --out ld/made.3	0
+fixed_cts	ldsc_fixed	--h2-cts data/ss/A.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts --out cts/fixed_cts	0
+fixed_cts_all	ldsc_fixed	--h2-cts data/ss/A.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts --print-all-cts --out cts/fixed_cts_all	0
+fixed_cts_int	ldsc_fixed	--h2-cts data/ss/A.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts --intercept-h2 1 --out cts/fixed_cts_int	0
+fixed_cts_noint	ldsc_fixed	--h2-cts data/ss/B.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts --no-intercept --out cts/fixed_cts_noint	0
+fixed_cts_notM	ldsc_fixed	--h2-cts data/ss/A.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts --not-M-5-50 --out cts/fixed_cts_notM	0
+fixed_cts_chisq	ldsc_fixed	--h2-cts data/ss/A.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts --chisq-max 8 --n-blocks 30 --out cts/fixed_cts_chisq	0
+fixed_cts_big	ldsc_fixed	--h2-cts data/ss/big.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts --out cts/fixed_cts_big	0
+fixed_cts_many	ldsc_fixed	--h2-cts data/ss/A.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts --print-all-cts --out cts/fixed_cts_many	0
+fixed_cts_singular	ldsc_fixed	--h2-cts data/ss/A.sumstats.gz --ref-ld-chr data/annot.,data/cell0. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts --out cts/fixed_cts_singular	1
+fixed_rg_mismatch	ldsc_fixed	--rg data/ss/A.sumstats.gz,data/ss/mis.sumstats.gz,data/ss/C.sumstats.gz --ref-ld-chr ld/base. --w-ld-chr ld/w. --out rg/fixed_rg_mismatch	0
+fixed_rg_mismatch_two	ldsc_fixed	--rg data/ss/mis.sumstats.gz,data/ss/B.sumstats.gz --ref-ld-chr ld/base. --w-ld-chr ld/w. --two-step 30 --out rg/fixed_rg_mismatch_two	0
+fixed_rg_ambiguous	ldsc_fixed	--rg data/ss/amb.sumstats.gz,data/ss/mis.sumstats.gz,data/ss/A.sumstats.gz --ref-ld-chr ld/base. --w-ld-chr ld/w. --out rg/fixed_rg_ambiguous	0
+fixed_munge_info_list	munge_sumstats_fixed	--sumstats data/ss/info.txt --N 1000 --info-list INFO1,INFO2 --out munge/fixed_info_list	0
+fixed_munge_info_list_min	munge_sumstats_fixed	--sumstats data/ss/info.txt --N 1000 --info-list INFO1,INFO2 --info-min 0.8 --chunksize 300 --out munge/fixed_info_list_min	0

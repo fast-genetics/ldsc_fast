@@ -25,7 +25,8 @@ def content(path):
 if os.path.exists(work): shutil.move(work, work + ".old." + str(os.getpid()))
 shutil.copytree(os.path.join(root, "data"), os.path.join(work, "data"))
 for d in ("ld", "h2", "rg", "cts", "munge", "annot", "err"): os.makedirs(os.path.join(work, d))
-PROG = {"ldsc": [], "munge_sumstats": ["munge-sumstats"], "make_annot": ["make-annot"]}
+# the calls of the original are compared in exact mode; those of the original with its three corrected lines in the default mode
+PROG = {"ldsc": ["--exact"], "munge_sumstats": ["munge-sumstats", "--exact"], "make_annot": ["make-annot", "--exact"], "ldsc_fixed": [], "munge_sumstats_fixed": ["munge-sumstats"]}
 n = ok = 0; bad = []
 for line in open(os.path.join(root, "calls.tsv")).read().splitlines()[1:]:
     name, prog, args, status = line.split("\t")

@@ -75,6 +75,7 @@ for c in (1, 2, 3):
     call(f"l2_base_{c}", L, f"--bfile data/panel.{c} --l2 --ld-wind-cm 1 --out ld/base.{c}")
     call(f"l2_w_{c}", L, f"--bfile data/panel.{c} --l2 --ld-wind-cm 1 --extract data/extract.{c}.txt --out ld/w.{c}")
     call(f"l2_annot_{c}", L, f"--bfile data/panel.{c} --l2 --ld-wind-cm 1 --annot data/annot.{c}.annot.gz --out data/annot.{c}")      # beside the .annot files, where --overlap-annot looks for them
+    call(f"l2_bins_{c}", L, f"--bfile data/panel.{c} --l2 --ld-wind-cm 1 --cts-bin data/cont.{c}.cts,data/cont2.{c}.cts --cts-breaks N0.5,0.5x2.5,5,7.5 --out ld/bins.{c}")
     for k in (0, 1):
         call(f"l2_cell{k}_{c}", L, f"--bfile data/panel.{c} --l2 --ld-wind-cm 1 --annot data/cell{k}.{c}.annot.gz --out data/cell{k}.{c}")
 B = "--bfile data/panel.3 --l2"
@@ -199,6 +200,7 @@ for name, a in [
     ("part_liab", "--h2 data/ss/C.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --samp-prev 0.3 --pop-prev 0.01"),
     ("part_int", "--h2 data/ss/A.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w. --intercept-h2 1 --chisq-max 9"),
     ("part_big", "--h2 data/ss/big.sumstats.gz --ref-ld-chr data/annot. --w-ld-chr ld/w."),
+    ("bins", "--h2 data/ss/A.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w."), ("bins_overlap", "--h2 data/ss/B.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w. --overlap-annot --not-M-5-50 --print-coefficients"),
     ("pq", "--h2 data/ss/A.sumstats.gz --ref-ld ld/v_pq --w-ld ld/w.3"), ("cts_ld", "--h2 data/ss/A.sumstats.gz --ref-ld ld/v_cts_two --w-ld ld/w.3"),
     ("err_no_w", "--h2 data/ss/A.sumstats.gz --ref-ld-chr ld/base."), ("err_both_ref", f"--h2 data/ss/A.sumstats.gz {R} --ref-ld ld/base.3"), ("err_prev", f"--h2 data/ss/A.sumstats.gz {R} --samp-prev 0.3"),
     ("err_no_file", f"--h2 data/ss/none.sumstats.gz {R}"), ("err_no_ld", "--h2 data/ss/A.sumstats.gz --ref-ld-chr ld/none. --w-ld-chr ld/w."), ("err_w_two", "--h2 data/ss/A.sumstats.gz --ref-ld-chr ld/base. --w-ld-chr ld/w.,ld/base."),
@@ -215,7 +217,7 @@ for name, a in [
     ("noint", f"--rg {S('A', 'B')} {R} --no-intercept"), ("prev", f"--rg {S('C', 'B', 'A')} {R} --samp-prev 0.3,nan,0.5 --pop-prev 0.01,nan,0.1"),
     ("print", f"--rg {S('A', 'B')} {R} --print-cov --print-delete-vals"), ("nocheck", f"--rg {S('A', 'B')} {R} --no-check-alleles"),
     ("twostep", f"--rg {S('A', 'B')} {R} --two-step 4"), ("chisq", f"--rg {S('A', 'B')} {R} --chisq-max 5"), ("blocks", f"--rg {S('A', 'B')} {R} --n-blocks 20"),
-    ("null", f"--rg {S('null', 'A', 'B')} {R}"), ("part", f"--rg {S('A', 'B')} --ref-ld-chr data/annot. --w-ld-chr ld/w."), ("single", f"--rg {S('A', 'B')} --ref-ld ld/base.3 --w-ld ld/w.3"),
+    ("null", f"--rg {S('null', 'A', 'B')} {R}"), ("part", f"--rg {S('A', 'B')} --ref-ld-chr data/annot. --w-ld-chr ld/w."), ("bins", f"--rg {S('A', 'B', 'C')} --ref-ld-chr ld/bins. --w-ld-chr ld/w."), ("single", f"--rg {S('A', 'B')} --ref-ld ld/base.3 --w-ld ld/w.3"),
     ("missing_file", f"--rg {S('A', 'none', 'B')} {R}"), ("ambiguous", f"--rg {S('A', 'amb')} {R}"), ("ambiguous_first", f"--rg {S('amb', 'A', 'B')} {R}"), ("mismatch", f"--rg {S('A', 'mis', 'C')} {R}"), ("mismatch_nocheck", f"--rg {S('A', 'mis')} {R} --no-check-alleles"), ("err_one", f"--rg {S('A')} {R}"), ("err_int_len", f"--rg {S('A', 'B')} {R} --intercept-h2 1"),
 ]:
     call(f"rg_{name}", L, f"{a} --out rg/{name}")
@@ -254,6 +256,34 @@ call("annot_genes", A_, "--gene-set-file data/genes.txt --gene-coord-file data/g
 call("annot_genes_w0", A_, "--gene-set-file data/genes.txt --gene-coord-file data/gene_coord.txt --windowsize 0 --bimfile data/panel.2.bim --annot-file annot/genes.2.annot")
 call("l2_made_annot", L, "--bfile data/panel.3 --l2 --ld-wind-cm 1 --annot annot/bed.3.annot.gz --thin-annot --out ld/made.3")
 run_all(n1)
+
+# ---------------------------------------------------------------- the corrections of the default mode
+# Three errors of the original are corrected by default (docs/LDSC_NOTES.md). Their answer key is
+# the original with the same three lines changed, on the calls they concern; names start with fixed_.
+patched = os.path.join(os.path.dirname(work), "ldsc_patched")
+if os.path.exists(patched): shutil.move(patched, patched + ".old." + str(os.getpid()))
+shutil.copytree("/opt/ldsc", patched, ignore=shutil.ignore_patterns(".git"))
+def patch(rel, old, new):
+    p = os.path.join(patched, rel); t = open(p).read(); assert t.count(old) == 1, (rel, old); open(p, "w").write(t.replace(old, new))
+patch("ldscore/sumstats.py", "how='left').loc[:,1:])", "how='left').iloc[:,1:])")
+patch("ldscore/sumstats.py", "loop['Z2'] = _align_alleles(loop.Z2, alleles)", "loop['Z2'] = _align_alleles(loop.Z2, alleles[_filter_alleles(alleles)])")
+patch("munge_sumstats.py", "            if numc > 1:", "            if numc > 1 and head != 'INFO':")
+patch("munge_sumstats.py", "not np.issubdtype(dat[c].dtype, np.number)]", "not all(np.issubdtype(t, np.number) for t in np.atleast_1d(dat[c].dtypes))]")
+for p in ("ldsc", "munge_sumstats"):
+    w = os.path.join(os.path.dirname(work), "run_" + p + "_patched.sh")
+    open(w, "w").write(f"#!/bin/sh\nexport PATH=/opt/ref/bin:$PATH OMP_NUM_THREADS=1\nexec /opt/ref/bin/python {patched}/{p}.py \"$@\"\n"); os.chmod(w, 0o755)
+    PROG[p + "_fixed"] = w
+n2 = len(calls)
+C = "--ref-ld-chr data/annot. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts"
+for name, a in [("cts", f"--h2-cts data/ss/A.sumstats.gz {C}"), ("cts_all", f"--h2-cts data/ss/A.sumstats.gz {C} --print-all-cts"), ("cts_int", f"--h2-cts data/ss/A.sumstats.gz {C} --intercept-h2 1"),
+                ("cts_noint", f"--h2-cts data/ss/B.sumstats.gz {C} --no-intercept"), ("cts_notM", f"--h2-cts data/ss/A.sumstats.gz {C} --not-M-5-50"), ("cts_chisq", f"--h2-cts data/ss/A.sumstats.gz {C} --chisq-max 8 --n-blocks 30"),
+                ("cts_big", f"--h2-cts data/ss/big.sumstats.gz {C}"), ("cts_many", "--h2-cts data/ss/A.sumstats.gz --ref-ld-chr ld/bins. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts --print-all-cts"),
+                ("cts_singular", "--h2-cts data/ss/A.sumstats.gz --ref-ld-chr data/annot.,data/cell0. --w-ld-chr ld/w. --ref-ld-chr-cts data/cts.ldcts"),
+                ("rg_mismatch", f"--rg {S('A', 'mis', 'C')} {R}"), ("rg_mismatch_two", f"--rg {S('mis', 'B')} {R} --two-step 30"), ("rg_ambiguous", f"--rg {S('amb', 'mis', 'A')} {R}")]:
+    call(f"fixed_{name}", "ldsc_fixed", f"{a} --out {'cts' if name.startswith('cts') else 'rg'}/fixed_{name}")
+for name, a in [("info_list", "--sumstats data/ss/info.txt --N 1000 --info-list INFO1,INFO2"), ("info_list_min", "--sumstats data/ss/info.txt --N 1000 --info-list INFO1,INFO2 --info-min 0.8 --chunksize 300")]:
+    call(f"fixed_munge_{name}", "munge_sumstats_fixed", f"--sumstats data/ss/info.txt --N 1000 {a.split('--N 1000 ')[1]} --out munge/fixed_{name}")
+run_all(n2)
 
 with open(os.path.join(root, "calls.tsv"), "w") as f:
     f.write("name\tprogram\targs\tstatus\n")

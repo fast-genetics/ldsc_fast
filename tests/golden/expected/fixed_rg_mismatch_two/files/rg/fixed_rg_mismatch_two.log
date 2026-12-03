@@ -1,0 +1,68 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/fixed_rg_mismatch_two \
+--rg data/ss/mis.sumstats.gz,data/ss/B.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. \
+--two-step 30.0 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/mis.sumstats.gz ...
+Read summary statistics for 1455 SNPs.
+Reading reference panel LD Score from ld/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1437 SNPs remain.
+After merging with regression SNP LD, 955 SNPs remain.
+Using two-step estimator with cutoff at 30.0.
+Computing rg for phenotype 2/2
+Reading summary statistics from data/ss/B.sumstats.gz ...
+Read summary statistics for 1423 SNPs.
+After merging with summary statistics, 873 SNPs remain.
+870 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 1
+---------------------------
+Total Observed scale h2: 0.2332 (0.1192)
+Lambda GC: 1.4944
+Mean Chi^2: 1.5103
+Intercept: 1.1201 (0.1841)
+Ratio: 0.2353 (0.3607)
+
+Heritability of phenotype 2/2
+-----------------------------
+Total Observed scale h2: 0.2469 (0.1204)
+Lambda GC: 1.5017
+Mean Chi^2: 1.5135
+Intercept: 1.1038 (0.1853)
+Ratio: 0.2022 (0.3609)
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.2337 (0.1329)
+Mean z1*z2: 1.4763
+Intercept: 1.0829 (0.1882)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: 0.9738 (0.1077)
+Z-score: 9.0437
+P: 1.5152e-19
+
+
+Summary of Genetic Correlation Results
+                     p1                    p2     rg     se      z      p  h2_obs  h2_obs_se  h2_int  h2_int_se  gcov_int  gcov_int_se
+data/ss/mis.sumstats.gz data/ss/B.sumstats.gz 0.9738 0.1077 9.0437 0.0000  0.2469     0.1204  1.1038     0.1853    1.0829       0.1882
+
+Analysis finished at <time>
+Total time elapsed: <time>
