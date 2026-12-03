@@ -1,0 +1,66 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/v_thin \
+--bfile data/panel.3 \
+--l2  \
+--ld-wind-cm 1.0 \
+--annot data/thin.3.annot \
+--thin-annot  
+
+Beginning analysis at <time>
+Read list of 380 SNPs from data/panel.3.bim
+Read 3 annotations for 380 SNPs from data/thin.3.annot
+Read list of 122 individuals from data/panel.3.fam
+Reading genotypes from data/panel.3.bed
+Estimating LD Score.
+Writing LD Scores for 373 SNPs to ld/v_thin.l2.ldscore.gz
+
+Summary of LD Scores in ld/v_thin.l2.ldscore.gz
+        MAF  baseL2  blockL2  scatteredL2
+mean 0.3048  3.3971   0.9560       0.7722
+std  0.1479  1.2393   1.6113       0.6376
+min  0.0041  0.4561  -0.4793      -0.1512
+25%  0.1942  2.6040  -0.1028       0.2621
+50%  0.3525  3.4346   0.1084       0.6732
+75%  0.4250  4.2945   1.8242       1.1429
+max  0.5000  5.9009   5.8326       2.9907
+
+MAF/LD Score Correlation Matrix
+               MAF  baseL2  blockL2  scatteredL2
+MAF         1.0000  0.6201   0.0574       0.2770
+baseL2      0.6201  1.0000   0.1652       0.5414
+blockL2     0.0574  0.1652   1.0000       0.2410
+scatteredL2 0.2770  0.5414   0.2410       1.0000
+
+LD Score Matrix Condition Number
+7.4888
+
+Annotation Correlation Matrix
+           base  block  scattered
+base        NaN    NaN        NaN
+block       NaN 1.0000     0.0345
+scattered   NaN 0.0345     1.0000
+
+Annotation Matrix Column Sums
+base         373
+block        112
+scattered     85
+
+Summary of Annotation Matrix Row Sums
+count   373.0000
+mean      1.5282
+std       0.6328
+min       1.0000
+25%       1.0000
+50%       1.0000
+75%       2.0000
+max       3.0000
+Analysis finished at <time>
+Total time elapsed: <time>

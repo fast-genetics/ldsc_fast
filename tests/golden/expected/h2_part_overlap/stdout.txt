@@ -1,0 +1,43 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out h2/part_overlap \
+--h2 data/ss/A.sumstats.gz \
+--ref-ld-chr data/annot. \
+--w-ld-chr ld/w. \
+--overlap-annot  \
+--frqfile-chr data/panel. 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/A.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/A.sumstats.gz
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+Reading reference panel LD Score from data/annot.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1412 SNPs remain.
+After merging with regression SNP LD, 944 SNPs remain.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+Removed 0 SNPs with chi^2 > 80 (944 SNPs remain)
+Total Observed scale h2: 0.4099 (0.1079)
+Categories: baseL2_0 blockL2_0 scatteredL2_0 weightL2_0
+Lambda GC: 1.5771
+Mean Chi^2: 1.7253
+Intercept: 0.8888 (0.1901)
+Ratio < 0 (usually indicates GC correction).
+Reading annot matrix from data/annot.[1-22] ... (annot)
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/annot.1.annot.gz
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/annot.2.annot.gz
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/annot.3.annot.gz
+Results printed to h2/part_overlap.results
+Analysis finished at <time>
+Total time elapsed: <time>

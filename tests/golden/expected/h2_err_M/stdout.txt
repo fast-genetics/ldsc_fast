@@ -1,0 +1,35 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out h2/err_M \
+--h2 data/ss/A.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. \
+--M 1,2 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/A.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/A.sumstats.gz
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+Reading reference panel LD Score from ld/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+############ # terms in --M must match # of LD Scores in --ref-ld.
+('cannot reshape array of size 2 into shape (1,1)',)
+Traceback (most recent call last):
+ValueError: cannot reshape array of size 2 into shape (1,1)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+ValueError: # terms in --M must match # of LD Scores in --ref-ld.
+('cannot reshape array of size 2 into shape (1,1)',)
+
+Analysis finished at <time>
+Total time elapsed: <time>

@@ -1,0 +1,44 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./munge_sumstats.py \
+--sumstats data/ss/A.raw.txt \
+--out munge/A_ignore \
+--ignore INFO,EAF 
+
+{'MarkerName': 'SNP', 'Allele1': 'A1', 'Allele2': 'A2', 'Effect': 'BETA', 'P-value': 'P', 'N': 'N'}
+Interpreting column names as follows:
+MarkerName:	Variant ID (e.g., rs number)
+Allele1:	Allele 1, interpreted as ref allele for signed sumstat.
+Allele2:	Allele 2, interpreted as non-ref allele for signed sumstat.
+Effect:	[linear/logistic] regression coefficient (0 --> no effect; above 0 --> A1 is trait/risk increasing)
+P-value:	p-Value
+N:	Sample size
+
+Reading sumstats from data/ss/A.raw.txt into memory 5000000 SNPs at a time.
+. done
+Read 1600 SNPs from --sumstats file.
+Removed 17 SNPs with missing values.
+Removed 0 SNPs with INFO <= 0.9.
+Removed 0 SNPs with MAF <= 0.01.
+Removed 0 SNPs with out-of-bounds p-values.
+Removed 48 variants that were not SNPs or were strand-ambiguous.
+1535 SNPs remain.
+Removed 0 SNPs with duplicated rs numbers (1535 SNPs remain).
+Removed 0 SNPs with N < 591.3333333333334 (1535 SNPs remain).
+Median value of Effect was 0.00014, which seems sensible.
+Writing summary statistics for 1535 SNPs (1535 with nonmissing beta) to munge/A_ignore.sumstats.gz.
+
+Metadata:
+Mean chi^2 = 1.833
+Lambda GC = 1.616
+Max chi^2 = 24.295
+0 Genome-wide significant SNPs (some may have been removed by filtering).
+
+Conversion finished at <time>
+Total time elapsed: <time>

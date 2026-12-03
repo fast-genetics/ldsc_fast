@@ -1,0 +1,64 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/v_cts \
+--bfile data/panel.3 \
+--l2  \
+--ld-wind-cm 1.0 \
+--cts-bin data/cont.3.cts \
+--cts-breaks 0 
+
+Beginning analysis at <time>
+Read list of 380 SNPs from data/panel.3.bim
+Reading numbers with which to bin SNPs from data/cont.3.cts
+Read list of 122 individuals from data/panel.3.fam
+Reading genotypes from data/panel.3.bed
+Estimating LD Score.
+Writing LD Scores for 373 SNPs to ld/v_cts.l2.ldscore.gz
+Writing annot matrix produced by --cts-bin to ld/v_cts.l2.ldscore.gz
+
+Summary of LD Scores in ld/v_cts.l2.ldscore.gz
+        MAF  ANNOT0_min_0.0L2  ANNOT0_0.0_maxL2
+mean 0.3048            1.6763            1.7208
+std  0.1479            0.8269            0.9878
+min  0.0041           -0.1418           -0.2964
+25%  0.1942            1.0950            1.0793
+50%  0.3525            1.6403            1.6740
+75%  0.4250            2.2831            2.3607
+max  0.5000            3.9253            4.5476
+
+MAF/LD Score Correlation Matrix
+                    MAF  ANNOT0_min_0.0L2  ANNOT0_0.0_maxL2
+MAF              1.0000            0.3531            0.4823
+ANNOT0_min_0.0L2 0.3531            1.0000           -0.0758
+ANNOT0_0.0_maxL2 0.4823           -0.0758            1.0000
+
+LD Score Matrix Condition Number
+2.7246
+
+Annotation Correlation Matrix
+                ANNOT0_min_0.0  ANNOT0_0.0_max
+ANNOT0_min_0.0          1.0000         -1.0000
+ANNOT0_0.0_max         -1.0000          1.0000
+
+Annotation Matrix Column Sums
+ANNOT0_min_0.0    189
+ANNOT0_0.0_max    184
+
+Summary of Annotation Matrix Row Sums
+count   373.0000
+mean      1.0000
+std       0.0000
+min       1.0000
+25%       1.0000
+50%       1.0000
+75%       1.0000
+max       1.0000
+Analysis finished at <time>
+Total time elapsed: <time>

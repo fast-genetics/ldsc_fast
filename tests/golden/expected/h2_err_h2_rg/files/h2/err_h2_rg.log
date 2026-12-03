@@ -1,0 +1,21 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out h2/err_h2_rg \
+--h2 data/ss/A.sumstats.gz \
+--rg data/ss/A.sumstats.gz,data/ss/B.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. 
+
+Beginning analysis at <time>
+Traceback (most recent call last):
+ValueError: Cannot set both --h2 and --rg.
+
+Analysis finished at <time>
+Total time elapsed: <time>

@@ -1,0 +1,41 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out h2/part_big \
+--h2 data/ss/big.sumstats.gz \
+--ref-ld-chr data/annot. \
+--w-ld-chr ld/w. 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/big.sumstats.gz ...
+Read summary statistics for 1530 SNPs.
+Reading reference panel LD Score from data/annot.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1508 SNPs remain.
+After merging with regression SNP LD, 1006 SNPs remain.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+Removed 358 SNPs with chi^2 > 80 (648 SNPs remain)
+Total Observed scale h2: 0.1062 (0.0376)
+Categories: baseL2_0 blockL2_0 scatteredL2_0 weightL2_0
+Observed scale h2: 0.0917  0.0062 -0.029   0.0373
+Observed scale h2 SE: 0.0418 0.0118 0.0202 0.0281
+Proportion of SNPs: 0.4718 0.1361 0.1154 0.2767
+Proportion of h2g: 0.8634  0.0585 -0.2731  0.3511
+Enrichment: 1.8299  0.4302 -2.3669  1.2689
+Coefficients: 6.4984e-05  1.5276e-05 -8.4054e-05  4.5059e-05
+Coefficient SE: 2.9609e-05 2.8950e-05 5.8514e-05 3.3911e-05
+Lambda GC: 28.3949
+Mean Chi^2: 21.3684
+Intercept: 11.0741 (3.5033)
+Ratio: 0.4946 (0.172)
+Analysis finished at <time>
+Total time elapsed: <time>

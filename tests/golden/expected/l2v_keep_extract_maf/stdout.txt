@@ -1,0 +1,46 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/v_keep_extract_maf \
+--bfile data/panel.3 \
+--l2  \
+--extract data/extract.3.txt \
+--keep data/keep.txt \
+--ld-wind-kb 100.0 \
+--maf 0.1 
+
+Beginning analysis at <time>
+Read list of 380 SNPs from data/panel.3.bim
+Read list of 253 SNPs to include from data/extract.3.txt
+After merging, 253 SNPs remain
+Read list of 122 individuals from data/panel.3.fam
+Read list of 90 individuals to include from data/keep.txt
+After merging, 90 individuals remain
+Reading genotypes from data/panel.3.bed
+After filtering, 90 individuals remain
+After filtering, 215 SNPs remain
+Estimating LD Score.
+Writing LD Scores for 215 SNPs to ld/v_keep_extract_maf.l2.ldscore.gz
+
+Summary of LD Scores in ld/v_keep_extract_maf.l2.ldscore.gz
+        MAF     L2
+mean 0.3399 2.7355
+std  0.1138 0.9463
+min  0.1023 0.6380
+25%  0.2584 2.0642
+50%  0.3722 2.7879
+75%  0.4382 3.3901
+max  0.5000 5.0040
+
+MAF/LD Score Correlation Matrix
+       MAF     L2
+MAF 1.0000 0.3078
+L2  0.3078 1.0000
+Analysis finished at <time>
+Total time elapsed: <time>

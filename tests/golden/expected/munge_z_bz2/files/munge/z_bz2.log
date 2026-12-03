@@ -1,0 +1,42 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./munge_sumstats.py \
+--sumstats data/ss/z.txt.bz2 \
+--out munge/z_bz2 
+
+Interpreting column names as follows:
+SNP:	Variant ID (e.g., rs number)
+A1:	Allele 1, interpreted as ref allele for signed sumstat.
+A2:	Allele 2, interpreted as non-ref allele for signed sumstat.
+Z:	Z-score (0 --> no effect; above 0 --> A1 is trait/risk increasing)
+P:	p-Value
+N:	Sample size
+
+Reading sumstats from data/ss/z.txt.bz2 into memory 5000000 SNPs at a time.
+WARNING: 3 SNPs had P outside of (0,1]. The P column may be mislabeled.
+Read 1603 SNPs from --sumstats file.
+Removed 0 SNPs with missing values.
+Removed 0 SNPs with INFO <= 0.9.
+Removed 0 SNPs with MAF <= 0.01.
+Removed 3 SNPs with out-of-bounds p-values.
+Removed 52 variants that were not SNPs or were strand-ambiguous.
+1548 SNPs remain.
+Removed 2 SNPs with duplicated rs numbers (1546 SNPs remain).
+Removed 0 SNPs with N < 652.0 (1546 SNPs remain).
+Median value of Z was 0.005849999999999999, which seems sensible.
+Writing summary statistics for 1546 SNPs (1546 with nonmissing beta) to munge/z_bz2.sumstats.gz.
+
+Metadata:
+Mean chi^2 = 3.785
+Lambda GC = 1.772
+Max chi^2 = 1480.885
+2 Genome-wide significant SNPs (some may have been removed by filtering).
+
+Conversion finished at <time>
+Total time elapsed: <time>

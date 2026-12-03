@@ -1,0 +1,25 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/v_err_cts_outside \
+--bfile data/panel.3 \
+--l2  \
+--ld-wind-cm 1.0 \
+--cts-bin data/cont.3.cts \
+--cts-breaks 100 
+
+Beginning analysis at <time>
+Read list of 380 SNPs from data/panel.3.bim
+Reading numbers with which to bin SNPs from data/cont.3.cts
+############ All breaks lie outside the range of the cts variable.
+Traceback (most recent call last):
+ValueError: All breaks lie outside the range of the cts variable.
+
+Analysis finished at <time>
+Total time elapsed: <time>

@@ -1,0 +1,22 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out h2/err_both_ref \
+--h2 data/ss/A.sumstats.gz \
+--ref-ld ld/base.3 \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. 
+
+Beginning analysis at <time>
+############ Cannot set both --ref-ld and --ref-ld-chr.
+Traceback (most recent call last):
+ValueError: Cannot set both --ref-ld and --ref-ld-chr.
+
+Analysis finished at <time>
+Total time elapsed: <time>

@@ -1,0 +1,35 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out h2/A_single \
+--h2 data/ss/A.sumstats.gz \
+--ref-ld ld/base.3 \
+--w-ld ld/w.3 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/A.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/A.sumstats.gz
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+Reading reference panel LD Score from ld/base.3 ... (ldscore_fromlist)
+Read reference panel LD Scores for 373 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.3 ... (ldscore_fromlist)
+Read regression weight LD Scores for 249 SNPs.
+After merging with reference panel LD, 328 SNPs remain.
+After merging with regression SNP LD, 224 SNPs remain.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+Using two-step estimator with cutoff at 30.
+Total Observed scale h2: 0.1273 (0.0384)
+Lambda GC: 1.553
+Mean Chi^2: 1.6712
+Intercept: 0.5175 (0.3005)
+Ratio < 0 (usually indicates GC correction).
+Analysis finished at <time>
+Total time elapsed: <time>

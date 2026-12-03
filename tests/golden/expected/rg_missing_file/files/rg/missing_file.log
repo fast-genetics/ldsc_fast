@@ -1,0 +1,67 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/missing_file \
+--rg data/ss/A.sumstats.gz,data/ss/none.sumstats.gz,data/ss/B.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/A.sumstats.gz ...
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+Reading reference panel LD Score from ld/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1412 SNPs remain.
+After merging with regression SNP LD, 944 SNPs remain.
+Computing rg for phenotype 2/3
+Reading summary statistics from data/ss/none.sumstats.gz ...
+ERROR computing rg for phenotype 2/3, from file data/ss/none.sumstats.gz.
+Traceback (most recent call last):
+TypeError: object of type 'NoneType' has no len()
+
+
+Computing rg for phenotype 3/3
+Reading summary statistics from data/ss/B.sumstats.gz ...
+Read summary statistics for 1423 SNPs.
+After merging with summary statistics, 856 SNPs remain.
+856 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 3/3
+-----------------------------
+Total Observed scale h2: 0.2982 (0.1075)
+Lambda GC: 1.4263
+Mean Chi^2: 1.485
+Intercept: 0.995 (0.1686)
+Ratio < 0 (usually indicates GC correction).
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.2308 (0.0957)
+Mean z1*z2: 0.9584
+Intercept: 0.5268 (0.1549)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: 0.6455 (0.1622)
+Z-score: 3.9787
+P: 6.9285e-05
+
+
+Summary of Genetic Correlation Results
+                   p1                       p2     rg     se      z      p h2_obs h2_obs_se h2_int h2_int_se gcov_int gcov_int_se
+data/ss/A.sumstats.gz data/ss/none.sumstats.gz     NA     NA     NA     NA     NA        NA     NA        NA       NA          NA
+data/ss/A.sumstats.gz    data/ss/B.sumstats.gz 0.6455 0.1622 3.9787 0.0001 0.2982    0.1075 0.9950    0.1686   0.5268      0.1549
+
+Analysis finished at <time>
+Total time elapsed: <time>

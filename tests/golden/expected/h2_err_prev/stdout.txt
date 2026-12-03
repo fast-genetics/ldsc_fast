@@ -1,0 +1,22 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out h2/err_prev \
+--h2 data/ss/A.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. \
+--samp-prev 0.3 
+
+Beginning analysis at <time>
+############ Must set both or neither of --samp-prev and --pop-prev.
+Traceback (most recent call last):
+ValueError: Must set both or neither of --samp-prev and --pop-prev.
+
+Analysis finished at <time>
+Total time elapsed: <time>

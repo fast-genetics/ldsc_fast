@@ -1,0 +1,43 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out h2/cts_ld \
+--h2 data/ss/A.sumstats.gz \
+--ref-ld ld/v_cts_two \
+--w-ld ld/w.3 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/A.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/A.sumstats.gz
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+Reading reference panel LD Score from ld/v_cts_two ... (ldscore_fromlist)
+Read reference panel LD Scores for 373 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.3 ... (ldscore_fromlist)
+Read regression weight LD Scores for 249 SNPs.
+After merging with reference panel LD, 328 SNPs remain.
+After merging with regression SNP LD, 224 SNPs remain.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+Removed 0 SNPs with chi^2 > 80 (224 SNPs remain)
+Total Observed scale h2: 0.1004 (0.0425)
+Categories: a_min_-1.0_b_min_2.0L2_0 a_min_-1.0_b_2.0_5.0L2_0 a_min_-1.0_b_5.0_maxL2_0 a_-1.0_0.0_b_min_2.0L2_0 a_-1.0_0.0_b_2.0_5.0L2_0 a_-1.0_0.0_b_5.0_maxL2_0 a_0.0_1.0_b_min_2.0L2_0 a_0.0_1.0_b_2.0_5.0L2_0 a_0.0_1.0_b_5.0_maxL2_0 a_1.0_max_b_min_2.0L2_0 a_1.0_max_b_2.0_5.0L2_0 a_1.0_max_b_5.0_maxL2_0
+Observed scale h2: -0.0131  0.0198 -0.0037 -0.0126  0.0348 -0.0026  0.0042  0.0191  0.0598 -0.0066  0.0049 -0.0036
+Observed scale h2 SE: 0.0103 0.0162 0.0107 0.0102 0.0156 0.0116 0.0092 0.0098 0.0188 0.0052 0.009  0.008
+Proportion of SNPs: 0.0449 0.0629 0.0868 0.0629 0.1407 0.1078 0.0719 0.0988 0.1886 0.024  0.0389 0.0719
+Proportion of h2g: -0.1304  0.197  -0.0367 -0.1259  0.3468 -0.0258  0.0421  0.1905  0.5955 -0.0658  0.0485 -0.0359
+Enrichment: -2.9036  3.1335 -0.4221 -2.0024  2.4648 -0.2393  0.5865  1.9279  3.1571 -2.7468  1.2455 -0.4998
+Coefficients: -8.7250e-04  9.4157e-04 -1.2685e-04 -6.0171e-04  7.4065e-04 -7.1905e-05  1.7622e-04  5.7931e-04  9.4866e-04 -8.2538e-04  3.7427e-04 -1.5020e-04
+Coefficient SE: 0.0007 0.0008 0.0004 0.0005 0.0003 0.0003 0.0004 0.0003 0.0003 0.0007 0.0007 0.0003
+Lambda GC: 1.553
+Mean Chi^2: 1.6712
+Intercept: 0.6429 (0.3033)
+Ratio < 0 (usually indicates GC correction).
+Analysis finished at <time>
+Total time elapsed: <time>

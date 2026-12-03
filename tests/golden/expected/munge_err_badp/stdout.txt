@@ -1,0 +1,31 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./munge_sumstats.py \
+--sumstats data/ss/badp.txt \
+--out munge/err_badp 
+
+{'SNP': 'SNP', 'A1': 'A1', 'A2': 'A2', 'BETA': 'BETA', 'P': 'P', 'N': 'N'}
+Interpreting column names as follows:
+SNP:	Variant ID (e.g., rs number)
+A1:	Allele 1, interpreted as ref allele for signed sumstat.
+A2:	Allele 2, interpreted as non-ref allele for signed sumstat.
+BETA:	[linear/logistic] regression coefficient (0 --> no effect; above 0 --> A1 is trait/risk increasing)
+P:	p-Value
+N:	Sample size
+
+Reading sumstats from data/ss/badp.txt into memory 5000000 SNPs at a time.
+.
+ERROR converting summary statistics:
+
+Traceback (most recent call last):
+ValueError: Columns ['P'] are expected to be numeric
+
+
+Conversion finished at <time>
+Total time elapsed: <time>

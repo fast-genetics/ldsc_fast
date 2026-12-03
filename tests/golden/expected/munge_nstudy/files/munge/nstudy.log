@@ -1,0 +1,43 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./munge_sumstats.py \
+--sumstats data/ss/nstudy.txt \
+--N 1000.0 \
+--out munge/nstudy 
+
+Interpreting column names as follows:
+SNP:	Variant ID (e.g., rs number)
+A1:	Allele 1, interpreted as ref allele for signed sumstat.
+A2:	Allele 2, interpreted as non-ref allele for signed sumstat.
+LOG_ODDS:	Log odds ratio (0 --> no effect; above 0 --> A1 is risk increasing)
+PVAL:	p-Value
+NSTUDY:	Number of studies in which the SNP was genotyped.
+
+Reading sumstats from data/ss/nstudy.txt into memory 5000000 SNPs at a time.
+Read 1600 SNPs from --sumstats file.
+Removed 0 SNPs with missing values.
+Removed 0 SNPs with INFO <= 0.9.
+Removed 0 SNPs with MAF <= 0.01.
+Removed 0 SNPs with out-of-bounds p-values.
+Removed 48 variants that were not SNPs or were strand-ambiguous.
+1552 SNPs remain.
+Removed 0 SNPs with duplicated rs numbers (1552 SNPs remain).
+Removed 1378 SNPs with NSTUDY < 8 (174 SNPs remain).
+Using N = 1000.0
+Median value of LOG_ODDS was -0.000115, which seems sensible.
+Writing summary statistics for 174 SNPs (174 with nonmissing beta) to munge/nstudy.sumstats.gz.
+
+Metadata:
+Mean chi^2 = 2.063
+Lambda GC = 2.045
+Max chi^2 = 15.868
+0 Genome-wide significant SNPs (some may have been removed by filtering).
+
+Conversion finished at <time>
+Total time elapsed: <time>

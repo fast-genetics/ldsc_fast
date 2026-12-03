@@ -1,0 +1,9 @@
+
+ERROR converting summary statistics:
+
+Traceback (most recent call last):
+ValueError: --daner and --daner-n are not compatible. Use --daner for sample size from FRQ_A/FRQ_U headers, use --daner-n for values from Nca/Nco columns
+
+
+Conversion finished at <time>
+Total time elapsed: <time>

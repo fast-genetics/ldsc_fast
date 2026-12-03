@@ -1,0 +1,78 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/mismatch \
+--rg data/ss/A.sumstats.gz,data/ss/mis.sumstats.gz,data/ss/C.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/A.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/A.sumstats.gz
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+Reading reference panel LD Score from ld/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1412 SNPs remain.
+After merging with regression SNP LD, 944 SNPs remain.
+Computing rg for phenotype 2/3
+Reading summary statistics from data/ss/mis.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/mis.sumstats.gz
+Read summary statistics for 1455 SNPs.
+After merging with summary statistics, 887 SNPs remain.
+884 SNPs with valid alleles.
+ERROR computing rg for phenotype 2/3, from file data/ss/mis.sumstats.gz.
+Traceback (most recent call last):
+KeyError: 'AGAC'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+KeyError: 'Incompatible alleles in .sumstats files: AGAC. Did you forget to use --merge-alleles with munge_sumstats.py?'
+
+
+Computing rg for phenotype 3/3
+Reading summary statistics from data/ss/C.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/C.sumstats.gz
+Read summary statistics for 1448 SNPs.
+After merging with summary statistics, 878 SNPs remain.
+849 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 3/3
+-----------------------------
+Total Observed scale h2: 0.1458 (0.0709)
+Lambda GC: 1.5659
+Mean Chi^2: 1.4894
+Intercept: 1.1133 (0.1892)
+Ratio: 0.2315 (0.3866)
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: -0.0619 (0.059)
+Mean z1*z2: -0.6137
+Intercept: -0.4789 (0.1313)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: -0.2752 (0.2282)
+Z-score: -1.2058
+P: 0.2279
+
+
+Summary of Genetic Correlation Results
+                   p1                      p2      rg     se       z      p h2_obs h2_obs_se h2_int h2_int_se gcov_int gcov_int_se
+data/ss/A.sumstats.gz data/ss/mis.sumstats.gz      NA     NA      NA     NA     NA        NA     NA        NA       NA          NA
+data/ss/A.sumstats.gz   data/ss/C.sumstats.gz -0.2752 0.2282 -1.2058 0.2279 0.1458    0.0709 1.1133    0.1892  -0.4789      0.1313
+
+Analysis finished at <time>
+Total time elapsed: <time>

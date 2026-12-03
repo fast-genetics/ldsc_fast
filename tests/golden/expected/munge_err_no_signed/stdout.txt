@@ -1,0 +1,23 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./munge_sumstats.py \
+--sumstats data/ss/a1inc.txt \
+--N 1000.0 \
+--out munge/err_no_signed 
+
+{'SNP': 'SNP', 'A1': 'A1', 'A2': 'A2', 'P': 'P'}
+
+ERROR converting summary statistics:
+
+Traceback (most recent call last):
+ValueError: Could not find a signed summary statistic column.
+
+
+Conversion finished at <time>
+Total time elapsed: <time>

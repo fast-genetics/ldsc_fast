@@ -1,0 +1,35 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./munge_sumstats.py \
+--sumstats data/ss/A.raw.txt \
+--out munge/err_all_filtered \
+--info-min 5.0 
+
+{'MarkerName': 'SNP', 'Allele1': 'A1', 'Allele2': 'A2', 'EAF': 'FRQ', 'Effect': 'BETA', 'P-value': 'P', 'N': 'N', 'INFO': 'INFO'}
+Interpreting column names as follows:
+MarkerName:	Variant ID (e.g., rs number)
+Allele1:	Allele 1, interpreted as ref allele for signed sumstat.
+Allele2:	Allele 2, interpreted as non-ref allele for signed sumstat.
+EAF:	Allele frequency
+Effect:	[linear/logistic] regression coefficient (0 --> no effect; above 0 --> A1 is trait/risk increasing)
+P-value:	p-Value
+N:	Sample size
+INFO:	INFO score (imputation quality; higher --> better imputation)
+
+Reading sumstats from data/ss/A.raw.txt into memory 5000000 SNPs at a time.
+. done
+
+ERROR converting summary statistics:
+
+Traceback (most recent call last):
+ValueError: No objects to concatenate
+
+
+Conversion finished at <time>
+Total time elapsed: <time>

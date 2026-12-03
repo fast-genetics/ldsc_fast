@@ -1,0 +1,21 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./munge_sumstats.py \
+--sumstats data/ss/none.txt \
+--out munge/err_no_file 
+
+
+ERROR converting summary statistics:
+
+Traceback (most recent call last):
+FileNotFoundError: [Errno 2] No such file or directory: 'data/ss/none.txt'
+
+
+Conversion finished at <time>
+Total time elapsed: <time>

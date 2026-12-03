@@ -1,0 +1,158 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/ABCnull \
+--rg data/ss/A.sumstats.gz,data/ss/B.sumstats.gz,data/ss/C.sumstats.gz,data/ss/null.sumstats.gz,data/ss/big.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/A.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/A.sumstats.gz
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+Reading reference panel LD Score from ld/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1412 SNPs remain.
+After merging with regression SNP LD, 944 SNPs remain.
+Computing rg for phenotype 2/5
+Reading summary statistics from data/ss/B.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/B.sumstats.gz
+Read summary statistics for 1423 SNPs.
+After merging with summary statistics, 856 SNPs remain.
+856 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 1
+---------------------------
+Total Observed scale h2: 0.4285 (0.111)
+Lambda GC: 1.6164
+Mean Chi^2: 1.7589
+Intercept: 0.8747 (0.1929)
+Ratio < 0 (usually indicates GC correction).
+
+Heritability of phenotype 2/5
+-----------------------------
+Total Observed scale h2: 0.2982 (0.1075)
+Lambda GC: 1.4263
+Mean Chi^2: 1.485
+Intercept: 0.995 (0.1686)
+Ratio < 0 (usually indicates GC correction).
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.2308 (0.0957)
+Mean z1*z2: 0.9584
+Intercept: 0.5268 (0.1549)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: 0.6455 (0.1622)
+Z-score: 3.9787
+P: 6.9285e-05
+
+Computing rg for phenotype 3/5
+Reading summary statistics from data/ss/C.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/C.sumstats.gz
+Read summary statistics for 1448 SNPs.
+After merging with summary statistics, 878 SNPs remain.
+849 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 3/5
+-----------------------------
+Total Observed scale h2: 0.1458 (0.0709)
+Lambda GC: 1.5659
+Mean Chi^2: 1.4894
+Intercept: 1.1133 (0.1892)
+Ratio: 0.2315 (0.3866)
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: -0.0619 (0.059)
+Mean z1*z2: -0.6137
+Intercept: -0.4789 (0.1313)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: -0.2752 (0.2282)
+Z-score: -1.2058
+P: 0.2279
+
+Computing rg for phenotype 4/5
+Reading summary statistics from data/ss/null.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/null.sumstats.gz
+Read summary statistics for 1451 SNPs.
+After merging with summary statistics, 884 SNPs remain.
+884 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 4/5
+-----------------------------
+Total Observed scale h2: -0.0139 (0.1324)
+Lambda GC: 0.9402
+Mean Chi^2: 1.0225
+Intercept: 1.0378 (0.1691)
+Ratio: 1.6765 (7.5002)
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.0601 (0.0735)
+Mean z1*z2: 4.7805e-06
+Intercept: -0.0851 (0.1034)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: nan (nan) (h2  out of bounds) 
+Z-score: nan (nan) (h2  out of bounds)
+P: nan (nan) (h2  out of bounds)
+WARNING: One of the h2's was out of bounds.
+This usually indicates a data-munging error or that h2 or N is low.
+
+Computing rg for phenotype 5/5
+Reading summary statistics from data/ss/big.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/big.sumstats.gz
+Read summary statistics for 1532 SNPs.
+After merging with summary statistics, 937 SNPs remain.
+936 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 5/5
+-----------------------------
+Total Observed scale h2: 0.6805 (0.0671)
+Lambda GC: 79.627
+Mean Chi^2: 98.8455
+Intercept: 5.9143 (6.333)
+Ratio: 0.0502 (0.0647)
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.5729 (0.0886)
+Mean z1*z2: 12.9767
+Intercept: 3.4383 (1.1793)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: 1.1332 (0.0516)
+Z-score: 21.9732
+P: 5.1986e-107
+
+
+Summary of Genetic Correlation Results
+                   p1                       p2      rg     se       z      p  h2_obs  h2_obs_se  h2_int  h2_int_se  gcov_int  gcov_int_se
+data/ss/A.sumstats.gz    data/ss/B.sumstats.gz  0.6455 0.1622  3.9787 0.0001  0.2982     0.1075  0.9950     0.1686    0.5268       0.1549
+data/ss/A.sumstats.gz    data/ss/C.sumstats.gz -0.2752 0.2282 -1.2058 0.2279  0.1458     0.0709  1.1133     0.1892   -0.4789       0.1313
+data/ss/A.sumstats.gz data/ss/null.sumstats.gz      NA     NA      NA     NA -0.0139     0.1324  1.0378     0.1691   -0.0851       0.1034
+data/ss/A.sumstats.gz  data/ss/big.sumstats.gz  1.1332 0.0516 21.9732 0.0000  0.6805     0.0671  5.9143     6.3330    3.4383       1.1793
+
+Analysis finished at <time>
+Total time elapsed: <time>

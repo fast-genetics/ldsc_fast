@@ -1,0 +1,96 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/int_part \
+--rg data/ss/A.sumstats.gz,data/ss/B.sumstats.gz,data/ss/C.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. \
+--intercept-h2 1,1.02,1 \
+--intercept-gencov 0,0.1,N0.05 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/A.sumstats.gz ...
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+Reading reference panel LD Score from ld/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1412 SNPs remain.
+After merging with regression SNP LD, 944 SNPs remain.
+Computing rg for phenotype 2/3
+Reading summary statistics from data/ss/B.sumstats.gz ...
+Read summary statistics for 1423 SNPs.
+After merging with summary statistics, 856 SNPs remain.
+856 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 1
+---------------------------
+Total Observed scale h2: 0.3617 (0.0453)
+Lambda GC: 1.6164
+Mean Chi^2: 1.7589
+Intercept: constrained to 1.
+
+Heritability of phenotype 2/3
+-----------------------------
+Total Observed scale h2: 0.2817 (0.0466)
+Lambda GC: 1.4263
+Mean Chi^2: 1.485
+Intercept: constrained to 1.02
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.4957 (0.0378)
+Mean z1*z2: 0.9584
+Intercept: constrained to 0.1
+
+Genetic Correlation
+-------------------
+Genetic Correlation: nan (nan) (rg out of bounds) 
+Z-score: nan (nan) (rg out of bounds)
+P: nan (nan) (rg out of bounds)
+WARNING: rg was out of bounds.
+This often means that you have constrained the intercepts to the wrong values.
+
+Computing rg for phenotype 3/3
+Reading summary statistics from data/ss/C.sumstats.gz ...
+Read summary statistics for 1448 SNPs.
+After merging with summary statistics, 878 SNPs remain.
+849 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 3/3
+-----------------------------
+Total Observed scale h2: 0.1904 (0.0289)
+Lambda GC: 1.5659
+Mean Chi^2: 1.4894
+Intercept: constrained to 1.
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: -0.266 (0.0273)
+Mean z1*z2: -0.6137
+Intercept: constrained to -0.05
+
+Genetic Correlation
+-------------------
+Genetic Correlation: -1.046 (0.0957)
+Z-score: -10.9286
+P: 8.4099e-28
+
+
+Summary of Genetic Correlation Results
+                   p1                    p2      rg     se        z      p  h2_obs  h2_obs_se  h2_int h2_int_se  gcov_int gcov_int_se
+data/ss/A.sumstats.gz data/ss/B.sumstats.gz  1.5530 0.1131  13.7347 0.0000  0.2817     0.0466  1.0200        NA    0.1000          NA
+data/ss/A.sumstats.gz data/ss/C.sumstats.gz -1.0460 0.0957 -10.9286 0.0000  0.1904     0.0289  1.0000        NA   -0.0500          NA
+
+Analysis finished at <time>
+Total time elapsed: <time>

@@ -1,0 +1,43 @@
+# The pinned original of ldsc_fast: CBIIT/ldsc, branch ldsc313, commit 128f996, in two
+# installations.
+#   /opt/ref   Python 3.13, numpy 2.4.3, pandas 2.3.3, scipy 1.15.0 from conda-forge with the
+#              reference BLAS and LAPACK (netlib): the numbers do not depend on the processor
+#              or on the number of threads. This is the installation ldsc_fast reproduces.
+#   /opt/pip   the same versions as `pip install -r requirements.txt` gives them (numpy and
+#              scipy with their bundled OpenBLAS): what most users run, for comparison.
+#              AVX-512 code paths of numpy are switched off (NPY_DISABLE_CPU_FEATURES), so that
+#              its exp, log and pow are the C library's on every processor.
+# Build without root:   apptainer build ldsc_original.sif container/original/ldsc_original.def
+# Run:   apptainer exec ldsc_original.sif ldsc --h2 ...        (the reference installation)
+#        apptainer exec ldsc_original.sif ldsc-pip --h2 ...
+Bootstrap: docker
+From: mambaorg/micromamba:2.0.5-debian12-slim
+
+%post
+    set -e
+    export MAMBA_ROOT_PREFIX=/opt/mamba
+    micromamba create -y -p /opt/ref -c conda-forge -c bioconda \
+        python=3.13 numpy=2.4.3 pandas=2.3.3 scipy=1.15.0 "bitarray>=2,<3" pybedtools bedtools pysam=0.23.3 \
+        "libblas=*=*netlib" "liblapack=*=*netlib" "libcblas=*=*netlib" git gzip
+    micromamba create -y -p /opt/pip -c conda-forge python=3.13 pip
+    /opt/pip/bin/pip install --no-cache-dir numpy==2.4.3 pandas==2.3.3 scipy==1.15.0 "bitarray>=2,<3" pybedtools pysam==0.23.3
+    /opt/ref/bin/git clone https://github.com/CBIIT/ldsc.git /opt/ldsc
+    cd /opt/ldsc && /opt/ref/bin/git checkout 128f99674d5cfb13eaaf60bc889362b4d3b585b4
+    /opt/ref/bin/git -C /opt/ldsc rev-parse HEAD > /opt/ldsc_commit.txt
+    micromamba clean -a -y
+    for p in ldsc munge_sumstats make_annot; do
+      printf '#!/bin/sh\nexport PATH=/opt/ref/bin:$PATH OMP_NUM_THREADS=1\nexec /opt/ref/bin/python /opt/ldsc/%s.py "$@"\n' $p > /usr/local/bin/$p
+      printf '#!/bin/sh\nexport PATH=/opt/pip/bin:/opt/ref/bin:$PATH\nexec /opt/pip/bin/python /opt/ldsc/%s.py "$@"\n' $p > /usr/local/bin/$p-pip
+      chmod 755 /usr/local/bin/$p /usr/local/bin/$p-pip
+    done
+
+%environment
+    export LC_ALL=C.UTF-8
+    export PYTHONDONTWRITEBYTECODE=1
+    # numpy's exp, log and pow are then those of the C library on every processor
+    export NPY_DISABLE_CPU_FEATURES="AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"
+
+%test
+    cat /opt/ldsc_commit.txt
+    /opt/ref/bin/python -c "import numpy, scipy, pandas; print(numpy.__version__, scipy.__version__, pandas.__version__)"
+    ldsc -h > /dev/null && ldsc-pip -h > /dev/null && echo ok

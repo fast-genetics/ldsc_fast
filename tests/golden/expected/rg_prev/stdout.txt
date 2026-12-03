@@ -1,0 +1,100 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/prev \
+--rg data/ss/C.sumstats.gz,data/ss/B.sumstats.gz,data/ss/A.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. \
+--samp-prev 0.3,nan,0.5 \
+--pop-prev 0.01,nan,0.1 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/C.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/C.sumstats.gz
+Read summary statistics for 1411 SNPs.
+Reading reference panel LD Score from ld/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1390 SNPs remain.
+After merging with regression SNP LD, 915 SNPs remain.
+Computing rg for phenotype 2/3
+Reading summary statistics from data/ss/B.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/B.sumstats.gz
+Read summary statistics for 1423 SNPs.
+After merging with summary statistics, 833 SNPs remain.
+833 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 1
+---------------------------
+Total Liability scale h2: 0.092 (0.0449)
+Lambda GC: 1.6486
+Mean Chi^2: 1.5345
+Intercept: 1.1824 (0.1803)
+Ratio: 0.3412 (0.3373)
+
+Heritability of phenotype 2/3
+-----------------------------
+Total Liability scale h2: 0.287 (0.1178)
+Lambda GC: 1.5071
+Mean Chi^2: 1.501
+Intercept: 1.0224 (0.1812)
+Ratio: 0.0448 (0.3616)
+
+Genetic Covariance
+------------------
+Total Liability scale gencov: -0.0584 (0.0563)
+Mean z1*z2: -0.3366
+Intercept: -0.1836 (0.1416)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: -0.3592 (0.3284)
+Z-score: -1.094
+P: 0.2739
+
+Computing rg for phenotype 3/3
+Reading summary statistics from data/ss/A.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/A.sumstats.gz
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+After merging with summary statistics, 849 SNPs remain.
+849 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 3/3
+-----------------------------
+Total Liability scale h2: 0.3646 (0.1195)
+Lambda GC: 1.6145
+Mean Chi^2: 1.6972
+Intercept: 0.9868 (0.2001)
+Ratio < 0 (usually indicates GC correction).
+
+Genetic Covariance
+------------------
+Total Liability scale gencov: -0.0514 (0.049)
+Mean z1*z2: -0.6137
+Intercept: -0.4789 (0.1313)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: -0.2752 (0.2282)
+Z-score: -1.2058
+P: 0.2279
+
+
+Summary of Genetic Correlation Results
+                   p1                    p2      rg     se       z      p  h2_liab  h2_liab_se  h2_int  h2_int_se  gcov_int  gcov_int_se
+data/ss/C.sumstats.gz data/ss/B.sumstats.gz -0.3592 0.3284 -1.0940 0.2739   0.2870      0.1178  1.0224     0.1812   -0.1836       0.1416
+data/ss/C.sumstats.gz data/ss/A.sumstats.gz -0.2752 0.2282 -1.2058 0.2279   0.3646      0.1195  0.9868     0.2001   -0.4789       0.1313
+
+Analysis finished at <time>
+Total time elapsed: <time>

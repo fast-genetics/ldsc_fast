@@ -1,0 +1,67 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/v_cts_noprint \
+--bfile data/panel.3 \
+--l2  \
+--ld-wind-cm 1.0 \
+--cts-bin data/cont2.3.cts \
+--cts-breaks 3,6 \
+--no-print-annot  
+
+Beginning analysis at <time>
+Read list of 380 SNPs from data/panel.3.bim
+Reading numbers with which to bin SNPs from data/cont2.3.cts
+Read list of 122 individuals from data/panel.3.fam
+Reading genotypes from data/panel.3.bed
+Estimating LD Score.
+Writing LD Scores for 373 SNPs to ld/v_cts_noprint.l2.ldscore.gz
+
+Summary of LD Scores in ld/v_cts_noprint.l2.ldscore.gz
+        MAF  ANNOT0_min_3.0L2  ANNOT0_3.0_6.0L2  ANNOT0_6.0_maxL2
+mean 0.3048            1.0437            1.1219            1.2315
+std  0.1479            0.8412            0.9013            0.8861
+min  0.0041           -0.2892           -0.2901           -0.3481
+25%  0.1942            0.2769            0.3814            0.5489
+50%  0.3525            1.0045            1.0015            1.1695
+75%  0.4250            1.6803            1.6070            1.8235
+max  0.5000            3.4169            4.2156            3.7875
+
+MAF/LD Score Correlation Matrix
+                    MAF  ANNOT0_min_3.0L2  ANNOT0_3.0_6.0L2  ANNOT0_6.0_maxL2
+MAF              1.0000            0.3531            0.2292            0.2988
+ANNOT0_min_3.0L2 0.3531            1.0000           -0.2606           -0.0631
+ANNOT0_3.0_6.0L2 0.2292           -0.2606            1.0000           -0.1753
+ANNOT0_6.0_maxL2 0.2988           -0.0631           -0.1753            1.0000
+
+LD Score Matrix Condition Number
+2.3709
+
+Annotation Correlation Matrix
+                ANNOT0_min_3.0  ANNOT0_3.0_6.0  ANNOT0_6.0_max
+ANNOT0_min_3.0          1.0000         -0.4627         -0.5119
+ANNOT0_3.0_6.0         -0.4627          1.0000         -0.5247
+ANNOT0_6.0_max         -0.5119         -0.5247          1.0000
+
+Annotation Matrix Column Sums
+ANNOT0_min_3.0    116
+ANNOT0_3.0_6.0    120
+ANNOT0_6.0_max    137
+
+Summary of Annotation Matrix Row Sums
+count   373.0000
+mean      1.0000
+std       0.0000
+min       1.0000
+25%       1.0000
+50%       1.0000
+75%       1.0000
+max       1.0000
+Analysis finished at <time>
+Total time elapsed: <time>

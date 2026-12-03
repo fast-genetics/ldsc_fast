@@ -1,0 +1,71 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/single \
+--rg data/ss/A.sumstats.gz,data/ss/B.sumstats.gz \
+--ref-ld ld/base.3 \
+--w-ld ld/w.3 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/A.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/A.sumstats.gz
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+Reading reference panel LD Score from ld/base.3 ... (ldscore_fromlist)
+Read reference panel LD Scores for 373 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.3 ... (ldscore_fromlist)
+Read regression weight LD Scores for 249 SNPs.
+After merging with reference panel LD, 328 SNPs remain.
+After merging with regression SNP LD, 224 SNPs remain.
+Computing rg for phenotype 2/2
+Reading summary statistics from data/ss/B.sumstats.gz ...
+RuntimeWarning: compression has no effect when passing a non-binary object as input for file data/ss/B.sumstats.gz
+Read summary statistics for 1423 SNPs.
+After merging with summary statistics, 202 SNPs remain.
+202 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 1
+---------------------------
+Total Observed scale h2: 0.1269 (0.0452)
+Lambda GC: 1.9259
+Mean Chi^2: 1.7557
+Intercept: 0.5959 (0.3235)
+Ratio < 0 (usually indicates GC correction).
+
+Heritability of phenotype 2/2
+-----------------------------
+Total Observed scale h2: 0.01 (0.0788)
+Lambda GC: 1.5053
+Mean Chi^2: 1.7058
+Intercept: 1.6096 (0.5483)
+Ratio: 0.8637 (0.7768)
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.053 (0.0508)
+Mean z1*z2: 1.0959
+Intercept: 0.6548 (0.36)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: nan (nan) (rg out of bounds) 
+Z-score: nan (nan) (rg out of bounds)
+P: nan (nan) (rg out of bounds)
+WARNING: rg was out of bounds.
+This often means that h2 is not significantly different from zero.
+
+
+Summary of Genetic Correlation Results
+                   p1                    p2     rg  se   z   p  h2_obs  h2_obs_se  h2_int  h2_int_se  gcov_int  gcov_int_se
+data/ss/A.sumstats.gz data/ss/B.sumstats.gz 1.4909 NaN NaN NaN  0.0100     0.0788  1.6096     0.5483    0.6548       0.3600
+
+Analysis finished at <time>
+Total time elapsed: <time>

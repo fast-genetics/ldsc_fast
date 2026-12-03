@@ -1,0 +1,20 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/err_one \
+--rg data/ss/A.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. 
+
+Beginning analysis at <time>
+Traceback (most recent call last):
+ValueError: Must specify at least two phenotypes for rg estimation.
+
+Analysis finished at <time>
+Total time elapsed: <time>

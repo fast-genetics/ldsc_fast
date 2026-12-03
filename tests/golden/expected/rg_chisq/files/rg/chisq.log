@@ -1,0 +1,68 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/chisq \
+--rg data/ss/A.sumstats.gz,data/ss/B.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. \
+--chisq-max 5.0 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/A.sumstats.gz ...
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+Reading reference panel LD Score from ld/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1412 SNPs remain.
+After merging with regression SNP LD, 944 SNPs remain.
+Computing rg for phenotype 2/2
+Reading summary statistics from data/ss/B.sumstats.gz ...
+Read summary statistics for 1423 SNPs.
+After merging with summary statistics, 856 SNPs remain.
+856 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 1
+---------------------------
+Total Observed scale h2: 0.2834 (0.0819)
+Lambda GC: 1.3999
+Mean Chi^2: 1.4278
+Intercept: 0.8606 (0.1485)
+Ratio < 0 (usually indicates GC correction).
+
+Heritability of phenotype 2/2
+-----------------------------
+Total Observed scale h2: 0.1456 (0.1033)
+Lambda GC: 1.2332
+Mean Chi^2: 1.2285
+Intercept: 0.9909 (0.1617)
+Ratio < 0 (usually indicates GC correction).
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.0738 (0.0711)
+Mean z1*z2: 0.6631
+Intercept: 0.526 (0.1259)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: 0.3635 (0.2689)
+Z-score: 1.3519
+P: 0.1764
+
+
+Summary of Genetic Correlation Results
+                   p1                    p2     rg     se      z      p  h2_obs  h2_obs_se  h2_int  h2_int_se  gcov_int  gcov_int_se
+data/ss/A.sumstats.gz data/ss/B.sumstats.gz 0.3635 0.2689 1.3519 0.1764  0.1456     0.1033  0.9909     0.1617    0.5260       0.1259
+
+Analysis finished at <time>
+Total time elapsed: <time>

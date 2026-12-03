@@ -1,0 +1,71 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/v_cts_breaks \
+--bfile data/panel.3 \
+--l2  \
+--ld-wind-cm 1.0 \
+--cts-bin data/cont.3.cts \
+--cts-breaks N1,0,0.5 
+
+Beginning analysis at <time>
+Read list of 380 SNPs from data/panel.3.bim
+Reading numbers with which to bin SNPs from data/cont.3.cts
+Read list of 122 individuals from data/panel.3.fam
+Reading genotypes from data/panel.3.bed
+After filtering, 373 SNPs remain
+Estimating LD Score.
+Writing LD Scores for 373 SNPs to ld/v_cts_breaks.l2.ldscore.gz
+Writing annot matrix produced by --cts-bin to ld/v_cts_breaks.l2.ldscore.gz
+
+Summary of LD Scores in ld/v_cts_breaks.l2.ldscore.gz
+        MAF  ANNOT0_min_-1.0L2  ANNOT0_-1.0_0.0L2  ANNOT0_0.0_0.5L2  ANNOT0_0.5_maxL2
+mean 0.3048             0.6419             1.0344            0.7780            0.9429
+std  0.1479             0.5577             0.6486            0.7708            0.7092
+min  0.0041            -0.1325            -0.1577           -0.2077           -0.1774
+25%  0.1942             0.1580             0.5721            0.1215            0.3456
+50%  0.3525             0.5513             0.9762            0.5893            0.8731
+75%  0.4250             1.0507             1.4183            1.2206            1.4247
+max  0.5000             2.6536             2.7559            3.0141            2.9204
+
+MAF/LD Score Correlation Matrix
+                     MAF  ANNOT0_min_-1.0L2  ANNOT0_-1.0_0.0L2  ANNOT0_0.0_0.5L2  ANNOT0_0.5_maxL2
+MAF               1.0000             0.2295             0.2528            0.3074            0.3378
+ANNOT0_min_-1.0L2 0.2295             1.0000            -0.0663           -0.0240            0.0577
+ANNOT0_-1.0_0.0L2 0.2528            -0.0663             1.0000           -0.0432           -0.1147
+ANNOT0_0.0_0.5L2  0.3074            -0.0240            -0.0432            1.0000           -0.1109
+ANNOT0_0.5_maxL2  0.3378             0.0577            -0.1147           -0.1109            1.0000
+
+LD Score Matrix Condition Number
+3.2281
+
+Annotation Correlation Matrix
+                 ANNOT0_min_-1.0  ANNOT0_-1.0_0.0  ANNOT0_0.0_0.5  ANNOT0_0.5_max
+ANNOT0_min_-1.0           1.0000          -0.3290         -0.2532         -0.2969
+ANNOT0_-1.0_0.0          -0.3290           1.0000         -0.3605         -0.4228
+ANNOT0_0.0_0.5           -0.2532          -0.3605          1.0000         -0.3253
+ANNOT0_0.5_max           -0.2969          -0.4228         -0.3253          1.0000
+
+Annotation Matrix Column Sums
+ANNOT0_min_-1.0     70
+ANNOT0_-1.0_0.0    119
+ANNOT0_0.0_0.5      81
+ANNOT0_0.5_max     103
+
+Summary of Annotation Matrix Row Sums
+count   373.0000
+mean      1.0000
+std       0.0000
+min       1.0000
+25%       1.0000
+50%       1.0000
+75%       1.0000
+max       1.0000
+Analysis finished at <time>
+Total time elapsed: <time>

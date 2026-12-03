@@ -1,0 +1,23 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out h2/err_no_file \
+--h2 data/ss/none.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/none.sumstats.gz ...
+An error occurred while reading the file data/ss/none.sumstats.gz: [Errno 2] No such file or directory: 'data/ss/none.sumstats.gz'
+############ 'NoneType' object has no attribute 'dropna'
+Traceback (most recent call last):
+AttributeError: 'NoneType' object has no attribute 'dropna'
+
+Analysis finished at <time>
+Total time elapsed: <time>

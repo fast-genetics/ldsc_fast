@@ -1,0 +1,23 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/v_err_annot_extract \
+--bfile data/panel.3 \
+--l2  \
+--extract data/extract.3.txt \
+--ld-wind-cm 1.0 \
+--annot data/annot.3.annot.gz 
+
+Beginning analysis at <time>
+############ --annot and --extract are currently incompatible.
+Traceback (most recent call last):
+ValueError: --annot and --extract are currently incompatible.
+
+Analysis finished at <time>
+Total time elapsed: <time>

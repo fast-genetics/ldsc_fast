@@ -1,0 +1,38 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/w.3 \
+--bfile data/panel.3 \
+--l2  \
+--extract data/extract.3.txt \
+--ld-wind-cm 1.0 
+
+Beginning analysis at <time>
+Read list of 380 SNPs from data/panel.3.bim
+Read list of 122 individuals from data/panel.3.fam
+Reading genotypes from data/panel.3.bed
+Estimating LD Score.
+Writing LD Scores for 249 SNPs to ld/w.3.l2.ldscore.gz
+
+Summary of LD Scores in ld/w.3.l2.ldscore.gz
+        MAF     L2
+mean 0.3025 2.5804
+std  0.1504 0.9949
+min  0.0041 0.6720
+25%  0.1844 1.8321
+50%  0.3566 2.5787
+75%  0.4256 3.1835
+max  0.4959 4.9376
+
+MAF/LD Score Correlation Matrix
+       MAF     L2
+MAF 1.0000 0.5373
+L2  0.5373 1.0000
+Analysis finished at <time>
+Total time elapsed: <time>

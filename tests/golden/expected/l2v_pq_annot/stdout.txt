@@ -1,0 +1,72 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/v_pq_annot \
+--bfile data/panel.3 \
+--l2  \
+--ld-wind-cm 1.0 \
+--annot data/annot.3.annot.gz \
+--pq-exp 1.0 
+
+Beginning analysis at <time>
+Read list of 380 SNPs from data/panel.3.bim
+Read 4 annotations for 380 SNPs from data/annot.3.annot.gz
+Read list of 122 individuals from data/panel.3.fam
+Reading genotypes from data/panel.3.bed
+After filtering, 373 SNPs remain
+Computing LD with pq ^ 1.0.
+Note that LD Scores with pq raised to a nonzero power are not directly comparable to normal LD Scores.
+Estimating LD Score.
+Writing LD Scores for 373 SNPs to ld/v_pq_annot.l2.ldscore.gz
+
+Summary of LD Scores in ld/v_pq_annot.l2.ldscore.gz
+        MAF  baseL2_S1.0  blockL2_S1.0  scatteredL2_S1.0  weightL2_S1.0
+mean 0.3048       0.7064        0.1884            0.1593         0.3970
+std  0.1479       0.3717        0.3574            0.1526         0.2715
+min  0.0041      -0.1071       -0.0958           -0.0457        -0.0393
+25%  0.1942       0.4285       -0.0215            0.0330         0.1671
+50%  0.3525       0.7470        0.0199            0.1184         0.3689
+75%  0.4250       0.9750        0.2337            0.2428         0.5814
+max  0.5000       1.4268        1.3675            0.7098         1.3631
+
+MAF/LD Score Correlation Matrix
+                    MAF  baseL2_S1.0  blockL2_S1.0  scatteredL2_S1.0  weightL2_S1.0
+MAF              1.0000       0.7985        0.1983            0.4749         0.5598
+baseL2_S1.0      0.7985       1.0000        0.2565            0.7035         0.6488
+blockL2_S1.0     0.1983       0.2565        1.0000            0.3730         0.2411
+scatteredL2_S1.0 0.4749       0.7035        0.3730            1.0000         0.4503
+weightL2_S1.0    0.5598       0.6488        0.2411            0.4503         1.0000
+
+LD Score Matrix Condition Number
+9.4074
+
+Annotation Correlation Matrix
+            base  block  scattered  weight
+base      1.0000 0.1748     0.1696  0.2633
+block     0.1748 1.0000     0.0610  0.0760
+scattered 0.1696 0.0610     1.0000  0.0372
+weight    0.2633 0.0760     0.0372  1.0000
+
+Annotation Matrix Column Sums
+base        70.8979
+block       19.7435
+scattered   15.1435
+weight      41.0958
+
+Summary of Annotation Matrix Row Sums
+count   373.0000
+mean      0.3938
+std       0.2395
+min       0.0078
+25%       0.2310
+50%       0.3652
+75%       0.5428
+max       1.1873
+Analysis finished at <time>
+Total time elapsed: <time>

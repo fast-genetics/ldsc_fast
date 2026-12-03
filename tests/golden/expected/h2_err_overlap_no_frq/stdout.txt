@@ -1,0 +1,22 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out h2/err_overlap_no_frq \
+--h2 data/ss/A.sumstats.gz \
+--ref-ld-chr data/annot. \
+--w-ld-chr ld/w. \
+--overlap-annot  
+
+Beginning analysis at <time>
+############ Must set either --frqfile and --ref-ld or --frqfile-chr and --ref-ld-chr
+Traceback (most recent call last):
+ValueError: Must set either --frqfile and --ref-ld or --frqfile-chr and --ref-ld-chr
+
+Analysis finished at <time>
+Total time elapsed: <time>

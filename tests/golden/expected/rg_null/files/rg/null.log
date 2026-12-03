@@ -1,0 +1,99 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/null \
+--rg data/ss/null.sumstats.gz,data/ss/A.sumstats.gz,data/ss/B.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. 
+
+Beginning analysis at <time>
+Reading summary statistics from data/ss/null.sumstats.gz ...
+Read summary statistics for 1451 SNPs.
+Reading reference panel LD Score from ld/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 1431 SNPs remain.
+After merging with regression SNP LD, 948 SNPs remain.
+Computing rg for phenotype 2/3
+Reading summary statistics from data/ss/A.sumstats.gz ...
+Read summary statistics for 1432 SNPs.
+Dropped 2 SNPs with duplicated rs numbers.
+After merging with summary statistics, 884 SNPs remain.
+884 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 1
+---------------------------
+Total Observed scale h2: -0.0139 (0.1324)
+Lambda GC: 0.9402
+Mean Chi^2: 1.0225
+Intercept: 1.0378 (0.1691)
+Ratio: 1.6765 (7.5002)
+
+Heritability of phenotype 2/3
+-----------------------------
+Total Observed scale h2: 0.3859 (0.117)
+Lambda GC: 1.6164
+Mean Chi^2: 1.7529
+Intercept: 0.9527 (0.2058)
+Ratio < 0 (usually indicates GC correction).
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.0601 (0.0735)
+Mean z1*z2: 4.7805e-06
+Intercept: -0.0851 (0.1034)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: nan (nan) (h2  out of bounds) 
+Z-score: nan (nan) (h2  out of bounds)
+P: nan (nan) (h2  out of bounds)
+WARNING: One of the h2's was out of bounds.
+This usually indicates a data-munging error or that h2 or N is low.
+
+Computing rg for phenotype 3/3
+Reading summary statistics from data/ss/B.sumstats.gz ...
+Read summary statistics for 1423 SNPs.
+After merging with summary statistics, 863 SNPs remain.
+863 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 3/3
+-----------------------------
+Total Observed scale h2: 0.2655 (0.1237)
+Lambda GC: 1.5548
+Mean Chi^2: 1.5408
+Intercept: 1.0887 (0.1878)
+Ratio: 0.164 (0.3473)
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.1251 (0.0772)
+Mean z1*z2: -0.0445
+Intercept: -0.1998 (0.1066)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: nan (nan) (h2  out of bounds) 
+Z-score: nan (nan) (h2  out of bounds)
+P: nan (nan) (h2  out of bounds)
+WARNING: One of the h2's was out of bounds.
+This usually indicates a data-munging error or that h2 or N is low.
+
+
+Summary of Genetic Correlation Results
+                      p1                    p2 rg se  z  p  h2_obs  h2_obs_se  h2_int  h2_int_se  gcov_int  gcov_int_se
+data/ss/null.sumstats.gz data/ss/A.sumstats.gz NA NA NA NA  0.3859     0.1170  0.9527     0.2058   -0.0851       0.1034
+data/ss/null.sumstats.gz data/ss/B.sumstats.gz NA NA NA NA  0.2655     0.1237  1.0887     0.1878   -0.1998       0.1066
+
+Analysis finished at <time>
+Total time elapsed: <time>

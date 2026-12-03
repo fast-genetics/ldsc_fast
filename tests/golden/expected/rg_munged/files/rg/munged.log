@@ -1,0 +1,66 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out rg/munged \
+--rg munge/A_merge.sumstats.gz,munge/A_merge_chunk.sumstats.gz \
+--ref-ld-chr ld/base. \
+--w-ld-chr ld/w. 
+
+Beginning analysis at <time>
+Reading summary statistics from munge/A_merge.sumstats.gz ...
+Read summary statistics for 566 SNPs.
+Reading reference panel LD Score from ld/base.[1-22] ... (ldscore_fromlist)
+Read reference panel LD Scores for 1577 SNPs.
+Removing partitioned LD Scores with zero variance.
+Reading regression weight LD Score from ld/w.[1-22] ... (ldscore_fromlist)
+Read regression weight LD Scores for 1049 SNPs.
+After merging with reference panel LD, 558 SNPs remain.
+After merging with regression SNP LD, 377 SNPs remain.
+Computing rg for phenotype 2/2
+Reading summary statistics from munge/A_merge_chunk.sumstats.gz ...
+Read summary statistics for 800 SNPs.
+After merging with summary statistics, 377 SNPs remain.
+279 SNPs with valid alleles.
+WARNING: number of SNPs less than 200k; this is almost always bad.
+
+Heritability of phenotype 1
+---------------------------
+Total Observed scale h2: 0.6901 (0.1229)
+Lambda GC: 1.6831
+Mean Chi^2: 1.6856
+Intercept: 0.3236 (0.2243)
+Ratio < 0 (usually indicates GC correction).
+
+Heritability of phenotype 2/2
+-----------------------------
+Total Observed scale h2: 0.7409 (0.1695)
+Lambda GC: 1.4673
+Mean Chi^2: 1.5624
+Intercept: 0.4087 (0.2453)
+Ratio < 0 (usually indicates GC correction).
+
+Genetic Covariance
+------------------
+Total Observed scale gencov: 0.4811 (0.1312)
+Mean z1*z2: 0.9308
+Intercept: 0.0578 (0.2013)
+
+Genetic Correlation
+-------------------
+Genetic Correlation: 0.6728 (0.0998)
+Z-score: 6.7426
+P: 1.5559e-11
+
+
+Summary of Genetic Correlation Results
+                       p1                              p2     rg     se      z      p  h2_obs  h2_obs_se  h2_int  h2_int_se  gcov_int  gcov_int_se
+munge/A_merge.sumstats.gz munge/A_merge_chunk.sumstats.gz 0.6728 0.0998 6.7426 0.0000  0.7409     0.1695  0.4087     0.2453    0.0578       0.2013
+
+Analysis finished at <time>
+Total time elapsed: <time>

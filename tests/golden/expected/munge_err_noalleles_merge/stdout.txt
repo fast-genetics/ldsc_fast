@@ -1,0 +1,9 @@
+
+ERROR converting summary statistics:
+
+Traceback (most recent call last):
+ValueError: --no-alleles and --merge-alleles are not compatible.
+
+
+Conversion finished at <time>
+Total time elapsed: <time>

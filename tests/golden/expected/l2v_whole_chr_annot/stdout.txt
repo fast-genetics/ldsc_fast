@@ -1,0 +1,71 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/v_whole_chr_annot \
+--bfile data/panel.3 \
+--l2  \
+--ld-wind-kb 100000.0 \
+--annot data/annot.3.annot.gz \
+--chunk-size 64 \
+--yes-really  
+
+Beginning analysis at <time>
+Read list of 380 SNPs from data/panel.3.bim
+Read 4 annotations for 380 SNPs from data/annot.3.annot.gz
+Read list of 122 individuals from data/panel.3.fam
+Reading genotypes from data/panel.3.bed
+After filtering, 373 SNPs remain
+Estimating LD Score.
+Writing LD Scores for 373 SNPs to ld/v_whole_chr_annot.l2.ldscore.gz
+
+Summary of LD Scores in ld/v_whole_chr_annot.l2.ldscore.gz
+        MAF  baseL2  blockL2  scatteredL2  weightL2
+mean 0.3048  3.3874   0.9507       0.7679    1.9077
+std  0.1479  1.2669   1.6157       0.6414    1.1653
+min  0.0041  0.4139  -0.4793      -0.2089   -0.2978
+25%  0.1942  2.5474  -0.1330       0.2603    1.0332
+50%  0.3525  3.3799   0.1232       0.6736    1.7422
+75%  0.4250  4.2466   1.8242       1.1982    2.6269
+max  0.5000  6.1473   5.8326       2.9907    5.6737
+
+MAF/LD Score Correlation Matrix
+               MAF  baseL2  blockL2  scatteredL2  weightL2
+MAF         1.0000  0.6141   0.0575       0.2784    0.3243
+baseL2      0.6141  1.0000   0.1574       0.5384    0.4846
+blockL2     0.0575  0.1574   1.0000       0.2366    0.1346
+scatteredL2 0.2784  0.5384   0.2366       1.0000    0.2640
+weightL2    0.3243  0.4846   0.1346       0.2640    1.0000
+
+LD Score Matrix Condition Number
+8.4349
+
+Annotation Correlation Matrix
+           base  block  scattered  weight
+base        NaN    NaN        NaN     NaN
+block       NaN 1.0000     0.0345  0.0165
+scattered   NaN 0.0345     1.0000  0.0083
+weight      NaN 0.0165     0.0083  1.0000
+
+Annotation Matrix Column Sums
+base        373.0000
+block       112.0000
+scattered    85.0000
+weight      215.3470
+
+Summary of Annotation Matrix Row Sums
+count   373.0000
+mean      2.1055
+std       0.9726
+min       1.0000
+25%       1.1190
+50%       2.0000
+75%       2.6620
+max       5.5680
+Analysis finished at <time>
+Total time elapsed: <time>

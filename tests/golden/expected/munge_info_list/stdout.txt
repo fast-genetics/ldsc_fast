@@ -1,0 +1,24 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./munge_sumstats.py \
+--sumstats data/ss/info.txt \
+--N 1000.0 \
+--out munge/info_list \
+--info-list INFO1,INFO2 
+
+{'SNP': 'SNP', 'A1': 'A1', 'A2': 'A2', 'BETA': 'BETA', 'P': 'P', 'MAF': 'FRQ', 'INFO1': 'INFO', 'INFO2': 'INFO'}
+
+ERROR converting summary statistics:
+
+Traceback (most recent call last):
+ValueError: Found 2 different INFO columns
+
+
+Conversion finished at <time>
+Total time elapsed: <time>

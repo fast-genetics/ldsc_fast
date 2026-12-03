@@ -1,0 +1,22 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./munge_sumstats.py \
+--sumstats data/ss/a1inc.txt \
+--out munge/err_no_n \
+--a1-inc  
+
+
+ERROR converting summary statistics:
+
+Traceback (most recent call last):
+ValueError: Could not determine N.
+
+
+Conversion finished at <time>
+Total time elapsed: <time>

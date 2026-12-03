@@ -1,0 +1,49 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./munge_sumstats.py \
+--sumstats data/ss/names.txt \
+--out munge/names \
+--snp rsid \
+--N-col n \
+--a1 effect_allele \
+--a2 other_allele \
+--p p \
+--signed-sumstats b,0 
+
+{'rsid': 'SNP', 'effect_allele': 'A1', 'other_allele': 'A2', 'b': 'SIGNED_SUMSTAT', 'p': 'P', 'n': 'N'}
+Interpreting column names as follows:
+rsid:	Variant ID (e.g., rs number)
+effect_allele:	Allele 1, interpreted as ref allele for signed sumstat.
+other_allele:	Allele 2, interpreted as non-ref allele for signed sumstat.
+b:	Directional summary statistic as specified by --signed-sumstats.
+p:	p-Value
+n:	Sample size
+
+Reading sumstats from data/ss/names.txt into memory 5000000 SNPs at a time.
+. done
+Read 1600 SNPs from --sumstats file.
+Removed 0 SNPs with missing values.
+Removed 0 SNPs with INFO <= 0.9.
+Removed 0 SNPs with MAF <= 0.01.
+Removed 0 SNPs with out-of-bounds p-values.
+Removed 48 variants that were not SNPs or were strand-ambiguous.
+1552 SNPs remain.
+Removed 0 SNPs with duplicated rs numbers (1552 SNPs remain).
+Removed 871 SNPs with N < 605.9333333333334 (681 SNPs remain).
+Median value of SIGNED_SUMSTATS was 0.00069, which seems sensible.
+Writing summary statistics for 681 SNPs (681 with nonmissing beta) to munge/names.sumstats.gz.
+
+Metadata:
+Mean chi^2 = 1.976
+Lambda GC = 1.783
+Max chi^2 = 18.696
+0 Genome-wide significant SNPs (some may have been removed by filtering).
+
+Conversion finished at <time>
+Total time elapsed: <time>

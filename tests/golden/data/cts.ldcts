@@ -1,0 +1,3 @@
+cell_zero	data/cell0.
+cell_one	data/cell1.
+both	data/cell0.,data/cell1.

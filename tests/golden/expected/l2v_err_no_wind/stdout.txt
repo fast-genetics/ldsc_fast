@@ -1,0 +1,24 @@
+*********************************************************************
+* LD Score Regression (LDSC)
+* Version 3.0.1
+* (C) 2014-2019 Brendan Bulik-Sullivan and Hilary Finucane
+* Broad Institute of MIT and Harvard / MIT Department of Mathematics
+* GNU General Public License v3
+*********************************************************************
+Call: 
+./ldsc.py \
+--out ld/v_err_no_wind \
+--bfile data/panel.3 \
+--l2  
+
+Beginning analysis at <time>
+Read list of 380 SNPs from data/panel.3.bim
+Read list of 122 individuals from data/panel.3.fam
+Reading genotypes from data/panel.3.bed
+After filtering, 373 SNPs remain
+############ Must specify exactly one --ld-wind option
+Traceback (most recent call last):
+ValueError: Must specify exactly one --ld-wind option
+
+Analysis finished at <time>
+Total time elapsed: <time>
