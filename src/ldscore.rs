@@ -42,6 +42,25 @@ pub struct Bed {
 #[target_feature(enable = "popcnt")]
 unsafe fn and_count_popcnt(a: &[u64], b: &[u64]) -> u32 { let mut c = 0u32; for (x, y) in a.iter().zip(b) { c += (x & y).count_ones(); } c }
 fn and_count_plain(a: &[u64], b: &[u64]) -> u32 { let mut c = 0u32; for (x, y) in a.iter().zip(b) { c += (x & y).count_ones(); } c }
+/// `row[j] += a[l] * b[l, j]` for every individual l in order: one multiplication and one
+/// addition per element, never fused, so wider registers give the same bits.
+#[inline(always)]
+fn add_individuals_body(row: &mut [f64], ai: &[f64], bdiv: &[f64], nb: usize) {
+    for (l, &x) in ai.iter().enumerate() {
+        let bl = &bdiv[l * nb..(l + 1) * nb];
+        for (rj, &bj) in row.iter_mut().zip(bl) { *rj += x * bj; }
+    }
+}
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn add_individuals_avx2(row: &mut [f64], ai: &[f64], bdiv: &[f64], nb: usize) { add_individuals_body(row, ai, bdiv, nb) }
+#[inline]
+fn add_individuals(row: &mut [f64], ai: &[f64], bdiv: &[f64], nb: usize, avx2: bool) {
+    #[cfg(target_arch = "x86_64")]
+    { if avx2 { return unsafe { add_individuals_avx2(row, ai, bdiv, nb) }; } }
+    let _ = avx2;
+    add_individuals_body(row, ai, bdiv, nb)
+}
 /// The number of individuals in both sets.
 #[inline]
 fn and_count(a: &[u64], b: &[u64], popcnt: bool) -> u32 {
@@ -240,6 +259,10 @@ impl Bed {
             r.par_chunks_mut(nb).enumerate().for_each(|(i, row)| { for (j, rj) in row.iter_mut().enumerate() { *rj = func(this.corr_counts(first_a + i, first_b + j, popcnt)); } });
             r
         };
+        #[cfg(target_arch = "x86_64")]
+        let avx2 = std::arch::is_x86_feature_detected!("avx2");
+        #[cfg(not(target_arch = "x86_64"))]
+        let avx2 = false;
         let cross = |a: &[f64], na: usize, bm: &[f64], nb: usize| -> Vec<f64> {
             let mut bdiv = vec![0.0f64; n * nb];                    // individuals by SNPs of B
             for j in 0..nb { for l in 0..n { bdiv[l * nb + j] = bm[j * n + l] / nf; } }
@@ -248,11 +271,7 @@ impl Bed {
             use rayon::prelude::*;
             r.par_chunks_mut(nb).enumerate().for_each(|(i, row)| {
                 let ai = &a[i * n..(i + 1) * n];
-                for l in 0..n {
-                    let x = ai[l];
-                    let bl = &bdiv[l * nb..(l + 1) * nb];
-                    for (rj, &bj) in row.iter_mut().zip(bl) { *rj += x * bj; }
-                }
+                add_individuals(row, ai, &bdiv, nb, avx2);
                 for rj in row.iter_mut() { *rj = func(*rj); }
             });
             r
