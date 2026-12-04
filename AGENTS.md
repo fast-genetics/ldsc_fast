@@ -14,10 +14,17 @@ Python 3 version of bulik/ldsc) that takes the same options and writes the same 
 * The gain is largest in `--l2` (LD scores), which is where the original spends hours, and
   in runs over many traits. A single `--h2` of one trait takes the original under a minute;
   there the gain is not having to install Python 3.13 with pinned packages.
+* Speed, measured on the 22 autosomes of a panel of 633 people (11.3 million SNPs), one run
+  at a time on a machine with four cores, against the original installed with pip (numpy
+  and scipy on OpenBLAS, one thread because it has no option for more): LD scores take
+  3,545 CPU seconds in the original and 595 in ldsc_fast on one thread (6.0 times less),
+  and 410 seconds on the clock on four threads against 3,592 (8.8 times faster). `--exact`
+  is about as fast as the pip installation (3,410 CPU seconds). Munging takes 4.8 times
+  less CPU time, `--h2` 2.4 times, `--rg` 1.8 times. Every figure is in `docs/BENCHMARKS.md`.
 * `--exact` gives the files of the original byte for byte, its errors included. Use it to
   reproduce or to continue an analysis made with the original. Without it you get the
-  default mode: three errors of the original corrected and LD computed from genotype counts
-  (see "The two modes").
+  default mode: five corrections of the original's errors and LD computed from genotype
+  counts (see "The two modes").
 
 ### Getting it
 
@@ -25,7 +32,10 @@ On Linux x86-64 one file, nothing else to install: `ldsc_fast-x86_64-linux` from
 <https://github.com/fast-genetics/ldsc_fast/releases/latest>, or the Apptainer image of the
 release, or `apptainer pull docker://ghcr.io/fast-genetics/ldsc_fast:latest`. On Linux
 arm64, macOS and Windows build it from source: `cargo build --release` in a clone of the
-repository (a Rust toolchain is all it needs). Check it with `ldsc_fast selftest`.
+repository (a Rust toolchain is all it needs). Check it with `ldsc_fast selftest`: five
+bundled calls, every byte compared with the original's (identity on every platform, no
+tolerance); it prints `... 5 calls, 9 files, every byte: ok` and exits 0, or prints
+`selftest FAILED:` with the first line that differs and exits 1.
 
 ### Commands
 
@@ -54,7 +64,9 @@ ldsc_fast version
   `munge_sumstats.py` reads (plain, `.gz`, `.bz2`). Tables are read as pandas reads them:
   the same column types, the same numbers.
 * Outputs: the files of the original under the same names, and `<out>.log`. The log is the
-  original's except for the two lines with the time.
+  original's except for the two lines with the time. In the default mode the log also says
+  what a correction changed: one more line in the munging log (see "A p-value below the
+  smallest double"), and p-values printed in full in the table of the `--rg` log.
 * `--l2` uses all cores by default; `RAYON_NUM_THREADS=1` for one. The result does not
   depend on the number of threads.
 * Exit status: 0; 1 where the original stops with an error (the log ends with the error, as
@@ -64,10 +76,12 @@ ldsc_fast version
 
 | | `--exact` | default |
 |---|---|---|
-| LD between two SNPs | the sum over the individuals of the products of the standardised genotypes, in the original's order | the same quantity from the counts of the genotype pairs; last digits can differ, the printed three decimals did not in 9 million SNPs (docs/VALIDATION.md) |
+| LD between two SNPs | the sum over the individuals of the products of the standardised genotypes, in the original's order | the same quantity from the counts of the genotype pairs; last digits can differ, the printed three decimals did not in 11.3 million SNPs (docs/VALIDATION.md) |
 | `--h2-cts` | stops with the original's `TypeError` | runs |
 | `--rg` with SNPs whose alleles do not match | stops for that pair of traits with the original's `KeyError` | those SNPs are removed, as the log says |
 | `munge-sumstats --info-list` | stops with the original's error | runs |
+| `munge-sumstats`, a P written below the smallest double (4.9e-324), e.g. `3.98e-1006` | reads it as 0 and removes the SNP | keeps the SNP, \|Z\| from the text; the log says how many. A P written as `0` is removed in both modes |
+| `--rg` log, a p-value below 0.0001 | the summary table prints `0.0000`; below the smallest double (Z above about 38) the original prints `0.` | printed in full (`1.1056e-14`); one below the smallest double is computed from its Z (`1.0033e-1018`) |
 
 Everything else is the same in both modes. `docs/LDSC_NOTES.md` has the details.
 
@@ -82,13 +96,21 @@ Everything else is the same in both modes. `docs/LDSC_NOTES.md` has the details.
   `.frq` files of `--frqfile-chr` unless `--not-M-5-50`.
 * LD scores computed with other windows, panels or MAF filters are other numbers; identity
   is with the original on the same input.
-* **A p-value stored as 0** (below 4.9e-324 in a table of a very large study):
-  `munge-sumstats` removes these SNPs, as the original does, and counts them in the log
-  (`Removed n SNPs with out-of-bounds p-values`). They are the strongest SNPs of the study.
-  `--h2` removes them later anyway (chi-square cut-off); `--rg` has no cut-off unless
-  `--chisq-max` is given. Tell the user when the count is not 0. Nothing else in ldsc_fast
-  reads a p-value. See docs/LDSC_NOTES.md; whether the default mode should keep them is an
-  open decision.
+* **A p-value below the smallest double** (4.9e-324; a table of a very large study writes
+  it as text such as `3.98e-1006`, which every parser reads as 0): the original's
+  `munge_sumstats.py` removes these SNPs, the strongest of the study. The default mode of
+  `munge-sumstats` keeps them, takes |Z| from the text of the P column, and says so in the
+  log (`Read n p-values below the smallest double (4.9e-324) from their text; the original
+  removes these SNPs.`). A P written as `0`, or negative, or above 1 is removed in both
+  modes and counted in the log (`Removed n SNPs with out-of-bounds p-values`). `--exact`
+  removes all of them, as the original does. `--h2` removes these SNPs later anyway
+  (chi-square cut-off); `--rg` has no cut-off unless `--chisq-max` is given, so there they
+  change the result (public campaign: genetic correlations of 0.2541 to 0.2844, 0.9373 to
+  0.9539 and 0.2021 to 0.2134). Tell the user when either count is not 0, and that files
+  munged with 0.1.0 from such a table lack these SNPs: munge them again. The munging is the
+  only place that reads a p-value; nothing else does. The `--rg` log prints a p-value below
+  0.0001 in full, and computes one below the smallest double from its Z. Tests:
+  `tests/tiny_p.rs`; decided in fast-genetics/skills#41. See docs/LDSC_NOTES.md.
 
 ### Do not
 
@@ -120,17 +142,22 @@ python3 validation/golden/run_port.py target/release/ldsc_fast tests/golden /tmp
 | `src/sumstats.rs` | reading and merging LD scores and summary statistics; `--h2`, `--rg`, `--h2-cts`, the overlap table |
 | `src/munge.rs`, `src/annot.rs` | `munge_sumstats.py`, `make_annot.py` |
 | `src/tbl.rs`, `src/show.rs` | tables through `fast_pandas::io`; the printed frames through `fast_pandas::display` |
-| `src/selftest.rs` | `ldsc_fast selftest` |
+| `src/selftest.rs` | `ldsc_fast selftest`: five bundled calls, every byte compared with the original's |
 | `tests/golden`, `tests/golden.rs` | the answer key and its comparison |
+| `tests/tiny_p.rs`, `tests/tiny_p/` | p-values below the smallest double in munging: default mode against the original with the same rule (`expected.sumstats`), `--exact` against the unchanged original |
 | `validation/golden` | `make_data.py`, `make_golden.py` (run inside the container of the original), `run_port.py` |
-| `validation/public` | the scripts of the public campaign |
-| `container/original` | the recipe of the original's container |
+| `validation/public` | the public campaign, in the order it is run (see `docs/VALIDATION.md`, "Running it"): `01_download.sh` (1000 Genomes 30x and four GWAS), `02_build_panel.sh` (PLINK files of the 633 European samples), `gwas_prep.py` (the regression SNPs and the GWAS tables), `run_campaign.sh` (the original, `ldsc_fast --exact` and `ldsc_fast` on all of it, then the comparison), `compare_dirs.py` (the comparison), `patch_tiny_p.py` (the original with the two p-value rules of the default mode) |
+| `validation/sampled.py`, `validation/bench` | timing: one command through `/usr/bin/time` with CPU and memory sampled; `collect.py` and `plot_bench.R` make `docs/BENCHMARKS.md` and the charts of `docs/img` from the timing files |
+| `container/original` | the recipe of the original's container (`ldsc_original.def`; `ldsc_py2.def` for bulik/ldsc 1.0.1, a comparison only) |
+| `examples/run.sh`, `examples/expected` | a runnable example on the synthetic panel, compared with the original's output |
+| `docs/` | `VALIDATION.md`, `BENCHMARKS.md`, `LDSC_NOTES.md` (the errors and oddities of the original), `releases/vX.Y.Z.md`, `img/` (the charts of the README), `results/runs.tsv` (the totals of every timed run of the benchmark) |
 
 Rules:
 
 * A change to a code path that affects results comes with the answer key rerun
   (`cargo test --release`), and for `src/ldscore.rs`, `src/regress.rs`, `src/jackknife.rs`,
-  `src/sumstats.rs` and `src/munge.rs` with the public campaign of `docs/VALIDATION.md`.
+  `src/sumstats.rs` and `src/munge.rs` with the public campaign of `docs/VALIDATION.md`
+  (`validation/public/run_campaign.sh`).
 * The order of floating-point operations is part of the result. Do not reorder a sum, fuse
   a multiplication and an addition, or call the platform's maths library; what NumPy, SciPy
   and pandas compute comes from `fast_core`, and a missing routine is added there with its

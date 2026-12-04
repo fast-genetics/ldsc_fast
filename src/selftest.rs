@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Part of ldsc_fast (https://github.com/fast-genetics/ldsc_fast). See LICENSE and THIRD_PARTY.md.
-//! `ldsc_fast selftest`: four bundled calls (LD scores, LD scores with annotations,
-//! heritability, munging) are run on this machine and every byte they write is compared with
-//! what the original wrote. The program runs itself in a temporary directory.
+//! `ldsc_fast selftest`: five bundled calls (LD scores, LD scores of a subset of the SNPs, LD
+//! scores with annotations, heritability, munging) are run on this machine and every byte they
+//! write is compared with what the original wrote: identity, on every platform (there is no
+//! tolerance check). The program runs itself in a temporary directory.
 use std::io::{Read, Write};
 
 macro_rules! g { ($p:literal) => { ($p, include_bytes!(concat!("../tests/golden/", $p)) as &[u8]) }; }
