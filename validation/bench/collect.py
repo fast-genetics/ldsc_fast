@@ -15,19 +15,26 @@ Four programs are told apart by the label of a run:
   exact    ldsc_fast --exact
   default  ldsc_fast
 A stage that was timed again with a newer build of ldsc_fast is listed in SOURCES with the
-file of the newest timing; the older files stay in the results directory and are not read."""
+file of the newest timing; the older files stay in the results directory and are not read.
+
+The stage l2_wall is the LD scores once more, one run at a time on the idle machine: the pip
+original, ldsc_fast --exact and ldsc_fast on one thread, and ldsc_fast on four threads
+(l2/usage_w_*.tsv). The stage l2 ran three chromosomes at once, each on its own core, and
+is the only one with the reference installation."""
 import os, sys
 res, out = sys.argv[1:3]
+FAST4 = "ldsc_fast, 4 threads"
 NAMES = {"orig": "ldsc, reference BLAS", "pip": "ldsc, pip (OpenBLAS)", "exact": "ldsc_fast --exact", "default": "ldsc_fast", "port": "ldsc_fast"}
 ORDER = ["ldsc, reference BLAS", "ldsc, pip (OpenBLAS)", "ldsc_fast --exact", "ldsc_fast"]
 # (stage, file, the programs taken from it)
 SOURCES = [("l2", "usage_orig.tsv", {"orig"}), ("l2", "usage_pip.tsv", {"pip"}), ("l2", "usage10_exact.tsv", {"exact"}), ("l2", "usage10_default.tsv", {"default"}),
            ("reg", "usage.tsv", {"orig"}), ("reg", "usage_pip.tsv", {"pip"}), ("reg", "usage9.tsv", {"exact", "default"}),
+           ("l2_wall", "usage_w_pip.tsv", {"pip"}), ("l2_wall", "usage_w_exact.tsv", {"exact"}), ("l2_wall", "usage_w_t1b.tsv", {"default"}), ("l2_wall", "usage_w_t4b.tsv", {"t4"}),
            ("part", "usage.tsv", {"annot"}),
            ("part2", "usage.tsv", {"orig"}), ("part2", "usage10.tsv", {"exact", "default"}), ("part2", "usage9.tsv", {"exact", "default"}), ("part2", "usage_pip.tsv", {"pip"})]
 rows = []
 for stage, name, take in SOURCES:
-    f = os.path.join(res, stage, name)
+    f = os.path.join(res, "l2" if stage == "l2_wall" else stage, name)
     if not os.path.exists(f): print(f"(missing: {stage}/{name})", file=sys.stderr); continue
     for line in open(f):
         t = line.rstrip("\n").split("\t")
@@ -37,8 +44,8 @@ for stage, name, take in SOURCES:
         if kind is None: continue
         first = parts[0]
         if "annot" in take: ok = first == "annot"
-        else: ok = kind in take
-        if ok: rows.append((stage, t[0], NAMES[kind], float(t[2]), float(t[3]), float(t[4])))
+        else: ok = kind in take or "t4" in take
+        if ok: rows.append((stage, t[0], FAST4 if "t4" in take else NAMES[kind], float(t[2]), float(t[3]), float(t[4])))
 with open(out, "w") as f:
     f.write("stage\trun\tprogram\twall_s\tcpu_s\tpeak_mb\n")
     for r in rows: f.write("\t".join(str(x) for x in r) + "\n")
@@ -60,7 +67,12 @@ def show(title, stage, key):
         if p not in t: continue
         a = t[p]; r = lambda b: f"{b[1] / a[1]:.1f}" if b and b[0] == a[0] else ""
         print(f"| {p} | {num(a[1])} | {r(pip)} | {r(ref)} | {num(a[2])} | {a[3] / 1024:.2f} |")
-show("LD scores, 22 chromosomes", "l2", lambda l: True)
+show("LD scores, 22 chromosomes, three runs at a time (each on its own core)", "l2", lambda l: True)
+w = total("l2_wall", lambda l: True)
+if w:
+    print("\nLD scores, 22 chromosomes, one run at a time\n\n| Program | threads | wall s | times faster than pip | CPU s | times less than pip | largest peak GB |\n|---|---:|---:|---:|---:|---:|---:|")
+    for p, th in [(ORDER[1], 1), (ORDER[2], 1), (ORDER[3], 1), (FAST4, 4)]:
+        if p in w: a = w[p]; print(f"| {p.replace(', 4 threads', '')} | {th} | {num(a[2])} | {w[ORDER[1]][2] / a[2]:.1f} | {num(a[1])} | {w[ORDER[1]][1] / a[1]:.1f} | {a[3] / 1024:.2f} |")
 show("munge_sumstats, four GWAS", "reg", lambda l: l.startswith("munge"))
 show("--h2, four traits in four variants", "reg", lambda l: l.startswith("h2"))
 show("--rg, four traits, five calls", "reg", lambda l: l.startswith("rg"))

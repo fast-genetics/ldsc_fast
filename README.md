@@ -1,6 +1,6 @@
 <h1 align="center">ldsc_fast</h1>
 
-<p align="center"><b>LD score regression: LD scores, heritability, genetic correlation.<br>The output of <code>ldsc</code>, byte for byte, with 6.9× less CPU time for LD scores.</b></p>
+<p align="center"><b>LD score regression: LD scores, heritability, genetic correlation.<br>The output of <code>ldsc</code>, byte for byte, LD scores 8.8× faster on four cores, with 6× less CPU time.</b></p>
 
 <p align="center">
   <a href="https://github.com/fast-genetics/ldsc_fast/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/fast-genetics/ldsc_fast?color=2a78d6"></a>
@@ -9,9 +9,9 @@
   <a href="docs/VALIDATION.md"><img alt="validated" src="https://img.shields.io/badge/validated-196%20calls%20%2B%2011.3M%20LD%20scores%2C%200%20different-1baf7a"></a>
 </p>
 
-| 6.9× | 0 of 11,344,198 | 1 file |
-|:---:|:---:|:---:|
-| less CPU time for the LD scores of a genome than ldsc installed with pip (30× less than ldsc on the reference BLAS) | LD scores differ from ldsc | no Python, no packages |
+| 8.8× faster | 6.0× less CPU time | 0 of 11,344,198 | 1 file |
+|:---:|:---:|:---:|:---:|
+| LD scores of a genome on four cores: 7 minutes against an hour for ldsc installed with pip, which can use one core only | the same LD scores with one thread each | LD scores differ from ldsc | no Python, no packages |
 
 ldsc_fast is a rewrite in Rust of LDSC, the standard tool for SNP heritability, partitioned
 heritability and genetic correlation from GWAS summary statistics: `ldsc.py`,
@@ -21,24 +21,41 @@ step for step, with NumPy's, SciPy's and pandas' own ways of adding, solving, re
 printing numbers, so the files are the same to the last byte.
 
 The original is [CBIIT/ldsc](https://github.com/CBIIT/ldsc), the maintained Python 3 version
-of [bulik/ldsc](https://github.com/bulik/ldsc). The time goes into LD scores: an hour of
-CPU time for a genome of this panel on one core, more with more people and with
-annotations, and the original has no option for a second core. ldsc_fast needs 9 minutes
-of CPU time for the same files, and uses all cores. A heritability or a genetic
-correlation of one trait takes the original seconds, and there the gain is smaller (2.4×
-for `--h2`, 1.8× for `--rg`, 4.8× for munging); what you gain there is one file instead of
-an installation of Python with pinned packages.
+of [bulik/ldsc](https://github.com/bulik/ldsc). The time goes into LD scores: an hour for
+a genome of this panel, more with more people and with annotations, and the original has
+no option for a second core.
+
+**ldsc_fast uses all cores.** Every laptop, workstation and cluster node has several, and
+the original leaves all but one idle. On a four-core machine the LD scores of a genome take
+7 minutes instead of an hour (8.8× faster); on one thread they take 10 minutes (6.0× less
+CPU time). The files are the same whatever the number of threads
+(`RAYON_NUM_THREADS=1` for one thread).
+
+A heritability or a genetic correlation of one trait takes the original seconds, and there
+the gain is smaller (2.4× for `--h2`, 1.8× for `--rg`, 4.8× for munging); these steps run
+on one thread in both programs, and what you gain is one file instead of an installation of
+Python with pinned packages.
 
 `--exact` repeats the original's sums in the original's order and is as fast as the
-optimised BLAS under a pip installation (1.1×). The default mode computes the same
-correlations from genotype counts; on this campaign it wrote the same LD score files.
+optimised BLAS under a pip installation. The default mode computes the same correlations
+from genotype counts; on this campaign it wrote the same LD score files.
+
+Two charts of the same runs follow: the first is time on the clock, the second is
+processor time.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/speedup-dark.svg">
-  <img alt="CPU time of ldsc against ldsc_fast for the LD scores of the 22 autosomes of the 1000 Genomes European panel and for the regressions of four GWAS" src="docs/img/speedup-light.svg" width="760">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/wall-time-dark.svg">
+  <img alt="Wall time of ldsc against ldsc_fast: LD scores of 22 chromosomes 60 minutes for ldsc on its one thread, 10 minutes for ldsc_fast on one thread and 7 minutes on four threads; munging 72 against 16 seconds; heritability 2 minutes against 70 seconds; genetic correlation 86 against 53 seconds" src="docs/img/wall-time-light.svg" width="760">
 </picture>
 
-<sub>CPU time (user plus system) of whole runs, one thread each, on the same machine and input; ldsc is the pip installation (numpy and scipy on OpenBLAS, one thread): LD scores of the 22 autosomes of the 1000 Genomes European panel (633 people, 11,344,198 SNPs, 1 Mb windows), and munging, heritability and genetic correlation of four public GWAS. Details and wall time: <a href="docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>.</sub>
+<sub><b>Wall time</b>: seconds on the clock, one run at a time on a machine with four cores. ldsc (the pip installation, numpy and scipy on OpenBLAS) runs on one thread because it has no option for more; ldsc_fast computes LD scores on four threads (and on one, for comparison). Munging, heritability and genetic correlation run on one thread in both.</sub>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/cpu-time-dark.svg">
+  <img alt="CPU time of ldsc against ldsc_fast on one thread each: LD scores of 22 chromosomes 59 minutes against 10 minutes; munging 70 against 14 seconds; heritability 115 against 49 seconds; genetic correlation 80 against 44 seconds" src="docs/img/cpu-time-light.svg" width="760">
+</picture>
+
+<sub><b>CPU time</b>: processor seconds (user plus system) of whole runs, every program on one thread, on the same machine and input. Both charts: LD scores of the 22 autosomes of the 1000 Genomes European panel (633 people, 11,344,198 SNPs, 1 Mb windows), and munging, heritability and genetic correlation of four public GWAS. Details: <a href="docs/BENCHMARKS.md">docs/BENCHMARKS.md</a>.</sub>
 
 ## Install
 
