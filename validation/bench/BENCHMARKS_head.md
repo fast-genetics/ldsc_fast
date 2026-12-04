@@ -44,6 +44,11 @@ so against it every ratio of the LD scores is four times larger. Both columns ar
   of 633 people (4.5 hours on the reference BLAS), on one core, and the time grows with the
   number of people and of annotations. ldsc_fast takes 10 minutes on one thread and 7
   minutes on four.
+* **Partitioned LD scores with a large model gain little per core.** With 97 annotation
+  columns the default mode needs 1.4 times less CPU time than the original, against 6 to 7
+  times with one column ([Time and memory as the problem grows](#time-and-memory-as-the-problem-grows)).
+* **The gain grows with the panel and with the window:** 9 times less CPU time with 2,000
+  people, 10 times with 5 Mb windows.
 * **A single heritability or genetic correlation** takes the original seconds to a minute.
   ldsc_fast is faster there too, but nobody waits for it; the gain is one file to install.
 * **Exact mode against default mode:** they differ only in how the correlation of two SNPs

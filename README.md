@@ -228,6 +228,31 @@ original in its container, `ldsc_fast --exact` and `ldsc_fast`, and compare the 
 </details>
 
 <details>
+<summary><b>Time and memory as the problem grows</b></summary>
+
+Chromosome 22, CPU time on one thread each, against ldsc installed with pip; every pair of
+runs wrote the same LD scores.
+
+| What grows | From | To | CPU time, times less than ldsc |
+|---|---|---|---|
+| People in the panel | 250 | 3,202 | 5.7 at 250, 8.9 at 2,000, 7.5 at 3,202 |
+| Window | 250 kb | 5 Mb | 4.9 at 250 kb, 6.5 at 1 Mb, 10.2 at 5 Mb |
+| Annotation columns | 1 | 97 | 6.7 with 1, 4.4 with 10, 1.8 with 50, 1.4 with 97 |
+
+* **Where the gain is small:** partitioned LD scores with a large model. With the 97
+  columns of a baseline-LD-sized model ldsc_fast needs 1.4 times less CPU time, not 6, and
+  half the memory.
+* **Where it is largest:** large panels on several cores. With 3,202 people the LD scores
+  of chromosome 22 take 39 s on four threads against 11 minutes (16 times faster).
+* **Memory:** below the original's in every run; with wider windows the original's grows
+  (0.26 to 0.53 GB) and ldsc_fast's stays at 0.13 GB.
+* The MHC is not a special case: chromosome 6 has the ratio of the other chromosomes.
+
+Tables: [docs/BENCHMARKS.md](docs/BENCHMARKS.md#time-and-memory-as-the-problem-grows).
+
+</details>
+
+<details>
 <summary><b>How it is fast without changing the result</b></summary>
 
 * The genotypes are decoded once, not into a Python bit array that is sliced for every SNP.
