@@ -127,13 +127,15 @@ pub fn weight(x: &Mat, w: &[f64]) -> PyResult<Mat> {
 pub fn irwls(x: &Mat, y: &[f64], update: &dyn Fn(&[f64]) -> PyResult<Vec<f64>>, n_blocks: usize, w: &[f64], separators: Option<Vec<usize>>) -> PyResult<Jknife> {
     let (n, p) = (x.r, x.c);
     if p > n { return Err("ValueError: More dimensions than datapoints.".into()); }
-    let mut w: Vec<f64> = w.iter().map(|v| v.sqrt()).collect();
+    // numpy raises on the square root of a negative weight (the original sets np.seterr(invalid='raise'))
+    let root = |w: &[f64]| -> PyResult<Vec<f64>> { if w.iter().any(|v| *v < 0.0) { Err("FloatingPointError: invalid value encountered in sqrt".into()) } else { Ok(w.iter().map(|v| v.sqrt()).collect()) } };
+    let mut w: Vec<f64> = root(w)?;
     let ym = Mat::new(n, 1, y.to_vec());
     for _ in 0..2 {
         let xw = weight(x, &w)?;
         let yw = weight(&ym, &w)?;
         let coef = linalg::lstsq(&xw.d, n, p, &yw.d).map_err(linalg_err)?;
-        w = update(&coef.x)?.iter().map(|v| v.sqrt()).collect();
+        w = root(&update(&coef.x)?)?;
     }
     let xw = weight(x, &w)?;
     let yw = weight(&ym, &w)?;
