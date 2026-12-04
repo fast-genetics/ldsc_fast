@@ -187,6 +187,94 @@ reg	rg_default_rev	ldsc_fast	10.18	8.68	862.0
 reg	rg_default_two	ldsc_fast	11.52	9.72	886.0
 reg	rg_default_int	ldsc_fast	9.84	8.39	863.0
 reg	rg_default_print	ldsc_fast	10.94	8.79	863.0
+l2_wall	pip_1	ldsc, pip (OpenBLAS)	262.42	257.43	848.0
+l2_wall	pip_2	ldsc, pip (OpenBLAS)	273.33	269.86	881.0
+l2_wall	pip_3	ldsc, pip (OpenBLAS)	242.51	239.66	769.0
+l2_wall	pip_4	ldsc, pip (OpenBLAS)	253.32	250.88	777.0
+l2_wall	pip_5	ldsc, pip (OpenBLAS)	211.96	209.08	703.0
+l2_wall	pip_6	ldsc, pip (OpenBLAS)	274.24	271.9	779.0
+l2_wall	pip_7	ldsc, pip (OpenBLAS)	212.31	209.93	669.0
+l2_wall	pip_8	ldsc, pip (OpenBLAS)	203.85	202.18	610.0
+l2_wall	pip_9	ldsc, pip (OpenBLAS)	158.18	156.6	531.0
+l2_wall	pip_10	ldsc, pip (OpenBLAS)	187.2	184.62	591.0
+l2_wall	pip_11	ldsc, pip (OpenBLAS)	174.4	172.3	571.0
+l2_wall	pip_12	ldsc, pip (OpenBLAS)	167.04	165.24	566.0
+l2_wall	pip_13	ldsc, pip (OpenBLAS)	132.88	130.7	464.0
+l2_wall	pip_14	ldsc, pip (OpenBLAS)	114.22	112.91	457.0
+l2_wall	pip_15	ldsc, pip (OpenBLAS)	100.96	99.14	427.0
+l2_wall	pip_16	ldsc, pip (OpenBLAS)	130.83	128.88	454.0
+l2_wall	pip_17	ldsc, pip (OpenBLAS)	98.01	96.48	429.0
+l2_wall	pip_18	ldsc, pip (OpenBLAS)	99.12	97.38	401.0
+l2_wall	pip_19	ldsc, pip (OpenBLAS)	103.22	101.52	412.0
+l2_wall	pip_20	ldsc, pip (OpenBLAS)	79.91	78.35	360.0
+l2_wall	pip_21	ldsc, pip (OpenBLAS)	51.95	51.23	311.0
+l2_wall	pip_22	ldsc, pip (OpenBLAS)	59.7	58.82	341.0
+l2_wall	exact_1	ldsc_fast --exact	258.78	255.31	951.0
+l2_wall	exact_2	ldsc_fast --exact	259.08	257.05	992.0
+l2_wall	exact_3	ldsc_fast --exact	237.96	235.31	839.0
+l2_wall	exact_4	ldsc_fast --exact	245.06	242.91	848.0
+l2_wall	exact_5	ldsc_fast --exact	208.95	206.66	760.0
+l2_wall	exact_6	ldsc_fast --exact	252.57	249.18	855.0
+l2_wall	exact_7	ldsc_fast --exact	204.05	200.79	709.0
+l2_wall	exact_8	ldsc_fast --exact	194.8	191.59	662.0
+l2_wall	exact_9	ldsc_fast --exact	150.23	147.66	530.0
+l2_wall	exact_10	ldsc_fast --exact	176.89	175.37	622.0
+l2_wall	exact_11	ldsc_fast --exact	165.64	164.26	584.0
+l2_wall	exact_12	ldsc_fast --exact	162.59	161.32	584.0
+l2_wall	exact_13	ldsc_fast --exact	130.02	128.34	460.0
+l2_wall	exact_14	ldsc_fast --exact	112.17	111.27	413.0
+l2_wall	exact_15	ldsc_fast --exact	93.41	92.24	384.0
+l2_wall	exact_16	ldsc_fast --exact	120.17	118.78	413.0
+l2_wall	exact_17	ldsc_fast --exact	93.31	92.15	350.0
+l2_wall	exact_18	ldsc_fast --exact	98.86	97.84	357.0
+l2_wall	exact_19	ldsc_fast --exact	100.51	99.34	329.0
+l2_wall	exact_20	ldsc_fast --exact	79.71	78.58	295.0
+l2_wall	exact_21	ldsc_fast --exact	48.74	47.68	222.0
+l2_wall	exact_22	ldsc_fast --exact	56.95	56.02	249.0
+l2_wall	default_1	ldsc_fast	47.94	45.91	670.0
+l2_wall	default_2	ldsc_fast	53.35	51.0	697.0
+l2_wall	default_3	ldsc_fast	41.29	37.93	591.0
+l2_wall	default_4	ldsc_fast	44.29	42.3	597.0
+l2_wall	default_5	ldsc_fast	39.69	38.21	538.0
+l2_wall	default_6	ldsc_fast	44.79	43.29	561.0
+l2_wall	default_7	ldsc_fast	36.59	35.1	504.0
+l2_wall	default_8	ldsc_fast	34.14	31.89	460.0
+l2_wall	default_9	ldsc_fast	28.03	26.1	367.0
+l2_wall	default_10	ldsc_fast	31.44	29.89	443.0
+l2_wall	default_11	ldsc_fast	30.34	28.78	421.0
+l2_wall	default_12	ldsc_fast	30.33	28.84	420.0
+l2_wall	default_13	ldsc_fast	23.63	22.53	308.0
+l2_wall	default_14	ldsc_fast	19.88	18.79	277.0
+l2_wall	default_15	ldsc_fast	18.33	17.32	248.0
+l2_wall	default_16	ldsc_fast	20.05	18.9	268.0
+l2_wall	default_17	ldsc_fast	17.05	15.83	244.0
+l2_wall	default_18	ldsc_fast	16.68	15.66	242.0
+l2_wall	default_19	ldsc_fast	17.18	16.0	215.0
+l2_wall	default_20	ldsc_fast	13.6	12.95	192.0
+l2_wall	default_21	ldsc_fast	8.98	8.33	124.0
+l2_wall	default_22	ldsc_fast	10.33	9.43	130.0
+l2_wall	default_1	ldsc_fast, 4 threads	31.69	52.15	671.0
+l2_wall	default_2	ldsc_fast, 4 threads	32.84	55.88	697.0
+l2_wall	default_3	ldsc_fast, 4 threads	27.33	44.74	591.0
+l2_wall	default_4	ldsc_fast, 4 threads	29.54	48.9	597.0
+l2_wall	default_5	ldsc_fast, 4 threads	25.13	41.45	538.0
+l2_wall	default_6	ldsc_fast, 4 threads	28.34	49.4	561.0
+l2_wall	default_7	ldsc_fast, 4 threads	23.58	40.12	504.0
+l2_wall	default_8	ldsc_fast, 4 threads	22.49	37.6	460.0
+l2_wall	default_9	ldsc_fast, 4 threads	18.13	31.04	369.0
+l2_wall	default_10	ldsc_fast, 4 threads	21.38	35.64	443.0
+l2_wall	default_11	ldsc_fast, 4 threads	19.23	32.43	421.0
+l2_wall	default_12	ldsc_fast, 4 threads	19.48	32.01	420.0
+l2_wall	default_13	ldsc_fast, 4 threads	15.23	24.79	308.0
+l2_wall	default_14	ldsc_fast, 4 threads	13.38	22.12	280.0
+l2_wall	default_15	ldsc_fast, 4 threads	11.78	19.82	249.0
+l2_wall	default_16	ldsc_fast, 4 threads	13.38	23.12	265.0
+l2_wall	default_17	ldsc_fast, 4 threads	11.19	18.01	243.0
+l2_wall	default_18	ldsc_fast, 4 threads	12.78	18.85	242.0
+l2_wall	default_19	ldsc_fast, 4 threads	10.93	19.39	213.0
+l2_wall	default_20	ldsc_fast, 4 threads	9.18	15.24	192.0
+l2_wall	default_21	ldsc_fast, 4 threads	5.93	9.9	124.0
+l2_wall	default_22	ldsc_fast, 4 threads	6.88	11.76	130.0
 part	annot_port_ldl_1	ldsc_fast	0.99	0.52	160.0
 part	annot_port_cad_1	ldsc_fast	0.64	0.49	160.0
 part	annot_port_ldl_2	ldsc_fast	1.13	0.56	165.0
