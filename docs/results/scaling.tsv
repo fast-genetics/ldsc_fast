@@ -1,0 +1,34 @@
+series	value	program	threads	wall_s	cpu_s	peak_mb	snps	ld_scores
+annot	1	ldsc_fast	1	10.69	9.02	133.0	171325	identical
+annot	1	ldsc, pip (OpenBLAS)	1	62.92	60.09	330.0	171325	identical
+annot	10	ldsc_fast	1	15.13	14.59	198.0	171325	identical
+annot	10	ldsc, pip (OpenBLAS)	1	66.68	63.8	401.0	171325	identical
+annot	50	ldsc_fast	1	48.19	47.17	554.0	171325	identical
+annot	50	ldsc, pip (OpenBLAS)	1	90.34	84.64	985.0	171325	identical
+annot	97	ldsc_fast	1	87.45	86.11	975.0	171325	identical
+annot	97	ldsc, pip (OpenBLAS)	1	121.1	118.01	1794.0	171325	identical
+people	250	ldsc_fast	1	8.88	5.57	338.0	174120	identical
+people	250	ldsc_fast	4	7.13	6.19	339.0	174120	identical
+people	250	ldsc, pip (OpenBLAS)	1	36.9	31.94	451.0	174120	identical
+people	500	ldsc_fast	1	12.01	8.51	356.0	180100	identical
+people	500	ldsc_fast	4	9.68	10.04	354.0	180100	identical
+people	500	ldsc, pip (OpenBLAS)	1	66.47	61.52	488.0	180100	identical
+people	1000	ldsc_fast	1	19.58	16.88	393.0	191733	identical
+people	1000	ldsc_fast	4	12.83	19.17	393.0	191733	identical
+people	1000	ldsc, pip (OpenBLAS)	1	152.29	147.77	526.0	191733	identical
+people	2000	ldsc_fast	1	49.79	46.71	504.0	243774	identical
+people	2000	ldsc_fast	4	26.44	47.49	503.0	243774	identical
+people	2000	ldsc, pip (OpenBLAS)	1	422.66	417.54	697.0	243774	identical
+people	3202	ldsc_fast	1	89.55	86.45	606.0	241330	identical
+people	3202	ldsc_fast	4	39.49	80.04	606.0	241330	identical
+people	3202	ldsc, pip (OpenBLAS)	1	651.98	646.11	967.0	241330	identical
+window	250	ldsc_fast	1	5.22	4.68	130.0	171325	identical
+window	250	ldsc, pip (OpenBLAS)	1	25.29	22.7	265.0	171325	identical
+window	500	ldsc_fast	1	6.78	6.24	130.0	171325	identical
+window	500	ldsc, pip (OpenBLAS)	1	36.7	34.45	305.0	171325	identical
+window	1000	ldsc_fast	1	9.63	9.02	131.0	171325	identical
+window	1000	ldsc, pip (OpenBLAS)	1	60.67	58.57	325.0	171325	identical
+window	2000	ldsc_fast	1	14.43	13.79	130.0	171325	identical
+window	2000	ldsc, pip (OpenBLAS)	1	123.97	121.42	376.0	171325	identical
+window	5000	ldsc_fast	1	28.23	27.52	130.0	171325	identical
+window	5000	ldsc, pip (OpenBLAS)	1	281.94	279.37	539.0	171325	identical
