@@ -94,13 +94,25 @@ source. What is known about those platforms:
   tables without, pair by pair), give the original's bytes. Chromosome 22 of the public
   campaign through the portable path gives the original's file in both modes.
 * `cargo check --release --tests` passes for the Linux arm64, macOS arm64 and Windows x86-64
-  targets.
+  targets (checked again on 4 December 2026, with the code of version 0.1.1).
 * No workflow of this repository runs on those platforms. That is weaker than running the
-  tests there. One run did, on 3 December 2026, before the organisation stopped such runs:
-  on macOS arm64 the whole bundled key and `selftest` gave the reference's bytes; the Linux
-  arm64 and Windows jobs of that run were cancelled before they finished.
-* `selftest` (five calls, every byte) and `cargo test --release` (the whole key) check a
-  build on the machine where it is made.
+  tests there, and it is all that was done.
+* `selftest` (five calls, every byte compared with the original's; it asks for identity on
+  every platform, and ldsc_fast has no tolerance check) and `cargo test --release` (the whole
+  key) check a build on the machine where it is made.
+
+What was run, per platform:
+
+| Platform | What was run | Result |
+|---|---|---|
+| Linux x86-64 | everything on this page | identical to the reference installation |
+| macOS, Apple silicon | `cargo test --release` (the bundled key, 196 calls) and `selftest`, once, on a GitHub runner on 3 December 2026, before the organisation stopped such runs; version 0.1.0 (its `src/` is that of the release 0.1.0; not repeated for 0.1.1) | the bundled key and `selftest` gave the reference's bytes; the public campaign was not run |
+| Linux arm64 | `cargo check --release --tests` | compiles; never run (the job of 3 December 2026 was cancelled before it finished) |
+| Windows, x86-64 | `cargo check --release --tests` | compiles; never run (cancelled in the same way) |
+
+A platform is listed as identical only where the bundled cases and a sample of the public
+campaign gave the reference's bytes, and that is shown for Linux x86-64 only. For the others
+the README says what was run and claims nothing beyond it.
 
 ## The bundled answer key
 
@@ -184,15 +196,42 @@ target/release/ldsc_fast selftest
 ```
 
 The public campaign needs the container of the original, the panel as PLINK files per
-chromosome and the four GWAS tables; the scripts are in `validation/public`
-(`gwas_prep.py`, `compare_dirs.py`) and the run lines are those of "The public campaign"
-above, each for the original (`apptainer exec ldsc_original.sif ldsc ...`), for
-`ldsc_fast --exact` and for `ldsc_fast`:
+chromosome and the four GWAS tables. The scripts are in `validation/public`, in the order
+they are run:
+
+| Script | What it does |
+|---|---|
+| `01_download.sh <data dir>` | the 22 VCFs of the 1000 Genomes 30x panel, the table of the samples' populations and the four GWAS tables (about 35 GB, from the EBI servers) |
+| `02_build_panel.sh <data dir>` | the 633 European samples as PLINK files `panel_chr<N>` (needs plink2) |
+| `run_campaign.sh <data dir> <ldsc_fast> <original image> <result dir>` | the runs of "The public campaign" above, each for the original (`apptainer exec ldsc_original.sif ldsc ...`), for `ldsc_fast --exact` and for `ldsc_fast`, and the comparison of every file; parts `prep`, `l2`, `reg`, `part`, `tinyp`, `pip`, `py2` (see the header of the script) |
+| `gwas_prep.py`, `compare_dirs.py`, `patch_tiny_p.py` | called by `run_campaign.sh`: the regression SNPs and the GWAS tables; the comparison; the original with the two p-value rules of the default mode |
 
 ```bash
-python3 validation/public/gwas_prep.py 'panel_chr{chr}' in GCST90239658.h.tsv.gz ...
-python3 validation/public/compare_dirs.py h2_orig h2_exact h2_default
+apptainer build ldsc_original.sif container/original/ldsc_original.def
+validation/public/01_download.sh data
+validation/public/02_build_panel.sh data 4
+JOBS=3 validation/public/run_campaign.sh data target/release/ldsc_fast ldsc_original.sif results
 ```
+
+`results/<part>/compare.txt` has, per pair of directories, the number of files that are
+identical and the first line that differs in each file that is not. `PARTS="l2 reg"` runs
+some parts only. The original takes about 5 hours of CPU time on the machine of
+[BENCHMARKS.md](BENCHMARKS.md), nearly all of it LD scores; `JOBS=3` runs three chromosomes
+at a time, as the campaign did.
+
+**What was and was not run.** The numbers on this page come from the campaign, whose runs
+were started from shell scripts that are not in this repository. `run_campaign.sh` and the
+two scripts before it were written afterwards from those commands (the options, the order
+of the calls, the annotation files and the original with its lines corrected are the ones
+of the campaign). They were checked on the synthetic panel of `tests/golden` with invented
+GWAS tables, chromosomes 1 to 3, to see that every part runs and that the exact mode agrees
+with the original there; the downloads and the build of the panel were not re-run, and the
+campaign has not been repeated with these scripts. The timed runs of
+[BENCHMARKS.md](BENCHMARKS.md) used `validation/sampled.py` around each call, which
+`run_campaign.sh` does not. The counts of numbers that differ and their largest relative
+difference in "Other installations of the original" were not made with `compare_dirs.py`
+(it reports files, and the first differing line of each), and no script for them is in the
+repository.
 
 The bundled key is rebuilt with
 `apptainer exec --bind $PWD ldsc_original.sif /opt/ref/bin/python validation/golden/make_golden.py tests/golden`.

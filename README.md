@@ -73,16 +73,20 @@ git clone https://github.com/fast-genetics/ldsc_fast && cd ldsc_fast
 cargo build --release && target/release/ldsc_fast selftest
 ```
 
-| System | Results |
+| System | What was run |
 |---|---|
-| Linux, arm64 | expected identical to the reference; `selftest` checks it on your machine |
-| macOS on Apple silicon | identical to the reference (the whole answer key, run once on 3 December 2026) |
-| Windows, x86-64 | expected identical to the reference; `selftest` checks it on your machine |
+| Linux, arm64 | compiles (`cargo check --release --tests`); never run |
+| macOS on Apple silicon | the bundled answer key and `selftest` passed once, on 3 December 2026, with version 0.1.0; the public campaign was not run |
+| Windows, x86-64 | compiles (`cargo check --release --tests`); never run |
 
-`selftest` runs five bundled calls and compares every byte they write; `cargo test --release`
-runs the whole answer key. Containers: `docker run ghcr.io/fast-genetics/ldsc_fast:latest`
-(or `apptainer pull docker://ghcr.io/fast-genetics/ldsc_fast:latest`), or the Apptainer
-image of the release, `ldsc_fast-X.Y.Z-x86_64.sif`.
+Identity with the original is shown on Linux x86-64 only; nothing more is claimed for the
+other systems. `selftest` runs five bundled calls and compares every byte they write with
+what the original wrote: identity, on every platform, since ldsc_fast has no tolerance
+check. It prints `...: 5 calls, 9 files, every byte: ok`, or `selftest FAILED:` and the first
+line that differs. `cargo test --release` runs the whole answer key. Containers:
+`docker run ghcr.io/fast-genetics/ldsc_fast:latest` (or
+`apptainer pull docker://ghcr.io/fast-genetics/ldsc_fast:latest`), or the Apptainer image of
+the release, `ldsc_fast-X.Y.Z-x86_64.sif`.
 
 ## Quick start
 
@@ -117,12 +121,15 @@ files exactly, errors included, for reproducing or continuing an existing analys
 
 This is the exact mode on Linux x86-64, the reference platform, where "the same" means the
 same bytes in every file (a `.gz` file is compared decompressed, and the two lines of a log
-that hold the time are left out). On other platforms the same bytes are expected, because ldsc_fast takes nothing from the
-machine: the sums, the linear algebra, the special functions and the reading and printing
-of numbers come with it (from fast_core, which is tested on all four platforms), and the
-vector code of the LD scores has a portable path that the tests run too. No workflow of
-this repository runs on those platforms; `selftest` checks a build where it is made. Every row can be reproduced from public
-or synthetic data: [docs/VALIDATION.md](docs/VALIDATION.md).
+that hold the time are left out). Identity is not claimed for the other platforms, because
+the bundled cases and the public campaign were not run on them (table under
+[Install](#install)). ldsc_fast takes nothing from the machine: the sums, the linear
+algebra, the special functions and the reading and printing of numbers come with it (from
+fast_core, which is tested on all four platforms), and the vector code of the LD scores has
+a portable path that the tests run too, so the same bytes are what the design aims at. No
+workflow of this repository runs on those platforms; `selftest` checks a build where it is
+made. Every row can be reproduced from public or synthetic data:
+[docs/VALIDATION.md](docs/VALIDATION.md).
 
 **Which original.** CBIIT/ldsc at commit `128f996` with Python 3.13, numpy 2.4.3, pandas
 2.3.3 and scipy 1.15.0, numpy and scipy on the reference BLAS and LAPACK. With numpy and
@@ -194,6 +201,32 @@ core. Not ported: the web application of the CBIIT
 repository (`app.py`). Everything in detail: [AGENTS.md](AGENTS.md).
 
 </details>
+
+<details>
+<summary><b>How it was validated</b></summary>
+
+The bundled answer key is synthetic (a panel of 122 people on three chromosomes with 1,600
+SNPs, simulated traits) and holds 196 calls of the three programs, among them the calls the
+original stops on and 14 calls that check the corrections against the original with the
+same lines changed. The public campaign uses the 633 European samples of the 1000 Genomes
+high-coverage panel (11,344,198 SNPs) and four GWAS of the GWAS Catalog (LDL cholesterol,
+triglycerides, total cholesterol, coronary artery disease): LD scores of the 22
+autosomes (88 files), munging (8 files), `--h2` in four variants (64 files), `--rg` (23
+files), LD scores with annotations and partitioned heritability (26 files), `--h2-cts`
+against the original with its line corrected (4 files), and the default mode's munging and
+`--rg` against the original with the same two rules for small p-values (9 files). Every
+comparison came out with 0 different files (exact mode against the original, or the default
+mode against the original with the same change). Behaviour of the original that
+looks odd and is reproduced in both modes (for example, `--rg` uses the two-step estimator
+only when `--two-step` is given) is listed in [docs/LDSC_NOTES.md](docs/LDSC_NOTES.md).
+
+To repeat it: `cargo test --release` runs the bundled key without the original installed;
+the scripts in [`validation/public`](validation/public) download the public data, run the
+original in its container, `ldsc_fast --exact` and `ldsc_fast`, and compare the files
+([docs/VALIDATION.md](docs/VALIDATION.md), "Running it").
+
+</details>
+
 <details>
 <summary><b>How it is fast without changing the result</b></summary>
 
@@ -257,4 +290,7 @@ The methods are those of the LDSC papers; please cite them, not this repository:
 * [docs/VALIDATION.md](docs/VALIDATION.md): what was compared, on what, and how to repeat it
 * [docs/BENCHMARKS.md](docs/BENCHMARKS.md): every timed run
 * [docs/LDSC_NOTES.md](docs/LDSC_NOTES.md): the errors and oddities of the original
+* [CONTRIBUTING.md](CONTRIBUTING.md): how to report a result that differs from the original, and how to contribute
 * Issues are filed in [fast-genetics/skills](https://github.com/fast-genetics/skills/issues)
+
+Written by Claude (Anthropic's AI model) under the direction of nickhir.
