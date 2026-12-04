@@ -53,7 +53,7 @@ columns (it filters on their mean).
 **Default mode:** both checks let INFO columns through. Checked against the original with
 the two lines changed.
 
-## A p-value stored as 0: a decision that is open
+### `munge_sumstats.py` removes the strongest SNPs of a very large study
 
 `munge_sumstats.py` reads one thing from a p-value: the size of the Z score
 (`sqrt(chi2.isf(P, 1))`; the sign comes from the effect column). It is the only place where
@@ -62,7 +62,8 @@ LDSC reads a p-value; `ldsc.py` reads Z. Before that, `filter_pvals` keeps the r
 |Z| above about 38) as text such as `3.98e-1006`, which every parser turns into 0. These
 rows are removed, with a line in the log (`WARNING: n SNPs had P outside of (0,1]` and
 `Removed n SNPs with out-of-bounds p-values`): the strongest associations of the study, and
-only those.
+only those. No p-value is 0, so the filter was written for mislabeled columns and not for
+these rows.
 
 * **How often.** In the public campaign, three of the four GWAS (LDL cholesterol,
   triglycerides, total cholesterol; 1.2 million people) lose 117, 179 and 143 SNPs this
@@ -72,21 +73,36 @@ only those.
   `max(0.001 N, 80)` anyway, which for these studies is all of them. `--rg` has no such
   cut-off unless `--chisq-max` is given: there the strongest SNPs are missing from the
   regression because of how their p-value was stored, while SNPs just below the limit of a
-  double (|Z| about 37) stay in.
-* **Not silent, and the authors' choice.** The rows are counted in the log, and taking Z
-  from the p-value is how the authors wrote munging (standard errors are often corrected
-  or missing in the tables it was written for). So this is a choice of method and not a
-  slip, and ldsc_fast does what the original does in both modes until the maintainer has
-  decided ([fast-genetics/skills#41](https://github.com/fast-genetics/skills/issues/41)).
-  What a change could be: for the rows whose stored p-value is 0 only, take |Z| from the
-  text of the p-value where it still holds the number (`3.98e-1006`), and otherwise from
-  the effect and its standard error where the table has both; every other row as now.
-* **What to do meanwhile.** Look at the count in the munging log. For `--rg` of a very
-  large study, `--chisq-max` makes the cut-off explicit and the same for every SNP, as
-  `--h2` has it by default.
-* The bundled key holds p-values of 0, above 1 and at the smallest double (`munge_z_gz`,
-  `munge_z_bz2`, `munge_z_chunk`), so the exact mode is held to what the original does
-  with them.
+  double (|Z| about 37) stay in. In the public campaign the genetic correlations of LDL
+  cholesterol with triglycerides, total cholesterol and coronary artery disease are 0.2541,
+  0.9373 and 0.2021 without these SNPs and 0.2844, 0.9539 and 0.2134 with them.
+
+**Default mode:** a P that reads as 0 is looked up in the text of the table. If the text is
+a positive number with an exponent (`3.98e-1006`), the SNP stays and |Z| is the root of
+`ln 2 + ln Q(z) = ln p`, with `ln p` from the text and the tail `Q` of the normal
+distribution from its asymptotic series, which is exact to a double above |Z| = 37. The log
+has one more line (`Read n p-values below the smallest double (4.9e-324) from their text;
+the original removes these SNPs.`). A P whose text is `0`, or negative, or above 1, is
+removed as before: its text says nothing about its size. Nothing changes for a table
+without such p-values. Checked against the original with the same rule added
+([`validation/public/patch_tiny_p.py`](../validation/public/patch_tiny_p.py), where scipy
+finds the root): the four public GWAS, 8 files, 0 different, their `--rg` log, and
+[`tests/tiny_p.rs`](../tests/tiny_p.rs).
+
+### The `--rg` log prints a small p-value as `0.0000`, and a very small one as `0.`
+
+The table at the end of a `--rg` log is printed with pandas' fixed format of four decimals,
+so a p-value below 0.00005 reads `0.0000`. The Python 2 version (bulik/ldsc 1.0.1 with its
+pandas) printed the same column as `1.1056e-14`. The line above the table has the value
+(`P: 1.1056e-14`), unless the Z score of the correlation is above 38: then the p-value is
+below the smallest double and both places print zero (`P: 0.`).
+
+**Default mode:** if a p-value of the table is below 0.0001, the column is printed with
+four decimals for the values above and as `1.1056e-14` for those below. A p-value below the
+smallest double is computed from its Z score through the logarithm (`P: 1.0033e-1018`), in
+the line and in the table. Every other number of the log is the same. Checked against the
+original with the same rule added (two calls of the bundled answer key and the `--rg` log
+of the four public GWAS).
 
 ## Odd, reproduced in both modes
 
@@ -115,11 +131,6 @@ only those.
   after a line on standard output that names the file: the reader catches the first error.
 * **Messages on standard output only.** `RuntimeWarning: compression has no effect ...` and
   the counts of `--extract` and `--keep` are printed and not written to the log.
-* **The p-values of the `--rg` summary table have four decimals.** The table at the end of a
-  `--rg` log is printed with pandas' fixed format, so a p-value below 0.00005 reads
-  `0.0000`. The Python 2 version (bulik/ldsc 1.0.1 with its pandas) printed the same column
-  as `1.1056e-14`. The value is in the log above the table (`P: 1.1056e-14`) in both, and
-  that line is the one to read. Reproduced in both modes.
 * **A fit that the installation decides.** With numpy and scipy from pip the linear algebra
   is OpenBLAS, whose last digits depend on the processor; the reference installation uses
   the reference BLAS and LAPACK ([VALIDATION.md](VALIDATION.md)).

@@ -134,8 +134,19 @@ removed. Files munged with `--merge-alleles` have no such SNPs, in either progra
 **`munge_sumstats.py --info-list` stops.** Two checks reject a table with more than one INFO
 column, which is what the option is for. Here both let INFO columns through.
 
+**`munge_sumstats.py` removes the strongest SNPs of a very large study.** A p-value below
+the smallest double (4.9e-324), written as `3.98e-1006`, is read as 0, and SNPs with a
+p-value of 0 are removed: 117 to 179 SNPs in three of the four public GWAS, which moves
+their genetic correlations by up to 0.03. Here the size of such a p-value is taken from its
+text and the SNP stays. A p-value written as `0` is removed as before.
+
+**The `--rg` log prints a small p-value as `0.0000`.** The summary table has four decimals.
+Here a p-value below 0.0001 is printed as `1.1056e-14`, and one below the smallest double
+is computed from its Z score (`1.0033e-1018`) where the original prints `0.`.
+
 Each correction is checked against the original with the same lines changed (14 calls of
-the bundled answer key, and the cell-type analysis of two public GWAS: 4 files, 0 different).
+the bundled answer key; the cell-type analysis of two public GWAS, the munging of four and
+a `--rg` call: 13 files, 0 different).
 
 One change of the default mode is not a correction but leaves the original's path of
 operations:

@@ -270,7 +270,8 @@ run_all(n1)
 # the original with the same three lines changed, on the calls they concern; names start with fixed_.
 patched = os.path.join(os.path.dirname(work), "ldsc_patched")
 if os.path.exists(patched): shutil.move(patched, patched + ".old." + str(os.getpid()))
-shutil.copytree("/opt/ldsc", patched, ignore=shutil.ignore_patterns(".git"))
+# first the two corrections that concern p-values (validation/public/patch_tiny_p.py copies the tree), then the three lines
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../public/patch_tiny_p.py"), "/opt/ldsc", patched], check=True)
 def patch(rel, old, new):
     p = os.path.join(patched, rel); t = open(p).read(); assert t.count(old) == 1, (rel, old); open(p, "w").write(t.replace(old, new))
 patch("ldscore/sumstats.py", "how='left').loc[:,1:])", "how='left').iloc[:,1:])")

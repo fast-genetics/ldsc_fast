@@ -350,7 +350,7 @@ impl Rg {
             Some((r, se, z, p)) => {
                 out.push(format!("Genetic Correlation: {} ({})", s1(r), s1(se)));
                 out.push(format!("Z-score: {}", s1(z)));
-                out.push(format!("P: {}", s1(p)));
+                out.push(format!("P: {}", if p == 0.0 && !crate::exact() { crate::show::small_p(z, p) } else { s1(p) }));
             }
         }
         out.join("\n").replace(['[', ']'], "").trim().to_string()

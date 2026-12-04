@@ -44,6 +44,44 @@ fn match_alleles(x: &str) -> bool {
     (b[0] == b[2] && b[1] == b[3]) || (b[0] == complement(b[2]) && b[1] == complement(b[3])) || (b[0] == b[3] && b[1] == b[2]) || (b[0] == complement(b[3]) && b[1] == complement(b[2]))
 }
 
+/// Where the lines of a table start; empty lines are left out, as the reader leaves them out.
+fn line_starts(b: &[u8]) -> Vec<usize> {
+    let (mut out, mut s) = (Vec::new(), 0usize);
+    while s < b.len() {
+        let e = b[s..].iter().position(|&c| c == b'\n').map(|k| s + k).unwrap_or(b.len());
+        if b[s..e].iter().any(|c| !c.is_ascii_whitespace()) { out.push(s); }
+        s = e + 1;
+    }
+    out
+}
+/// The base-10 logarithm of field number `field` of the line that starts `b`, when the field is a
+/// positive number too small for a double (such as `3.98e-1006`); `None` for anything else.
+fn log10_of_field(b: &[u8], field: usize) -> Option<f64> {
+    let line = &b[..b.iter().position(|&c| c == b'\n').unwrap_or(b.len())];
+    let t = std::str::from_utf8(line).ok()?.split_whitespace().nth(field)?;
+    if t.parse::<f64>().ok()? != 0.0 { return None; }
+    let (m, e) = t.split_once(['e', 'E'])?;
+    let (m, e) = (m.parse::<f64>().ok()?, e.parse::<i64>().ok()?);
+    if !(m > 0.0 && m.is_finite()) { return None; }
+    let l = m.log10() + e as f64;
+    if l < -300.0 { Some(l) } else { None }
+}
+/// The natural logarithm of the two-sided p-value of a large |Z| (above 37).
+pub fn ln_2q(z: f64) -> f64 {
+    let w = 1.0 / (z * z);
+    let series = 1.0 - w * (1.0 - 3.0 * w * (1.0 - 5.0 * w * (1.0 - 7.0 * w * (1.0 - 9.0 * w))));
+    std::f64::consts::LN_2 - 0.5 * z * z - 0.5 * (2.0 * std::f64::consts::PI).ln() - z.ln() + series.ln()
+}
+/// |Z| of a two-sided p-value given as its base-10 logarithm, for p-values below the range of
+/// a double: the solution of ln(2 Q(z)) = ln p, with the tail Q of the normal distribution
+/// from its asymptotic series (z is above 37 here, where six terms are exact to a double).
+fn z_of_log10_p(l: f64) -> f64 {
+    let target = l * std::f64::consts::LN_10;
+    let mut z = (-2.0 * target).sqrt();
+    for _ in 0..50 { let d = (ln_2q(z) - target) / (z + 1.0 / z); z += d; if d.abs() < 1e-14 * z { break; } }
+    z
+}
+
 /// An ordered map, as a Python dict keeps its keys.
 #[derive(Default, Clone)]
 struct Dict(Vec<(String, String)>);
@@ -195,9 +233,14 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
     let merge_keys: Option<crate::l2::FxSet<crate::l2::KeyRef>> = merge_alleles.as_ref().map(|(t, _)| (0..t.nrow()).map(|i| crate::l2::key_ref(t.col("SNP"), i)).collect());
     let (mut tot_snps, mut drops) = (0usize, [0usize; 6]);       // NA, P, INFO, FRQ, A, MERGE
     let mut dat_list: Vec<Table> = Vec::new();
+    // correction (default mode): a p-value below the smallest double is read as 0; its size is taken from its text
+    let p_field: Option<usize> = if crate::exact() { None } else { cname_translation.0.iter().find(|(_, v)| v == "P").and_then(|(k, _)| file_cnames.iter().position(|c| c == k)) };
+    let mut lines: Option<Vec<usize>> = None;
+    let mut tiny = 0usize;
     for mut dat in chunks {
         print!(".");
         let _ = std::io::stdout().flush();
+        let row0 = tot_snps;
         tot_snps += dat.nrow();
         let old = dat.nrow();
         let keep: Vec<usize> = (0..old).filter(|&i| dat.names.iter().zip(&dat.cols).all(|(n, c)| n == "INFO" || !c.is_na(i))).collect();
@@ -206,6 +249,17 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
         dat.names = dat.names.iter().map(|n| cname_translation.get(n).cloned().unwrap_or_else(|| n.clone())).collect();
         let wrong: Vec<String> = dat.names.iter().zip(&dat.cols).filter(|(n, c)| NUMERIC_COLS.contains(&n.as_str()) && !c.is_numeric()).map(|(n, _)| py_repr(n)).collect();
         if !wrong.is_empty() { return Err(format!("ValueError: Columns [{}] are expected to be numeric", wrong.join(", "))); }
+        if let (Some(field), Some(kp)) = (p_field, dat.pos("P")) {
+            if let Col::Float(p) = &mut dat.cols[kp] {
+                for i in 0..p.len() {
+                    if p[i] < 0.0 { p[i] = f64::NAN; }
+                    else if p[i] == 0.0 {
+                        let starts = lines.get_or_insert_with(|| line_starts(&bytes));
+                        if let Some(l) = starts.get(row0 + keep[i] + 1).and_then(|&s| log10_of_field(&bytes[s..], field)) { p[i] = l; tiny += 1; }
+                    }
+                }
+            }
+        }
         let mut ii = vec![true; dat.nrow()];
         if let Some(keys) = &merge_keys {
             let old = ii.len();
@@ -243,9 +297,10 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
         while let Some(k) = dat.pos("INFO") { dat.names.remove(k); dat.cols.remove(k); }
         if !a.flag("--keep-maf") { dat.drop("FRQ"); }
         let p = dat.col("P").f64s();
-        let bad_p = p.iter().filter(|&&x| !(x > 0.0 && x <= 1.0)).count();
+        // a negative value is the base-10 logarithm of a p-value below the smallest double (default mode)
+        let bad_p = p.iter().filter(|&&x| !((x > 0.0 && x <= 1.0) || (p_field.is_some() && x < 0.0))).count();
         if bad_p > 0 { log.log(&format!("WARNING: {bad_p} SNPs had P outside of (0,1]. The P column may be mislabeled.")); }
-        for i in 0..p.len() { ii[i] &= p[i] > 0.0 && p[i] <= 1.0; }
+        for i in 0..p.len() { ii[i] &= (p[i] > 0.0 && p[i] <= 1.0) || (p_field.is_some() && p[i] < 0.0); }
         let new = count(&ii);
         drops[1] += old - new;
         let old = new;
@@ -266,6 +321,7 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
     msg.push_str(&format!("Removed {} SNPs with INFO <= {}.\n", drops[2], repr_float(info_min)));
     msg.push_str(&format!("Removed {} SNPs with MAF <= {}.\n", drops[3], repr_float(maf_min)));
     msg.push_str(&format!("Removed {} SNPs with out-of-bounds p-values.\n", drops[1]));
+    if tiny > 0 { msg.push_str(&format!("Read {tiny} p-values below the smallest double (4.9e-324) from their text; the original removes these SNPs.\n")); }
     msg.push_str(&format!("Removed {} variants that were not SNPs or were strand-ambiguous.\n", drops[4]));
     msg.push_str(&format!("{} SNPs remain.", dat.nrow()));
     log.log(&msg);
@@ -313,7 +369,7 @@ fn munge(a: &Args, out: &str, log: &mut Logger) -> PyResult<()> {
     let kp = dat.pos("P").unwrap();
     // p-values are printed with a few digits, so the same ones come back many times: each is converted once
     let mut seen: crate::l2::FxMap<u64, f64> = Default::default();
-    let mut z: Vec<f64> = dat.cols[kp].f64s().iter().map(|&p| *seen.entry(p.to_bits()).or_insert_with(|| fast_scipy::chi2_isf(p, 1.0).sqrt())).collect();
+    let mut z: Vec<f64> = dat.cols[kp].f64s().iter().map(|&p| *seen.entry(p.to_bits()).or_insert_with(|| if p < 0.0 && p_field.is_some() { z_of_log10_p(p) } else { fast_scipy::chi2_isf(p, 1.0).sqrt() })).collect();
     drop(seen);
     dat.names[kp] = "Z".into();
     if !a.flag("--a1-inc") {
