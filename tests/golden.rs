@@ -1,7 +1,7 @@
 // The bundled answer key: every call of tests/golden/calls.tsv is run with ldsc_fast in a work
 // directory, and its standard output, exit status and every file it writes are compared with
 // what the original wrote (tests/golden/expected). Calls of the original are compared in exact
-// mode; the calls named fixed_* are those of the original with its three corrected lines
+// mode; the calls named fixed_* are those of the original with its corrected lines
 // (validation/golden/make_golden.py) and are compared in the default mode. Later calls read
 // the original's files, whatever the port wrote, so that one difference is reported once.
 use std::io::{Read, Write};

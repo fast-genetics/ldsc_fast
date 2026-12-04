@@ -51,6 +51,19 @@ fn column(v: Vec<Option<Cell>>) -> Col {
     else { Col::Obj(cells) }
 }
 
+/// A p-value of the summary table in the default mode: four decimals, or four significant
+/// decimals in scientific notation below 0.0001; below the smallest double from its Z.
+pub fn small_p(z: f64, p: f64) -> String {
+    if p.is_nan() { return "NaN".into(); }
+    if !(p < 1e-4) { return format!("{p:.4}"); }
+    if p > 0.0 { let t = format!("{p:.4e}"); let (m, e) = t.split_once('e').unwrap(); return format!("{m}e-{:02}", -e.parse::<i64>().unwrap()); }
+    let l = crate::munge::ln_2q(z.abs()) / std::f64::consts::LN_10;
+    let mut e = l.floor();
+    let mut m = format!("{:.4}", 10f64.powf(l - e));
+    if m.starts_with("10") { e += 1.0; m = "1.0000".into(); }
+    let e = e as i64;
+    format!("{m}e-{:02}", -e)
+}
 /// `_get_rg_table(rg_paths, RG, args)`.
 pub fn rg_table(paths: &[String], rg: &[Option<Rg>], prev: Option<(&[Option<f64>], &[Option<f64>])>) -> PyResult<String> {
     let n = paths.len() - 1;
@@ -65,6 +78,14 @@ pub fn rg_table(paths: &[String], rg: &[Option<Rg>], prev: Option<(&[Option<f64>
         ("z".into(), column(get(&|r| r.rg.and_then(|x| fl(x.2))))),
         ("p".into(), column(get(&|r| r.rg.and_then(|x| fl(x.3))))),
     ];
+    // correction (default mode): the table has four decimals, so a p-value below 0.0001 is printed
+    // as 0.0000 by the original; here such a column is printed with every value in full
+    if !crate::exact() {
+        let ps: Vec<Option<(f64, f64)>> = (0..n).map(|i| rg.get(i).and_then(|r| r.as_ref()).and_then(|r| r.rg).map(|x| (x.2, x.3))).collect();
+        if ps.iter().flatten().any(|&(_, p)| p < 1e-4) {
+            cols[5].1 = Col::Str(ps.iter().map(|x| match x { None => "NA".to_string(), Some((z, p)) => small_p(*z, *p) }).collect());
+        }
+    }
     match prev {
         Some((p, k)) => {
             let mut c = Vec::new();

@@ -12,13 +12,14 @@ Everything here was run on public or synthetic data.
 | Bundled answer key: `ldsc.py --l2` | 58 calls | 58 | **0** |
 | Bundled answer key: `ldsc.py --h2`, `--rg`, `--h2-cts` | 79 calls | 79 | **0** |
 | Bundled answer key: `munge_sumstats.py`, `make_annot.py` | 45 calls | 45 | **0** |
-| Bundled answer key: the three corrections, against the original with the same lines changed | 14 calls | 14 | **0** |
+| Bundled answer key: corrections of the default mode, against the original with the same lines changed | 14 calls | 14 | **0** |
 | Public campaign: LD scores of 22 autosomes (`.l2.ldscore.gz`, `.l2.M`, `.l2.M_5_50`, log) | 88 files, 11,344,198 SNPs | 88 | **0** |
 | Public campaign: munging of four GWAS | 8 files | 8 | **0** |
 | Public campaign: `--h2` of four traits in four variants | 64 files | 64 | **0** |
 | Public campaign: `--rg` of four traits, five calls | 23 files | 23 | **0** |
 | Public campaign: `make_annot`, LD scores with annotations, `--h2 --overlap-annot` | 26 files | 26 | **0** |
 | Public campaign: `--h2-cts` against the original with its line corrected | 4 files | 4 | **0** |
+| Public campaign: munging of four GWAS and `--rg` in the default mode, against the original with the same two rules for small p-values | 9 files | 9 | **0** |
 
 A file of the public campaign is a result file or a log (`.l2.ldscore.gz`, `.l2.M`,
 `.l2.M_5_50`, `.sumstats.gz`, `.results`, `.cov`, `.delete`, `.part_delete`,
@@ -118,7 +119,7 @@ traits with their GWAS tables in several layouts.
 | `cts*`, `err_nothing` | 8 | `--h2-cts`: the original's error; a call that selects no analysis |
 | `munge_*` | 39 | p-values with effect, odds ratio, Z or log-odds; N, cases and controls, `--N`, `NSTUDY`; INFO and frequency filters; `--merge-alleles`; `--daner`, `--daner-n`; `--a1-inc`; chunks of 7 to 300 rows; `.gz` and `.bz2`; p-values of 0, above 1 and at the smallest double; 12 calls the original stops on |
 | `annot_*` | 6 | `make_annot.py` from a BED file (merged and not) and from a gene set |
-| `fixed_*` | 14 | the three corrections of the default mode, against the original with the same lines changed |
+| `fixed_*` | 14 | corrections of the default mode (`--h2-cts`, `--rg` with alleles that do not match, `--info-list`, small p-values in the `--rg` log), against the original with the same lines changed |
 
 ## The public campaign
 
@@ -161,10 +162,15 @@ The default mode differs from the exact mode in four named ways.
 | `--h2-cts` runs | the call does not stop | every call | not comparable | the stop itself |
 | `--rg` keeps going past SNPs whose alleles do not match | the pair of traits is estimated instead of stopping | pairs with such SNPs (none after `--merge-alleles`) | not comparable | the stop itself |
 | `munge_sumstats --info-list` runs | the call does not stop | every call with the option | not comparable | the stop itself |
+| `munge_sumstats` keeps SNPs with a p-value below the smallest double | the SNPs are in the `.sumstats.gz`, with one more line in the log | 3 of the 4 public GWAS (117, 179 and 143 SNPs) | `--rg` of these traits: 0.2541, 0.9373, 0.2021 without the SNPs, 0.2844, 0.9539, 0.2134 with them; `--h2` the same (its chi-square limit removes them) | which SNPs are in the regression |
+| `--rg` prints p-values below 0.0001 in full | the p column of the summary table, and `P: 0.` for a Z above 38 | tables with such a p-value | none: only how a number is printed | none |
 
-On the public campaign the default mode wrote the same files as the exact mode in every
-stage: LD scores, munging, `--h2`, `--rg` and partitioned `--h2` (the four GWAS have no SNP
-whose alleles do not match after the preparation, and no call used `--info-list`). The
+On the public campaign the default mode wrote the same files as the exact mode for LD
+scores, `--h2` and partitioned `--h2` (the four GWAS have no SNP whose alleles do not match
+after the preparation, and no call used `--info-list`). Munging differs for the three GWAS
+with p-values below the smallest double, by those SNPs and one line of the log, and the
+`--rg` logs differ in how small p-values are printed; both are compared with the original
+that has the same rule. The
 difference of the LD kernel is below what three decimals show; a panel with other
 frequencies can show a last printed digit that differs, and `--exact` is there for that.
 

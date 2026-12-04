@@ -61,8 +61,8 @@ P: 1.5152e-19
 
 
 Summary of Genetic Correlation Results
-                     p1                    p2     rg     se      z      p  h2_obs  h2_obs_se  h2_int  h2_int_se  gcov_int  gcov_int_se
-data/ss/mis.sumstats.gz data/ss/B.sumstats.gz 0.9738 0.1077 9.0437 0.0000  0.2469     0.1204  1.1038     0.1853    1.0829       0.1882
+                     p1                    p2     rg     se      z          p  h2_obs  h2_obs_se  h2_int  h2_int_se  gcov_int  gcov_int_se
+data/ss/mis.sumstats.gz data/ss/B.sumstats.gz 0.9738 0.1077 9.0437 1.5152e-19  0.2469     0.1204  1.1038     0.1853    1.0829       0.1882
 
 Analysis finished at <time>
 Total time elapsed: <time>
