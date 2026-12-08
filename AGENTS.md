@@ -7,6 +7,26 @@ Python 3 version of bulik/ldsc) that takes the same options and writes the same 
 
 ## Part 1: using the tool
 
+### What of the original is here, and what is not
+
+ldsc_fast covers all three programs of CBIIT/ldsc, the Python 3 version of bulik/ldsc.
+
+| Here | As |
+|---|---|
+| `ldsc.py`, every option (49): `--l2`, `--h2`, `--rg`, `--h2-cts`, partitioned heritability | `ldsc_fast ...` |
+| `munge_sumstats.py`, every option (29) | `munge-sumstats` |
+| `make_annot.py`, every option (7) | `make-annot` |
+
+| Not here | Why |
+|---|---|
+| The web application of the CBIIT repository around the same functions | a service, not computation |
+| bulik/ldsc 1.0.1 (Python 2) as a second reference | compared on public data in `docs/VALIDATION.md`, not reproduced digit for digit |
+
+To have a part added, look first whether it is listed here, then propose it in an issue of
+[fast-genetics/skills](https://github.com/fast-genetics/skills/issues) that names this tool: a part
+of LDSC is added to this tool, not made as a new one. The method is the
+[`extend-tool` skill](https://github.com/fast-genetics/skills/blob/main/plugins/fast-genetics/skills/extend-tool/SKILL.md).
+
 ### When to use it
 
 * Any time you would run `ldsc.py`, `munge_sumstats.py` or `make_annot.py`. The command line
