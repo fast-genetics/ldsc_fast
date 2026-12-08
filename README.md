@@ -332,9 +332,7 @@ Please cite the paper of each analysis you ran:
   specifically expressed genes identifies disease-relevant tissues and cell
   types](https://doi.org/10.1038/s41588-018-0081-4). *Nature Genetics* 50:621-629.
 
-In your methods, also say that you used ldsc_fast, which version, and whether you ran it
-with `--exact`. A sentence to copy, here for heritability and genetic correlation; change the
-analyses and papers to yours, and the version to the one you ran (`ldsc_fast --version`).
+A sentence to copy if you have used ldsc_fast:
 
 **With `--exact`:**
 
