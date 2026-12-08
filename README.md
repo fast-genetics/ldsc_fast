@@ -302,13 +302,6 @@ Tables: [docs/BENCHMARKS.md](docs/BENCHMARKS.md#time-and-memory-as-the-problem-g
 | Other code followed | [fast_core](https://github.com/fast-genetics/fast_core) 0.6.0 for everything of NumPy, SciPy and pandas that the results rest on (notices in [THIRD_PARTY.md](THIRD_PARTY.md)) |
 | Licence of ldsc_fast | GPL-3.0-or-later |
 
-The methods are those of the LDSC papers; please cite them, not this repository:
-
-* Bulik-Sullivan BK, Loh PR, Finucane HK, et al. LD Score regression distinguishes confounding from polygenicity in genome-wide association studies. *Nature Genetics* 2015; 47: 291-295.
-* Bulik-Sullivan B, Finucane HK, Anttila V, et al. An atlas of genetic correlations across human diseases and traits. *Nature Genetics* 2015; 47: 1236-1241.
-* Finucane HK, Bulik-Sullivan B, Gusev A, et al. Partitioning heritability by functional annotation using genome-wide association summary statistics. *Nature Genetics* 2015; 47: 1228-1235.
-* Finucane HK, Reshef YA, Anttila V, et al. Heritability enrichment of specifically expressed genes identifies disease-relevant tissues and cell types. *Nature Genetics* 2018; 50: 621-629.
-
 ## More
 
 * [AGENTS.md](AGENTS.md): the guide for scripts and AI agents, and for work on this repository
@@ -319,3 +312,34 @@ The methods are those of the LDSC papers; please cite them, not this repository:
 * Issues are filed in [fast-genetics/skills](https://github.com/fast-genetics/skills/issues)
 
 Written by Claude (Anthropic's AI model) under the direction of nickhir.
+
+## How to cite
+
+LD score regression is the work of Brendan Bulik-Sullivan, Hilary Finucane and colleagues.
+Please cite the paper of each analysis you ran:
+
+* `--l2` and `--h2`: Bulik-Sullivan BK, Loh PR, Finucane HK, et al. (2015a). [LD Score
+  regression distinguishes confounding from polygenicity in genome-wide association
+  studies](https://doi.org/10.1038/ng.3211). *Nature Genetics* 47:291-295.
+* `--rg`: Bulik-Sullivan B, Finucane HK, Anttila V, et al. (2015b). [An atlas of genetic
+  correlations across human diseases and traits](https://doi.org/10.1038/ng.3406). *Nature
+  Genetics* 47:1236-1241.
+* Partitioned heritability (`--h2` with `--overlap-annot`, `make-annot`): Finucane HK,
+  Bulik-Sullivan B, Gusev A, et al. (2015). [Partitioning heritability by functional annotation
+  using genome-wide association summary statistics](https://doi.org/10.1038/ng.3404). *Nature
+  Genetics* 47:1228-1235.
+* `--h2-cts`: Finucane HK, Reshef YA, Anttila V, et al. (2018). [Heritability enrichment of
+  specifically expressed genes identifies disease-relevant tissues and cell
+  types](https://doi.org/10.1038/s41588-018-0081-4). *Nature Genetics* 50:621-629.
+
+In your methods, also say that you used ldsc_fast, which version, and whether you ran it
+with `--exact`. A sentence to copy, here for heritability and genetic correlation; change the
+analyses and papers to yours, and the version to the one you ran (`ldsc_fast --version`).
+
+**With `--exact`:**
+
+> SNP heritability and genetic correlations were estimated by LD score regression ([Bulik-Sullivan et al., 2015a](https://doi.org/10.1038/ng.3211); [Bulik-Sullivan et al., 2015b](https://doi.org/10.1038/ng.3406)) using ldsc_fast v0.1.2, a reimplementation of ldsc (CBIIT/ldsc, commit 128f996) that, run with `--exact` as here, reproduces its output files exactly.
+
+**Without `--exact` (the default mode):**
+
+> SNP heritability and genetic correlations were estimated by LD score regression ([Bulik-Sullivan et al., 2015a](https://doi.org/10.1038/ng.3211); [Bulik-Sullivan et al., 2015b](https://doi.org/10.1038/ng.3406)) using ldsc_fast v0.1.2, a reimplementation of ldsc (CBIIT/ldsc, commit 128f996) that, in the default mode used here, gives the results of ldsc apart from five documented corrections of its errors, and computes LD from genotype counts, which can change LD scores only in their last digits.
