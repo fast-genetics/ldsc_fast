@@ -178,6 +178,12 @@ Rules:
   (`cargo test --release`), and for `src/ldscore.rs`, `src/regress.rs`, `src/jackknife.rs`,
   `src/sumstats.rs` and `src/munge.rs` with the public campaign of `docs/VALIDATION.md`
   (`validation/public/run_campaign.sh`).
+* Raising the tag of a shared crate (`fast_core`) is not a change to a code path that affects
+  results: a released routine there never changes a bit, and that repository's CI holds it
+  to that. It comes with the bundled key (`cargo test --release`), which CI runs on the pull request, and
+  with nothing more; the public campaign is for changes to the code of this repository.
+  The pull request is opened by the crate's release, and says whether a routine used here
+  was rewritten: then see [CONTRIBUTING.md, "Raising a pin"](https://github.com/fast-genetics/skills/blob/main/CONTRIBUTING.md#raising-a-pin).
 * The order of floating-point operations is part of the result. Do not reorder a sum, fuse
   a multiplication and an addition, or call the platform's maths library; what NumPy, SciPy
   and pandas compute comes from `fast_core`, and a missing routine is added there with its
