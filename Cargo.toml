@@ -7,9 +7,9 @@ description = "LD score regression: the numbers of ldsc (LD scores, heritability
 repository = "https://github.com/fast-genetics/ldsc_fast"
 
 [dependencies]
-fast_numpy = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.6.0" }
-fast_scipy = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.6.0" }
-fast_pandas = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.6.0" }
+fast_numpy = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
+fast_scipy = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
+fast_pandas = { git = "https://github.com/fast-genetics/fast_core", tag = "v0.14.0" }
 
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 rayon = "1"
