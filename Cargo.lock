@@ -98,29 +98,29 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "fast_libm"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.17.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.17.0#66d37cdaafc8023ed6b7adf881ad8ce7fa2611d9"
 
 [[package]]
 name = "fast_numpy"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.17.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.17.0#66d37cdaafc8023ed6b7adf881ad8ce7fa2611d9"
 dependencies = [
  "fast_libm",
 ]
 
 [[package]]
 name = "fast_pandas"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.17.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.17.0#66d37cdaafc8023ed6b7adf881ad8ce7fa2611d9"
 dependencies = [
  "fast_numpy",
 ]
 
 [[package]]
 name = "fast_scipy"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.17.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.17.0#66d37cdaafc8023ed6b7adf881ad8ce7fa2611d9"
 dependencies = [
  "fast_libm",
 ]
