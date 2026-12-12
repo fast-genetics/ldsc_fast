@@ -97,30 +97,49 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
+name = "fast_base"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
+
+[[package]]
 name = "fast_libm"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
+dependencies = [
+ "fast_base",
+ "fast_mpfr",
+]
+
+[[package]]
+name = "fast_mpfr"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
+dependencies = [
+ "num-bigint",
+ "num-integer",
+ "num-traits",
+]
 
 [[package]]
 name = "fast_numpy"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
 dependencies = [
  "fast_libm",
 ]
 
 [[package]]
 name = "fast_pandas"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
 dependencies = [
  "fast_numpy",
 ]
 
 [[package]]
 name = "fast_scipy"
-version = "0.14.0"
-source = "git+https://github.com/fast-genetics/fast_core?tag=v0.14.0#e59cd59e18dba3476424785f23b7917b6b5a7f74"
+version = "0.22.0"
+source = "git+https://github.com/fast-genetics/fast_core?tag=v0.22.0#65402115dc1a1cf35233f2d12c21ca2fee30dc78"
 dependencies = [
  "fast_libm",
 ]
@@ -229,6 +248,25 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+
+[[package]]
+name = "num-bigint"
+version = "0.4.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367"
+dependencies = [
+ "num-integer",
+ "num-traits",
+]
+
+[[package]]
+name = "num-integer"
+version = "0.1.47"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b"
+dependencies = [
+ "num-traits",
+]
 
 [[package]]
 name = "num-traits"
