@@ -122,6 +122,25 @@ of the four public GWAS).
   that position. The annotation file is then longer than the panel and no longer lines up
   with it; `--l2 --thin-annot` does not notice. Reproduced as it is. On panels with one SNP
   per position the files line up.
+* **`make_annot.py` and zero-width BED records** (start == end, as UCSC writes insertions).
+  The original hands the work to bedtools (2.31.1 in the pinned image; 2.27.1 to 2.31.1 give
+  the same files on 1,500 random cases), which treats these records differently from ordinary
+  ones. Both modes of ldsc_fast do the same:
+  * sort by start only, ties in the order of the file;
+  * alone (or with `--nomerge`) a record (x, x) marks the SNPs at BP x and BP x + 1;
+  * in the merge a zero-width record counts as (x - 1, x + 1): it joins an interval that ends
+    at x or one base before it, and then extends it to x + 1; a cluster runs from the start of
+    its first member to the largest end; inside an interval it changes nothing; two records one
+    base apart ((5, 5) and (6, 6)) become one;
+  * a zero-width record at 0 stops the original ("Unable to add record to tree"), at the
+    intersection or, when it is the first of a merged cluster, at the merge; ldsc_fast stops
+    with exit status 1 and says so, naming the BED file. Where such a record comes second in a
+    cluster whose first member starts at 0 (the case `hand_Z0_not_first`) the pinned bedtools
+    returns a file, and so does ldsc_fast; bedtools 2.27.1 stops there, which is not followed.
+  `--windowsize` plays no part: it is used only with a gene set, where intervals are at least
+  one base wide. ldsc_fast 0.1.0 to 0.1.2 marked no SNP for these records. Found in an
+  independent review (fast-genetics/skills#71, item 3); expected values from the original:
+  `validation/golden/make_zero_width.py`, test `tests/zero_width.rs`.
 * **`--extract` and `--keep` with a repeated id.** The positions kept come from a join, and
   an id that is twice in the list shifts every position after it.
 * **`--no-intercept` prints `1` and `0`, `--intercept-h2 1` prints `1.`:** an integer and a

@@ -113,6 +113,7 @@ files exactly, errors included, for reproducing or continuing an existing analys
 | What was compared with the original | How much | Different |
 |---|---:|---:|
 | Everything `ldsc.py`, `munge_sumstats.py` and `make_annot.py` write (standard output, log, every result file, exit status) on synthetic data, including the calls the original stops on | 196 calls | **0** |
+| `make_annot.py` on BED files with zero-width records (insertions, start = end): 29 hand-made and 1,500 random cases, both modes (`tests/zero_width`; 0.1.0 to 0.1.2 differed, see `docs/releases/v0.1.3.md`) | 1,529 cases | **0** |
 | LD scores of the 22 autosomes of the 1000 Genomes European panel, 1 Mb windows: the `.l2.ldscore.gz`, `.l2.M`, `.l2.M_5_50` files and the log with its summaries | 11,344,198 SNPs | **0** |
 | Munging of four public GWAS (LDL, triglycerides, total cholesterol, coronary artery disease) | 8 files | **0** |
 | Heritability of the four traits in four variants (two-step, constrained, liability scale), with covariances and jackknife delete values in full precision | 64 files | **0** |

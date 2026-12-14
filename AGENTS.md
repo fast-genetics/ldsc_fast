@@ -132,6 +132,16 @@ Everything else is the same in both modes. `docs/LDSC_NOTES.md` has the details.
   0.0001 in full, and computes one below the smallest double from its Z. Tests:
   `tests/tiny_p.rs`; decided in fast-genetics/skills#41. See docs/LDSC_NOTES.md.
 
+* **`make-annot --bed-file` with zero-width records** (start == end, an insertion in UCSC
+  coordinates, e.g. from the `snp151` track): both modes do what bedtools does inside the
+  original. A record alone marks the SNP before it (BP = start) and the one after it
+  (BP = start + 1); next to an interval (within one base) it extends the interval by a base;
+  inside an interval it changes nothing. A zero-width record at position 0 stops the original
+  ("Unable to add record to tree") and stops `make-annot` with exit status 1 and a message
+  that names the file. ldsc_fast 0.1.0 to 0.1.2 marked nothing for these records, without a
+  message: make the annotation again. Ordinary intervals are unchanged. Test:
+  `tests/zero_width.rs`. See docs/LDSC_NOTES.md.
+
 ### Do not
 
 * Do not mix LD scores of the default mode into an analysis that must be byte-identical to
@@ -164,6 +174,7 @@ python3 validation/golden/run_port.py target/release/ldsc_fast tests/golden /tmp
 | `src/tbl.rs`, `src/show.rs` | tables through `fast_pandas::io`; the printed frames through `fast_pandas::display` |
 | `src/selftest.rs` | `ldsc_fast selftest`: five bundled calls, every byte compared with the original's |
 | `tests/golden`, `tests/golden.rs` | the answer key and its comparison |
+| `tests/zero_width.rs`, `tests/zero_width/` | zero-width BED records in `make-annot`: 1,529 cases against what the original writes (`cases.tsv`, made by `validation/golden/make_zero_width.py`) |
 | `tests/tiny_p.rs`, `tests/tiny_p/` | p-values below the smallest double in munging: default mode against the original with the same rule (`expected.sumstats`), `--exact` against the unchanged original |
 | `validation/golden` | `make_data.py`, `make_golden.py` (run inside the container of the original), `run_port.py` |
 | `validation/public` | the public campaign, in the order it is run (see `docs/VALIDATION.md`, "Running it"): `01_download.sh` (1000 Genomes 30x and four GWAS), `02_build_panel.sh` (PLINK files of the 633 European samples), `gwas_prep.py` (the regression SNPs and the GWAS tables), `run_campaign.sh` (the original, `ldsc_fast --exact` and `ldsc_fast` on all of it, then the comparison), `compare_dirs.py` (the comparison), `patch_tiny_p.py` (the original with the two p-value rules of the default mode) |

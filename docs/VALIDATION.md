@@ -12,6 +12,7 @@ Everything here was run on public or synthetic data.
 | Bundled answer key: `ldsc.py --l2` | 58 calls | 58 | **0** |
 | Bundled answer key: `ldsc.py --h2`, `--rg`, `--h2-cts` | 79 calls | 79 | **0** |
 | Bundled answer key: `munge_sumstats.py`, `make_annot.py` | 45 calls | 45 | **0** |
+| Zero-width BED records in `make_annot.py` (`tests/zero_width`, expected values from the original with bedtools 2.31.1): 29 hand-made and 1,500 random cases, in both modes | 1,529 cases | 1,529 | **0** |
 | Bundled answer key: corrections of the default mode, against the original with the same lines changed | 14 calls | 14 | **0** |
 | Public campaign: LD scores of 22 autosomes (`.l2.ldscore.gz`, `.l2.M`, `.l2.M_5_50`, log) | 88 files, 11,344,198 SNPs | 88 | **0** |
 | Public campaign: munging of four GWAS | 8 files | 8 | **0** |
