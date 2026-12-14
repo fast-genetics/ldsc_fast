@@ -18,7 +18,7 @@ lines quoted below are unchanged there and on `main` (`1f09cf0`). The issues and
 requests of CBIIT/ldsc and of bulik/ldsc, the version it was made from, were searched for
 each error.
 
-Marked `report`, in the order in which they are to be sent: point 1, point 3.
+Marked `report`: point 1, point 3. Both are filed at the same time.
 
 ## Errors, corrected in the default mode
 
