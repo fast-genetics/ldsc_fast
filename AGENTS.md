@@ -203,7 +203,9 @@ Rules:
   `crate::exact()`, a call in the answer key that shows it (for a correction: the original
   with the same lines changed, in `make_golden.py`, named `fixed_*`), a row in the table of
   "The two modes" above, a paragraph in `docs/LDSC_NOTES.md` and the count of what changed
-  in `docs/VALIDATION.md`.
+  in `docs/VALIDATION.md`. Every error written down in `docs/LDSC_NOTES.md`, corrected or
+  not, gets its **Upstream:** line there (report it to LDSC's maintainers or not, and why),
+  by the rule of the `port-tool` skill, step 7; no agent files a report on its own.
 * **A new bundled case:** add the call to `validation/golden/make_golden.py`, regenerate
   (`apptainer exec --bind $PWD ldsc_original.sif /opt/ref/bin/python validation/golden/make_golden.py tests/golden`),
   and commit data and expected output together. Synthetic data only.
