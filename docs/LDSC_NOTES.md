@@ -154,6 +154,10 @@ of the four public GWAS).
   that position. The annotation file is then longer than the panel and no longer lines up
   with it; `--l2 --thin-annot` does not notice. Reproduced as it is. On panels with one SNP
   per position the files line up.
+  **Upstream:** not reported: already reported by others in bulik/ldsc, where the code is the
+  same (bulik/ldsc#126, #306 with the fix proposed in #307, and #493). A maintainer answered
+  in #493 (November 2025) that every position in every input file is expected to be unique,
+  so it is intended (decided by the maintainer of ldsc_fast, 15 December 2026).
 * **`make_annot.py` and zero-width BED records** (start == end, as UCSC writes insertions).
   The original hands the work to bedtools (2.31.1 in the pinned image; 2.27.1 to 2.31.1 give
   the same files on 1,500 random cases), which treats these records differently from ordinary
