@@ -18,13 +18,13 @@ lines quoted below are unchanged there and on `main` (`1f09cf0`). The issues and
 requests of CBIIT/ldsc and of bulik/ldsc, the version it was made from, were searched for
 each error.
 
-Marked `report`: point 1, point 3. Both are filed at the same time.
+Reported on 15 December 2026: point 1 (CBIIT/ldsc#11) and point 3 (CBIIT/ldsc#12).
 
 ## Errors, corrected in the default mode
 
 ### 1. `--h2-cts` cannot run
 
-**Upstream:** report. A documented analysis cannot run: every call of `--h2-cts` stops. No
+**Upstream:** reported: <https://github.com/CBIIT/ldsc/issues/11> (15 December 2026). A documented analysis cannot run: every call of `--h2-cts` stops. No
 issue or pull request of CBIIT/ldsc mentions it.
 
 `ldscore/sumstats.py`, `cell_type_specific`:
@@ -66,7 +66,7 @@ with `alleles[_filter_alleles(alleles)]` in that call.
 
 ### 3. `munge_sumstats.py --info-list` stops
 
-**Upstream:** report. A documented option cannot run for what it is for: every call with
+**Upstream:** reported: <https://github.com/CBIIT/ldsc/issues/12> (15 December 2026). A documented option cannot run for what it is for: every call with
 more than one INFO column stops. No issue or pull request of CBIIT/ldsc or bulik/ldsc
 mentions this error.
 
