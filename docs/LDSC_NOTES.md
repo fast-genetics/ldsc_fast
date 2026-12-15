@@ -3,12 +3,29 @@
 What was learned about the original while porting it: its errors, and behaviour that looks
 odd and is reproduced. Everything refers to the branch `ldsc313` of
 [CBIIT/ldsc](https://github.com/CBIIT/ldsc) at commit `128f996`, run with Python 3.13,
-numpy 2.4.3, pandas 2.3.3 and scipy 1.15.0. `--exact` reproduces all of it. The organisation
-does not file reports with the original's maintainers; this page is the report.
+numpy 2.4.3, pandas 2.3.3 and scipy 1.15.0. `--exact` reproduces all of it.
+
+## What is reported to LDSC's maintainers
+
+Each error below has a line **Upstream:** that says whether it is reported as an issue in
+CBIIT/ldsc, by the organisation's rule (`port-tool`, step 7, "Reporting an error to the
+original"): an error is reported when it gives a wrong number or selection without a stop or
+a telling warning on input reachable through documented options, or when a documented
+feature cannot run at all. `report` means that it meets the rule and is not filed yet.
+
+Checked on 14 December 2026: `128f996` is still the head of the branch `ldsc313`, and the
+lines quoted below are unchanged there and on `main` (`1f09cf0`). The issues and pull
+requests of CBIIT/ldsc and of bulik/ldsc, the version it was made from, were searched for
+each error.
+
+Reported on 15 December 2026: point 1 (CBIIT/ldsc#11) and point 3 (CBIIT/ldsc#12).
 
 ## Errors, corrected in the default mode
 
 ### 1. `--h2-cts` cannot run
+
+**Upstream:** reported: <https://github.com/CBIIT/ldsc/issues/11> (15 December 2026). A documented analysis cannot run: every call of `--h2-cts` stops. No
+issue or pull request of CBIIT/ldsc mentions it.
 
 `ldscore/sumstats.py`, `cell_type_specific`:
 
@@ -25,6 +42,10 @@ this way.
 was meant. Checked against the original with this one line changed.
 
 ### 2. `--rg` stops on the first SNP whose alleles do not match
+
+**Upstream:** not reported: a stop whose message names the SNP, not a silent wrong result;
+and already reported by others in bulik/ldsc, where the code is the same:
+<https://github.com/bulik/ldsc/issues/226> and <https://github.com/bulik/ldsc/issues/137>.
 
 `ldscore/sumstats.py`, `_read_other_sumstats`:
 
@@ -45,6 +66,10 @@ with `alleles[_filter_alleles(alleles)]` in that call.
 
 ### 3. `munge_sumstats.py --info-list` stops
 
+**Upstream:** reported: <https://github.com/CBIIT/ldsc/issues/12> (15 December 2026). A documented option cannot run for what it is for: every call with
+more than one INFO column stops. No issue or pull request of CBIIT/ldsc or bulik/ldsc
+mentions this error.
+
 Two places stop a table with more than one INFO column: a check that counts how often the
 last column type occurs (`Found 2 different INFO columns`), and, behind it,
 `dat[c].dtype` on what is then a data frame. The code after them handles several INFO
@@ -54,6 +79,10 @@ columns (it filters on their mean).
 the two lines changed.
 
 ### `munge_sumstats.py` removes the strongest SNPs of a very large study
+
+**Upstream:** not reported: already reported by others in bulik/ldsc, where the code is the
+same: <https://github.com/bulik/ldsc/issues/144> (open, with a proposed change that was not
+merged) and <https://github.com/bulik/ldsc/issues/418>.
 
 `munge_sumstats.py` reads one thing from a p-value: the size of the Z score
 (`sqrt(chi2.isf(P, 1))`; the sign comes from the effect column). It is the only place where
@@ -91,6 +120,9 @@ finds the root): the four public GWAS, 8 files, 0 different, their `--rg` log, a
 
 ### The `--rg` log prints a small p-value as `0.0000`, and a very small one as `0.`
 
+**Upstream:** not reported: cosmetic output. The value is printed in full on the line above
+the table, except below the smallest double, where the input no longer holds it.
+
 The table at the end of a `--rg` log is printed with pandas' fixed format of four decimals,
 so a p-value below 0.00005 reads `0.0000`. The Python 2 version (bulik/ldsc 1.0.1 with its
 pandas) printed the same column as `1.1056e-14`. The line above the table has the value
@@ -122,6 +154,10 @@ of the four public GWAS).
   that position. The annotation file is then longer than the panel and no longer lines up
   with it; `--l2 --thin-annot` does not notice. Reproduced as it is. On panels with one SNP
   per position the files line up.
+  **Upstream:** not reported: already reported by others in bulik/ldsc, where the code is the
+  same (bulik/ldsc#126, #306 with the fix proposed in #307, and #493). A maintainer answered
+  in #493 (November 2025) that every position in every input file is expected to be unique,
+  so it is intended (decided by the maintainer of ldsc_fast, 15 December 2026).
 * **`make_annot.py` and zero-width BED records** (start == end, as UCSC writes insertions).
   The original hands the work to bedtools (2.31.1 in the pinned image; 2.27.1 to 2.31.1 give
   the same files on 1,500 random cases), which treats these records differently from ordinary

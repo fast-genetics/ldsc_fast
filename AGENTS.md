@@ -132,6 +132,12 @@ Everything else is the same in both modes. `docs/LDSC_NOTES.md` has the details.
   0.0001 in full, and computes one below the smallest double from its Z. Tests:
   `tests/tiny_p.rs`; decided in fast-genetics/skills#41. See docs/LDSC_NOTES.md.
 
+* **`make-annot` with two variants at one position** (multi-allelic sites split into rows):
+  inside an annotated region each of them gets a row per variant at that position, so the
+  annotation file is longer than the `.bim` and no longer lines up with it, and `--l2
+  --thin-annot` does not notice. Both modes do what the original does, whose maintainers
+  expect one variant per position (bulik/ldsc#493). Give a `.bim` with unique positions.
+
 * **`make-annot --bed-file` with zero-width records** (start == end, an insertion in UCSC
   coordinates, e.g. from the `snp151` track): both modes do what bedtools does inside the
   original. A record alone marks the SNP before it (BP = start) and the one after it
@@ -203,7 +209,9 @@ Rules:
   `crate::exact()`, a call in the answer key that shows it (for a correction: the original
   with the same lines changed, in `make_golden.py`, named `fixed_*`), a row in the table of
   "The two modes" above, a paragraph in `docs/LDSC_NOTES.md` and the count of what changed
-  in `docs/VALIDATION.md`.
+  in `docs/VALIDATION.md`. Every error written down in `docs/LDSC_NOTES.md`, corrected or
+  not, gets its **Upstream:** line there (report it to LDSC's maintainers or not, and why),
+  by the rule of the `port-tool` skill, step 7; no agent files a report on its own.
 * **A new bundled case:** add the call to `validation/golden/make_golden.py`, regenerate
   (`apptainer exec --bind $PWD ldsc_original.sif /opt/ref/bin/python validation/golden/make_golden.py tests/golden`),
   and commit data and expected output together. Synthetic data only.
