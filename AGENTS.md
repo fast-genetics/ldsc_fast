@@ -132,6 +132,12 @@ Everything else is the same in both modes. `docs/LDSC_NOTES.md` has the details.
   0.0001 in full, and computes one below the smallest double from its Z. Tests:
   `tests/tiny_p.rs`; decided in fast-genetics/skills#41. See docs/LDSC_NOTES.md.
 
+* **`make-annot` with two variants at one position** (multi-allelic sites split into rows):
+  inside an annotated region each of them gets a row per variant at that position, so the
+  annotation file is longer than the `.bim` and no longer lines up with it, and `--l2
+  --thin-annot` does not notice. Both modes do what the original does, whose maintainers
+  expect one variant per position (bulik/ldsc#493). Give a `.bim` with unique positions.
+
 * **`make-annot --bed-file` with zero-width records** (start == end, an insertion in UCSC
   coordinates, e.g. from the `snp151` track): both modes do what bedtools does inside the
   original. A record alone marks the SNP before it (BP = start) and the one after it
