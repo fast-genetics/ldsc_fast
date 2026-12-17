@@ -1,0 +1,196 @@
+l2_base_1	ld/base.1.l2.M	ld/base.1.l2.M_5_50	ld/base.1.l2.ldscore.gz	ld/base.1.log
+l2_w_1	ld/w.1.l2.M	ld/w.1.l2.M_5_50	ld/w.1.l2.ldscore.gz	ld/w.1.log
+l2_annot_1	data/annot.1.l2.M	data/annot.1.l2.M_5_50	data/annot.1.l2.ldscore.gz	data/annot.1.log
+l2_bins_1	ld/bins.1.annot.gz	ld/bins.1.l2.M	ld/bins.1.l2.M_5_50	ld/bins.1.l2.ldscore.gz	ld/bins.1.log
+l2_cell0_1	data/cell0.1.l2.M	data/cell0.1.l2.M_5_50	data/cell0.1.l2.ldscore.gz	data/cell0.1.log
+l2_cell1_1	data/cell1.1.l2.M	data/cell1.1.l2.M_5_50	data/cell1.1.l2.ldscore.gz	data/cell1.1.log
+l2_base_2	ld/base.2.l2.M	ld/base.2.l2.M_5_50	ld/base.2.l2.ldscore.gz	ld/base.2.log
+l2_w_2	ld/w.2.l2.M	ld/w.2.l2.M_5_50	ld/w.2.l2.ldscore.gz	ld/w.2.log
+l2_annot_2	data/annot.2.l2.M	data/annot.2.l2.M_5_50	data/annot.2.l2.ldscore.gz	data/annot.2.log
+l2_bins_2	ld/bins.2.annot.gz	ld/bins.2.l2.M	ld/bins.2.l2.M_5_50	ld/bins.2.l2.ldscore.gz	ld/bins.2.log
+l2_cell0_2	data/cell0.2.l2.M	data/cell0.2.l2.M_5_50	data/cell0.2.l2.ldscore.gz	data/cell0.2.log
+l2_cell1_2	data/cell1.2.l2.M	data/cell1.2.l2.M_5_50	data/cell1.2.l2.ldscore.gz	data/cell1.2.log
+l2_base_3	ld/base.3.l2.M	ld/base.3.l2.M_5_50	ld/base.3.l2.ldscore.gz	ld/base.3.log
+l2_w_3	ld/w.3.l2.M	ld/w.3.l2.M_5_50	ld/w.3.l2.ldscore.gz	ld/w.3.log
+l2_annot_3	data/annot.3.l2.M	data/annot.3.l2.M_5_50	data/annot.3.l2.ldscore.gz	data/annot.3.log
+l2_bins_3	ld/bins.3.annot.gz	ld/bins.3.l2.M	ld/bins.3.l2.M_5_50	ld/bins.3.l2.ldscore.gz	ld/bins.3.log
+l2_cell0_3	data/cell0.3.l2.M	data/cell0.3.l2.M_5_50	data/cell0.3.l2.ldscore.gz	data/cell0.3.log
+l2_cell1_3	data/cell1.3.l2.M	data/cell1.3.l2.M_5_50	data/cell1.3.l2.ldscore.gz	data/cell1.3.log
+l2v_kb	ld/v_kb.l2.M	ld/v_kb.l2.M_5_50	ld/v_kb.l2.ldscore.gz	ld/v_kb.log
+l2v_kb_small	ld/v_kb_small.l2.M	ld/v_kb_small.l2.M_5_50	ld/v_kb_small.l2.ldscore.gz	ld/v_kb_small.log
+l2v_snps	ld/v_snps.l2.M	ld/v_snps.l2.M_5_50	ld/v_snps.l2.ldscore.gz	ld/v_snps.log
+l2v_snps_chunk3	ld/v_snps_chunk3.l2.M	ld/v_snps_chunk3.l2.M_5_50	ld/v_snps_chunk3.l2.ldscore.gz	ld/v_snps_chunk3.log
+l2v_snps_chunk1	ld/v_snps_chunk1.l2.M	ld/v_snps_chunk1.l2.M_5_50	ld/v_snps_chunk1.l2.ldscore.gz	ld/v_snps_chunk1.log
+l2v_chunk_big	ld/v_chunk_big.l2.M	ld/v_chunk_big.l2.M_5_50	ld/v_chunk_big.l2.ldscore.gz	ld/v_chunk_big.log
+l2v_chunk_17	ld/v_chunk_17.l2.M	ld/v_chunk_17.l2.M_5_50	ld/v_chunk_17.l2.ldscore.gz	ld/v_chunk_17.log
+l2v_cm_small	ld/v_cm_small.l2.M	ld/v_cm_small.l2.M_5_50	ld/v_cm_small.l2.ldscore.gz	ld/v_cm_small.log
+l2v_maf	ld/v_maf.l2.M	ld/v_maf.l2.M_5_50	ld/v_maf.l2.ldscore.gz	ld/v_maf.log
+l2v_maf_high	ld/v_maf_high.l2.M	ld/v_maf_high.l2.M_5_50	ld/v_maf_high.l2.ldscore.gz	ld/v_maf_high.log
+l2v_keep	ld/v_keep.l2.M	ld/v_keep.l2.M_5_50	ld/v_keep.l2.ldscore.gz	ld/v_keep.log
+l2v_keep_extract_maf	ld/v_keep_extract_maf.l2.M	ld/v_keep_extract_maf.l2.M_5_50	ld/v_keep_extract_maf.l2.ldscore.gz	ld/v_keep_extract_maf.log
+l2v_thin	ld/v_thin.l2.M	ld/v_thin.l2.M_5_50	ld/v_thin.l2.ldscore.gz	ld/v_thin.log
+l2v_pq	ld/v_pq.l2.M	ld/v_pq.l2.M_5_50	ld/v_pq.l2.ldscore.gz	ld/v_pq.log
+l2v_pq_neg	ld/v_pq_neg.l2.M	ld/v_pq_neg.l2.M_5_50	ld/v_pq_neg.l2.ldscore.gz	ld/v_pq_neg.log
+l2v_per_allele	ld/v_per_allele.l2.M	ld/v_per_allele.l2.M_5_50	ld/v_per_allele.l2.ldscore.gz	ld/v_per_allele.log
+l2v_pq_annot	ld/v_pq_annot.l2.M	ld/v_pq_annot.l2.M_5_50	ld/v_pq_annot.l2.ldscore.gz	ld/v_pq_annot.log
+l2v_print_snps	ld/v_print_snps.l2.M	ld/v_print_snps.l2.M_5_50	ld/v_print_snps.l2.ldscore.gz	ld/v_print_snps.log
+l2v_annot_print_snps	ld/v_annot_print_snps.l2.M	ld/v_annot_print_snps.l2.M_5_50	ld/v_annot_print_snps.l2.ldscore.gz	ld/v_annot_print_snps.log
+l2v_cts	ld/v_cts.annot.gz	ld/v_cts.l2.M	ld/v_cts.l2.M_5_50	ld/v_cts.l2.ldscore.gz	ld/v_cts.log
+l2v_cts_breaks	ld/v_cts_breaks.annot.gz	ld/v_cts_breaks.l2.M	ld/v_cts_breaks.l2.M_5_50	ld/v_cts_breaks.l2.ldscore.gz	ld/v_cts_breaks.log
+l2v_cts_two	ld/v_cts_two.annot.gz	ld/v_cts_two.l2.M	ld/v_cts_two.l2.M_5_50	ld/v_cts_two.l2.ldscore.gz	ld/v_cts_two.log
+l2v_cts_noprint	ld/v_cts_noprint.l2.M	ld/v_cts_noprint.l2.M_5_50	ld/v_cts_noprint.l2.ldscore.gz	ld/v_cts_noprint.log
+l2v_whole_chr	ld/v_whole_chr.l2.M	ld/v_whole_chr.l2.M_5_50	ld/v_whole_chr.l2.ldscore.gz	ld/v_whole_chr.log
+l2v_whole_chr_annot	ld/v_whole_chr_annot.l2.M	ld/v_whole_chr_annot.l2.M_5_50	ld/v_whole_chr_annot.l2.ldscore.gz	ld/v_whole_chr_annot.log
+l2v_annot_maf_keep	ld/v_annot_maf_keep.l2.M	ld/v_annot_maf_keep.l2.M_5_50	ld/v_annot_maf_keep.l2.ldscore.gz	ld/v_annot_maf_keep.log
+l2v_err_whole_chr	ld/v_err_whole_chr.log
+l2v_err_two_winds	ld/v_err_two_winds.log
+l2v_err_no_wind	ld/v_err_no_wind.log
+l2v_err_annot_extract	ld/v_err_annot_extract.log
+l2v_err_annot_other_chr	ld/v_err_annot_other_chr.log
+l2v_err_cts_outside	ld/v_err_cts_outside.log
+l2v_err_cts_no_breaks	ld/v_err_cts_no_breaks.log
+l2v_err_per_allele_pq	ld/v_err_per_allele_pq.log
+l2v_err_maf_all	ld/v_err_maf_all.log
+l2v_err_n_blocks	ld/v_err_n_blocks.log
+l2v_err_keep_none	ld/v_err_keep_none.log
+l2v_err_no_l2	ld/v_err_no_l2.l2.M	ld/v_err_no_l2.l2.M_5_50	ld/v_err_no_l2.l2.ldscore.gz	ld/v_err_no_l2.log
+l2v_err_no_file	ld/v_err_no_file.log
+err_nothing	err/nothing.log
+h2_A	h2/A.log
+h2_B	h2/B.log
+h2_C	h2/C.log
+h2_null	h2/null.log
+h2_big	h2/big.log
+h2_A_int1	h2/A_int1.log
+h2_A_int	h2/A_int.log
+h2_A_noint	h2/A_noint.log
+h2_A_twostep	h2/A_twostep.log
+h2_A_twostep_big	h2/A_twostep_big.log
+h2_A_chisq	h2/A_chisq.log
+h2_A_blocks	h2/A_blocks.log
+h2_A_blocks_many	h2/A_blocks_many.log
+h2_A_M	h2/A_M.log
+h2_A_notM	h2/A_notM.log
+h2_C_liab	h2/C_liab.log
+h2_C_liab_int	h2/C_liab_int.log
+h2_A_print	h2/A_print.cov	h2/A_print.delete	h2/A_print.log	h2/A_print.part_delete
+h2_A_single	h2/A_single.log
+h2_amb	h2/amb.log
+h2_A_w_same	h2/A_w_same.log
+h2_part	h2/part.log
+h2_part_overlap	h2/part_overlap.log	h2/part_overlap.results
+h2_part_overlap_coef	h2/part_overlap_coef.cov	h2/part_overlap_coef.delete	h2/part_overlap_coef.log	h2/part_overlap_coef.part_delete	h2/part_overlap_coef.results
+h2_part_overlap_notM	h2/part_overlap_notM.log	h2/part_overlap_notM.results
+h2_part_two_sets	h2/part_two_sets.log	h2/part_two_sets.results
+h2_part_single	h2/part_single.log	h2/part_single.results
+h2_part_liab	h2/part_liab.log
+h2_part_int	h2/part_int.log
+h2_part_big	h2/part_big.log
+h2_part_gap	h2/part_gap.log	h2/part_gap.results
+h2_bins	h2/bins.log
+h2_bins_overlap	h2/bins_overlap.log	h2/bins_overlap.results
+h2_pq	h2/pq.log
+h2_cts_ld	h2/cts_ld.log
+h2_err_no_w	h2/err_no_w.log
+h2_err_both_ref	h2/err_both_ref.log
+h2_err_prev	h2/err_prev.log
+h2_err_no_file	h2/err_no_file.log
+h2_err_no_ld	h2/err_no_ld.log
+h2_err_w_two	h2/err_w_two.log
+h2_err_M	h2/err_M.log
+h2_err_overlap_no_frq	h2/err_overlap_no_frq.log
+h2_err_prev_range	h2/err_prev_range.log
+h2_err_h2_rg	h2/err_h2_rg.log
+h2_err_collinear	h2/err_collinear.log
+rg_AB	rg/AB.log
+rg_AA	rg/AA.log
+rg_ABCnull	rg/ABCnull.log
+rg_int	rg/int.log
+rg_int_part	rg/int_part.log
+rg_noint	rg/noint.log
+rg_prev	rg/prev.log
+rg_print	rg/print.log	rg/printA.sumstats.gz_B.sumstats.gz.gencov.cov	rg/printA.sumstats.gz_B.sumstats.gz.gencov.delete	rg/printA.sumstats.gz_B.sumstats.gz.hsq1.cov	rg/printA.sumstats.gz_B.sumstats.gz.hsq1.delete	rg/printA.sumstats.gz_B.sumstats.gz.hsq2.cov	rg/printA.sumstats.gz_B.sumstats.gz.hsq2.delete
+rg_nocheck	rg/nocheck.log
+rg_twostep	rg/twostep.log
+rg_chisq	rg/chisq.log
+rg_blocks	rg/blocks.log
+rg_null	rg/null.log
+rg_part	rg/part.log
+rg_bins	rg/bins.log
+rg_single	rg/single.log
+rg_missing_file	rg/missing_file.log
+rg_ambiguous	rg/ambiguous.log
+rg_ambiguous_first	rg/ambiguous_first.log
+rg_mismatch	rg/mismatch.log
+rg_mismatch_nocheck	rg/mismatch_nocheck.log
+rg_err_one	rg/err_one.log
+rg_err_int_len	rg/err_int_len.log
+cts	cts/cts.log
+cts_all	cts/cts_all.log
+cts_int	cts/cts_int.log
+cts_notM	cts/cts_notM.log
+cts_chisq	cts/cts_chisq.log
+cts_big	cts/cts_big.log
+cts_err_no_cts	cts/err_no_cts.log
+munge_A	munge/A.log	munge/A.sumstats.gz
+munge_B	munge/B.log	munge/B.sumstats.gz
+munge_A_chunk	munge/A_chunk.log	munge/A_chunk.sumstats.gz
+munge_A_info	munge/A_info.log	munge/A_info.sumstats.gz
+munge_A_n	munge/A_n.log	munge/A_n.sumstats.gz
+munge_A_nmin	munge/A_nmin.log	munge/A_nmin.sumstats.gz
+munge_A_keepmaf	munge/A_keepmaf.log	munge/A_keepmaf.sumstats.gz
+munge_A_merge	munge/A_merge.log	munge/A_merge.sumstats.gz
+munge_A_merge_chunk	munge/A_merge_chunk.log	munge/A_merge_chunk.sumstats.gz
+munge_A_noalleles	munge/A_noalleles.log	munge/A_noalleles.sumstats.gz
+munge_A_ignore	munge/A_ignore.log	munge/A_ignore.sumstats.gz
+munge_or	munge/or.log	munge/or.sumstats.gz
+munge_or_ncas	munge/or_ncas.log	munge/or_ncas.sumstats.gz
+munge_z_gz	munge/z_gz.log	munge/z_gz.sumstats.gz
+munge_z_bz2	munge/z_bz2.log	munge/z_bz2.sumstats.gz
+munge_z_chunk	munge/z_chunk.log	munge/z_chunk.sumstats.gz
+munge_nstudy	munge/nstudy.log	munge/nstudy.sumstats.gz
+munge_nstudy_min	munge/nstudy_min.log	munge/nstudy_min.sumstats.gz
+munge_info_list	munge/info_list.log
+munge_info_one	munge/info_one.log	munge/info_one.sumstats.gz
+munge_info_frq	munge/info_frq.log	munge/info_frq.sumstats.gz
+munge_daner	munge/daner.log	munge/daner.sumstats.gz
+munge_daner_n	munge/daner_n.log	munge/daner_n.sumstats.gz
+munge_a1inc	munge/a1inc.log	munge/a1inc.sumstats.gz
+munge_signed	munge/signed.log	munge/signed.sumstats.gz
+munge_signed_ignore	munge/signed_ignore.log	munge/signed_ignore.sumstats.gz
+munge_names	munge/names.log	munge/names.sumstats.gz
+munge_median_shift	munge/median_shift.log	munge/median_shift.sumstats.gz
+munge_err_two_signed	munge/err_two_signed.log
+munge_err_median	munge/err_median.log
+munge_err_badp	munge/err_badp.log
+munge_err_no_n	munge/err_no_n.log
+munge_err_no_signed	munge/err_no_signed.log
+munge_err_no_file	munge/err_no_file.log
+munge_err_noalleles_merge	munge/err_noalleles_merge.log
+munge_err_daner_both	munge/err_daner_both.log
+munge_err_signed_arg	munge/err_signed_arg.log
+munge_err_all_filtered	munge/err_all_filtered.log
+munge_err_no_out
+h2_munged	h2/munged.log
+rg_munged	rg/munged.log
+annot_bed_1	annot/bed.1.annot.gz
+annot_bed_2	annot/bed.2.annot.gz
+annot_bed_3	annot/bed.3.annot.gz
+annot_bed_nomerge	annot/nomerge.3.annot
+annot_genes	annot/genes.3.annot.gz
+annot_genes_w0	annot/genes.2.annot
+l2_made_annot	ld/made.3.l2.M	ld/made.3.l2.M_5_50	ld/made.3.l2.ldscore.gz	ld/made.3.log
+fixed_cts	cts/fixed_cts.cell_type_results.txt	cts/fixed_cts.log
+fixed_cts_all	cts/fixed_cts_all.cell_type_results.txt	cts/fixed_cts_all.log
+fixed_cts_int	cts/fixed_cts_int.cell_type_results.txt	cts/fixed_cts_int.log
+fixed_cts_noint	cts/fixed_cts_noint.cell_type_results.txt	cts/fixed_cts_noint.log
+fixed_cts_notM	cts/fixed_cts_notM.cell_type_results.txt	cts/fixed_cts_notM.log
+fixed_cts_chisq	cts/fixed_cts_chisq.cell_type_results.txt	cts/fixed_cts_chisq.log
+fixed_cts_big	cts/fixed_cts_big.cell_type_results.txt	cts/fixed_cts_big.log
+fixed_cts_many	cts/fixed_cts_many.cell_type_results.txt	cts/fixed_cts_many.log
+fixed_cts_singular	cts/fixed_cts_singular.log
+fixed_rg_mismatch	rg/fixed_rg_mismatch.log
+fixed_rg_mismatch_two	rg/fixed_rg_mismatch_two.log
+fixed_rg_ambiguous	rg/fixed_rg_ambiguous.log
+fixed_munge_info_list	munge/fixed_info_list.log	munge/fixed_info_list.sumstats.gz
+fixed_munge_info_list_min	munge/fixed_info_list_min.log	munge/fixed_info_list_min.sumstats.gz

@@ -206,6 +206,8 @@ repository (`app.py`). Everything in detail: [AGENTS.md](AGENTS.md).
 <details>
 <summary><b>How it was validated</b></summary>
 
+An [independent held-out review](docs/VALIDATION.md#held-out-review) of v0.1.3 found 3,785 of 3,800 exact-mode calls identical on the first comparison, with every result file and exit status matching.
+
 The bundled answer key is synthetic (a panel of 122 people on three chromosomes with 1,600
 SNPs, simulated traits) and holds 196 calls of the three programs, among them the calls the
 original stops on and 14 calls that check the corrections against the original with the
@@ -337,8 +339,8 @@ A sentence to copy if you have used ldsc_fast:
 
 **With `--exact`:**
 
-> SNP heritability and genetic correlations were estimated by LD score regression ([Bulik-Sullivan et al., 2015a](https://doi.org/10.1038/ng.3211); [Bulik-Sullivan et al., 2015b](https://doi.org/10.1038/ng.3406)) using ldsc_fast v0.1.2, a reimplementation of ldsc (CBIIT/ldsc, commit 128f996) that, run with `--exact` as here, reproduces its output files exactly.
+> SNP heritability and genetic correlations were estimated by LD score regression ([Bulik-Sullivan et al., 2015a](https://doi.org/10.1038/ng.3211); [Bulik-Sullivan et al., 2015b](https://doi.org/10.1038/ng.3406)) using ldsc_fast v0.1.4, a reimplementation of ldsc (CBIIT/ldsc, commit 128f996) that, run with `--exact` as here, reproduces its output files exactly.
 
 **Without `--exact` (the default mode):**
 
-> SNP heritability and genetic correlations were estimated by LD score regression ([Bulik-Sullivan et al., 2015a](https://doi.org/10.1038/ng.3211); [Bulik-Sullivan et al., 2015b](https://doi.org/10.1038/ng.3406)) using ldsc_fast v0.1.2, a reimplementation of ldsc (CBIIT/ldsc, commit 128f996) that, in the default mode used here, gives the results of ldsc apart from five documented corrections of its errors, and computes LD from genotype counts, which can change LD scores only in their last digits.
+> SNP heritability and genetic correlations were estimated by LD score regression ([Bulik-Sullivan et al., 2015a](https://doi.org/10.1038/ng.3211); [Bulik-Sullivan et al., 2015b](https://doi.org/10.1038/ng.3406)) using ldsc_fast v0.1.4, a reimplementation of ldsc (CBIIT/ldsc, commit 128f996) that, in the default mode used here, gives the results of ldsc apart from five documented corrections of its errors, and computes LD from genotype counts, which can change LD scores only in their last digits.

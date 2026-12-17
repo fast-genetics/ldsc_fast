@@ -61,28 +61,45 @@ pub fn annot_specs() -> Vec<Spec> {
 
 pub struct Args { pub specs: Vec<Spec>, pub vals: Vec<Val> }
 
-fn py_float(t: &str) -> Option<f64> {
-    let u = t.trim().replace('_', "");
-    match u.to_ascii_lowercase().trim_start_matches(['+', '-']) {
-        "inf" | "infinity" => return Some(if u.starts_with('-') { f64::NEG_INFINITY } else { f64::INFINITY }),
-        "nan" => return Some(f64::NAN),
-        _ => {}
+// Python's int() and float() allow a single underscore between digits.
+fn py_number<T: std::str::FromStr>(text: &str) -> Option<T> {
+    let t = text.trim();
+    let bytes = t.as_bytes();
+    for (i, _) in t.match_indices('_') {
+        if i == 0 || !bytes[i - 1].is_ascii_digit() || !bytes.get(i + 1).is_some_and(u8::is_ascii_digit) {
+            return None;
+        }
     }
-    if u.is_empty() || !u.bytes().all(|c| c.is_ascii_digit() || b"+-.eE".contains(&c)) { return None; }
-    u.parse().ok()
+    t.replace('_', "").parse().ok()
 }
-fn py_int(t: &str) -> Option<i64> { t.trim().replace('_', "").parse().ok() }
-fn looks_negative_number(t: &str) -> bool { t.len() > 1 && t.starts_with('-') && py_float(t).is_some() }
+
+// argparse decides whether a separate token is an option before type conversion.
+// Its negative-number pattern accepts -2, -2.5 and -.5, but not -2e-3.
+fn looks_negative_number(t: &str) -> bool {
+    let Some(rest) = t.strip_prefix('-') else { return false };
+    let digits = |s: &str| s.bytes().all(|b| b.is_ascii_digit());
+    match rest.split_once('.') {
+        Some((whole, fraction)) => digits(whole) && !fraction.is_empty() && digits(fraction),
+        None => !rest.is_empty() && digits(rest),
+    }
+}
 
 impl Args {
     /// Parses as argparse does: `--flag value`, `--flag=value`, unique prefixes of a flag.
     /// The error text is argparse's (printed after its usage line, exit status 2).
     pub fn parse(specs: Vec<Spec>, argv: &[String]) -> Result<Args, String> {
         let mut vals: Vec<Val> = specs.iter().map(|sp| sp.default.clone()).collect();
+        // argparse reports unknown tokens only after parsing the known options.
+        let mut extras = Vec::new();
         let mut i = 0;
         while i < argv.len() {
             let a = &argv[i];
-            if !a.starts_with("--") { return Err(format!("unrecognized arguments: {}", argv[i..].join(" "))); }
+            if a == "--" {
+                extras.extend_from_slice(&argv[i..]);
+                break;
+            }
+            i += 1;
+            if !a.starts_with("--") { extras.push(a.clone()); continue; }
             let (name, inline) = match a.split_once('=') { Some((n, v)) => (n, Some(v.to_string())), None => (a.as_str(), None) };
             let k = match specs.iter().position(|sp| sp.flag == name) {
                 Some(k) => k,
@@ -90,12 +107,11 @@ impl Args {
                     let c: Vec<usize> = specs.iter().enumerate().filter(|(_, sp)| sp.flag.starts_with(name)).map(|(k, _)| k).collect();
                     match c.len() {
                         1 => c[0],
-                        0 => return Err(format!("unrecognized arguments: {}", argv[i..].join(" "))),
+                        0 => { extras.push(a.clone()); continue; }
                         _ => return Err(format!("ambiguous option: {name} could match {}", c.iter().map(|&k| specs[k].flag).collect::<Vec<_>>().join(", "))),
                     }
                 }
             };
-            i += 1;
             if specs[k].kind == Flag {
                 if inline.is_some() { return Err(format!("argument {}: ignored explicit argument '{}'", specs[k].flag, inline.unwrap())); }
                 vals[k] = Val::Bool(true);
@@ -111,11 +127,12 @@ impl Args {
             };
             vals[k] = match specs[k].kind {
                 Str => Val::Str(v),
-                Int => Val::Int(py_int(&v).ok_or_else(|| format!("argument {}: invalid int value: '{v}'", specs[k].flag))?),
-                Float => Val::Float(py_float(&v).ok_or_else(|| format!("argument {}: invalid float value: '{v}'", specs[k].flag))?),
+                Int => Val::Int(py_number(&v).ok_or_else(|| format!("argument {}: invalid int value: '{v}'", specs[k].flag))?),
+                Float => Val::Float(py_number(&v).ok_or_else(|| format!("argument {}: invalid float value: '{v}'", specs[k].flag))?),
                 Flag => unreachable!(),
             };
         }
+        if !extras.is_empty() { return Err(format!("unrecognized arguments: {}", extras.join(" "))); }
         Ok(Args { specs, vals })
     }
     fn at(&self, flag: &str) -> &Val { &self.vals[self.specs.iter().position(|sp| sp.flag == flag).unwrap_or_else(|| panic!("no option {flag}"))] }

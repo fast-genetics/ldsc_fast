@@ -82,7 +82,7 @@ prog () {
   esac
 }
 # run <label> command...: the output goes to logs/<label>.txt; a call that fails is recorded
-# and the campaign goes on (the comparison then says "not written")
+# and the campaign goes on (the script returns failure at the end)
 run () {
   local label=$1; shift
   "$@" > "$R/logs/$label.txt" 2>&1; local st=$?
@@ -179,7 +179,8 @@ part_reg () {
   for k in orig exact default; do munge_calls $k; done
   for k in orig exact default; do h2_calls $k; done
   for k in orig exact default; do rg_calls $k; done
-  compare reg "$REG/munge_orig" "$REG/munge_exact" "$REG/munge_default" \
+  compare reg --corrected-default "$REG/munge_default" --corrected-default "$REG/rg_default" \
+              "$REG/munge_orig" "$REG/munge_exact" "$REG/munge_default" \
               "$REG/h2_orig" "$REG/h2_exact" "$REG/h2_default" \
               "$REG/rg_orig" "$REG/rg_exact" "$REG/rg_default"
 }
@@ -247,7 +248,7 @@ part_pip () {
   l2_calls pip "$R/l2/pip"
   annot_l2_calls pip "$PART/l2_pip"
   munge_calls pip; h2_calls pip; rg_calls pip; part_h2_calls pip
-  compare pip "$R/l2/orig" "$R/l2/pip" "$R/l2/pip" "$PART/l2_orig" "$PART/l2_pip" "$PART/l2_pip" \
+  compare pip --pip "$R/l2/orig" "$R/l2/pip" "$R/l2/pip" "$PART/l2_orig" "$PART/l2_pip" "$PART/l2_pip" \
               "$REG/munge_orig" "$REG/munge_pip" "$REG/munge_pip" "$REG/h2_orig" "$REG/h2_pip" "$REG/h2_pip" \
               "$REG/rg_orig" "$REG/rg_pip" "$REG/rg_pip" "$PART/h2_orig" "$PART/h2_pip" "$PART/h2_pip"
 }
@@ -265,11 +266,18 @@ part_py2 () {
   echo "py2: outputs are in l2/py2, reg/munge_py2, reg/h2_py2 and reg/rg_py2; it is a comparison only (docs/VALIDATION.md says what differs), logs/status.tsv has the exit statuses"
 }
 
+status=0
+before=0
+if [ -f "$R/failed.txt" ]; then before=$(wc -l < "$R/failed.txt"); fi
 for part in $PARTS; do
   echo "=== $part $(date -u +%FT%TZ)"
   case $part in
-    prep|l2|reg|part|tinyp|pip|py2) "part_$part" ;;
+    prep|l2|reg|part|tinyp|pip|py2) "part_$part" || status=1 ;;
     *) echo "unknown part $part" >&2; exit 2 ;;
   esac
 done
-echo "=== done $(date -u +%FT%TZ): $(grep -c . "$R/failed.txt" 2>/dev/null || echo 0) failed calls (failed.txt), exit statuses in logs/status.tsv"
+failed=0
+if [ -f "$R/failed.txt" ]; then failed=$(( $(wc -l < "$R/failed.txt") - before )); fi
+echo "=== done $(date -u +%FT%TZ): $failed failed calls (failed.txt), exit statuses in logs/status.tsv"
+if [ "$failed" -gt 0 ]; then status=1; fi
+exit "$status"

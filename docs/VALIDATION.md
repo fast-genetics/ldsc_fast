@@ -24,9 +24,9 @@ Everything here was run on public or synthetic data.
 
 A file of the public campaign is a result file or a log (`.l2.ldscore.gz`, `.l2.M`,
 `.l2.M_5_50`, `.sumstats.gz`, `.results`, `.cov`, `.delete`, `.part_delete`,
-`.cell_type_results.txt`, `.annot.gz`, `.log`). The counts are those of the released
-binary: the LD scores, the regressions and the munging were run again with it after the
-last change to the code.
+`.cell_type_results.txt`, `.annot.gz`, `.log`). These historical counts predate
+the 0.1.4 parser and validation changes.
+The [held-out review](#held-out-review) reports the separate 0.1.4 checks.
 
 ## The original
 
@@ -167,7 +167,7 @@ original with its line corrected.
 
 ## The two modes compared
 
-The default mode differs from the exact mode in four named ways.
+The default mode changes the LD calculation and makes five corrections.
 
 | Change | What differs | Runs that differ | Largest difference | Discrete differences |
 |---|---|---:|---:|---:|
@@ -236,3 +236,87 @@ repository.
 
 The bundled key is rebuilt with
 `apptainer exec --bind $PWD ldsc_original.sif /opt/ref/bin/python validation/golden/make_golden.py tests/golden`.
+
+## Held-out review
+
+On 17 December 2026, GitHub maintainer @camwolford directed an independent
+review of [v0.1.3](https://github.com/fast-genetics/ldsc_fast/releases/tag/v0.1.3)
+(`d3281c7`). Claude Fable 5.2 in Claude Code wrote the port. GPT-6 in Codex
+made the set and verified the fixes. Separate agents implemented the fixes.
+
+The [manifest](../validation/heldout/2026-12-17/manifest.jsonl) was
+[locked](https://github.com/fast-genetics/skills/issues/111#issuecomment-7813819128)
+before running the Linux binary. Its SHA-256 is
+`bed50948e149d170ba27c635fb9e6873d042fee707bc7a069d8aa3591028bbbd`.
+The 3,800 commands include all 85 options, two simulated panels, public
+UCSC chromosome 8 bands, analyses chained through the original's files,
+and malformed and extreme inputs. There were 1,081 LD score calls, 433
+heritability calls including partitioning, 661 genetic correlations, two
+cell-type analyses, 1,617 conversions and six annotation calls. No program
+with its full arguments repeated a bundled call. Ignoring values and order,
+160 calls used a program and option names already in the 196-call key.
+The [replay guide](../validation/heldout/2026-12-17/README.md) gives the
+commands, software versions, hashes and per-file difference format.
+
+### First run
+
+The [published result](https://github.com/fast-genetics/skills/issues/111#issuecomment-7813902928)
+and [first differences](../validation/heldout/2026-12-17/first.jsonl) stand.
+The first binary had SHA-256
+`f9e8ccacd66df38895550ecff1989f23467b7dd0b1abef90dd0f5d271b58d52f`.
+The comparator detected a changed byte at offset 10 of an annotation.
+
+| Comparison | First run | v0.1.4 candidate |
+|---|---:|---:|
+| Exact versus original, frozen comparison | 3,785 | 3,786 |
+| Exact versus original, data files and exits | 3,800 | 3,800 |
+| Exact versus original, keeping traceback headings on both sides | 3,799 | 3,800 |
+| Default versus original, frozen comparison | 3,144 | 3,145 |
+| Default versus exact | 3,155 | 3,155 |
+
+The frozen check dropped the traceback heading when Python frames followed
+it and kept it for a stackless error. This explains 14 log and stdout
+differences on both runs. A separate comparison keeping the headings found
+identical exceptions and surrounding messages on `partition1`, `cell0`,
+`cell1`, `m3`, `m5`, `m23`, `l2`, `l7`, `l9`, `l12`, `truncated`,
+`h7`, `unshared` and `pair_wrong`. Only `invalid` exposed a port difference.
+Both programs exited 2, but the port included a valid trailing `--out result`
+in the list of unknown arguments.
+
+All 645 changes in default mode follow the documented rules. In 640 calls,
+only p-values and spacing changed in the correlation summary. All other
+fields were checked. For `pair_wrong` the log reported 419 valid SNPs out
+of 420 and the pair was estimated. The two cell-type calls and `m5` with
+two INFO columns ran successfully. In `m1` the log counted one p-value
+below the smallest double, the output retained it with Z = 49.789 and
+the literal zero was discarded. No LD score file changed between modes.
+All 645 calls also matched a separate copy of the original with the five
+documented corrections applied.
+
+### Fixes and replay
+
+Additional parser probes found that 0.1.3 accepted misplaced underscores
+in `--n-blocks 1__2` and `--maf ._2`, and treated `-1e-3` as a separate
+numeric argument where argparse rejected it. The parser now follows the
+pinned original for these cases and reports just the unknown arguments.
+The [candidate replay](../validation/heldout/2026-12-17/candidate.jsonl)
+used SHA-256 `88b90be091dc603320e89dde3b9cd274d5d87bf75bc6dd2cb6a52c208279384a` after checking every frozen input,
+answer and script. Only the diagnostic for `invalid` changed from the first
+run in either mode. The program's numerical routines are unchanged.
+
+Two checks could overlook missing evidence. Withholding the LD score for
+`l2_base_1` still gave one identical call in the old bundled test. The
+generator now records the expected files and the test checks that inventory.
+The public comparison reported zero differences for a missing default file.
+It now checks file sets before comparing contents. A failed call or comparison
+makes the campaign exit with an error. The comparison still reports differences
+for pip and documented default corrections separately. These tests exposed
+limitations of the checks. They provide no evidence of missing files in the
+previous campaign. The citation version and count of mode differences
+have also been corrected.
+
+The release checks included `cargo test --release --locked`, `selftest`,
+`python3 validation/public/test_compare_dirs.py`, and `cargo check --release --tests` for
+Linux arm64, macOS arm64 and Windows x86-64. The full public GWAS campaign
+was not repeated. The parser and validators are outside the five computation
+paths for which AGENTS.md requires that campaign.

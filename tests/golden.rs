@@ -32,7 +32,11 @@ fn content(path: &Path) -> Vec<u8> {
     out
 }
 fn files_below(dir: &Path, base: &Path, out: &mut Vec<PathBuf>) {
-    if let Ok(rd) = std::fs::read_dir(dir) { for e in rd.flatten() { let p = e.path(); if p.is_dir() { files_below(&p, base, out); } else { out.push(p.strip_prefix(base).unwrap().to_path_buf()); } } }
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let p = entry.unwrap().path();
+        if p.is_dir() { files_below(&p, base, out); }
+        else { out.push(p.strip_prefix(base).unwrap().to_path_buf()); }
+    }
 }
 fn copy_tree(from: &Path, to: &Path) {
     std::fs::create_dir_all(to).unwrap();
@@ -66,12 +70,24 @@ fn run_key(tag: &str, envs: &[(&str, &str)], prefix: Option<&str>, exact: bool) 
     for d in ["ld", "h2", "rg", "cts", "munge", "annot", "err"] { std::fs::create_dir_all(work.join(d)).unwrap(); }
     let only = std::env::var("LDSC_FAST_ONLY").ok();
     let (mut n, mut bad) = (0, Vec::new());
+    // Match each call against the inventory recorded when the original ran. An
+    // error before opening a log (munge_err_no_out) legitimately writes no files.
+    let inventory = std::fs::read_to_string(root.join("outputs.tsv")).unwrap();
+    assert!(!inventory.is_empty(), "empty output inventory");
+    let mut rows = inventory.lines();
     for line in std::fs::read_to_string(root.join("calls.tsv")).unwrap().lines().skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         let (name, prog, args, status) = (f[0], f[1], f[2], f[3].parse::<i32>().unwrap());
         let exp = root.join("expected").join(name);
-        let mut expected_files = Vec::new();
-        files_below(&exp.join("files"), &exp.join("files"), &mut expected_files);
+        let mut row = rows.next().expect("missing output inventory row").split('\t');
+        assert_eq!(row.next(), Some(name), "calls.tsv and outputs.tsv disagree");
+        assert!(exp.join("stdout.txt").is_file(), "{name}: missing expected stdout");
+        let expected_files: Vec<PathBuf> = row.map(PathBuf::from).collect();
+        let files = exp.join("files");
+        let mut found = Vec::new();
+        if files.try_exists().unwrap() { files_below(&files, &files, &mut found); }
+        found.sort();
+        assert_eq!(found, expected_files, "{name}: incomplete or stale answer key");
         if only.as_ref().map(|o| name.starts_with(o.as_str())).unwrap_or(true) && prefix.map(|p| name.starts_with(p)).unwrap_or(true) {
             let mut cmd = Command::new(env!("CARGO_BIN_EXE_ldsc_fast"));
             match prog { "munge_sumstats" | "munge_sumstats_fixed" => { cmd.arg("munge-sumstats"); } "make_annot" => { cmd.arg("make-annot"); } _ => {} }
@@ -105,6 +121,7 @@ fn run_key(tag: &str, envs: &[(&str, &str)], prefix: Option<&str>, exact: bool) 
         }
     }
     let _ = std::fs::remove_dir_all(&work);
+    assert!(rows.next().is_none(), "calls.tsv is missing calls from outputs.tsv");
     for (name, diffs) in bad.iter().take(30) { eprintln!("DIFFERENT {name}"); for d in diffs.iter().take(4) { eprintln!("    {d}"); } }
     eprintln!("answer key ({tag}): {n} calls, {} identical, {} different", n - bad.len(), bad.len());
     assert!(bad.is_empty(), "{tag}: {} of {n} calls differ from the original", bad.len());
