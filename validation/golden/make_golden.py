@@ -7,6 +7,7 @@ installation of the container) on synthetic data and stores everything it writes
 In tests/golden:
   data/                  the synthetic input (make_data.py, and the summary statistics simulated here)
   calls.tsv              name, program, arguments, exit status of the original
+  outputs.tsv            one row per call, its name followed by the output paths in order
   expected/<name>/       stdout.txt, and every file the call wrote, at its path below the work
                          directory; a .gz or .bz2 file is stored decompressed under the same name
 The calls run in one work directory in the order of calls.tsv, later calls reading what earlier
@@ -50,6 +51,7 @@ def run_all(start):
         exp = os.path.join(root, "expected", name); os.makedirs(exp, exist_ok=True)
         with open(os.path.join(exp, "stdout.txt"), "w") as f: f.write(mask(p.stdout))
         after = tree(work)
+        outputs = [name]
         for rel, sig in sorted(after.items()):
             if before.get(rel) == sig: continue
             src = os.path.join(work, rel); dst = os.path.join(exp, "files", rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -58,10 +60,13 @@ def run_all(start):
             elif rel.endswith(".bz2"): raw = bz2.decompress(raw)
             if rel.endswith(".log"): raw = mask(raw.decode()).encode()
             with open(dst, "wb") as f: f.write(raw)
+            outputs.append(rel)
+        inventory.append(outputs)
         status.append((name, prog, args, p.returncode))
         print(f"{name}\t{p.returncode}", flush=True)
 
 status = []
+inventory = []
 if os.path.exists(work): shutil.move(work, work + ".old." + str(os.getpid()))
 os.makedirs(work)
 data = os.path.join(root, "data")
@@ -297,4 +302,6 @@ run_all(n2)
 with open(os.path.join(root, "calls.tsv"), "w") as f:
     f.write("name\tprogram\targs\tstatus\n")
     for s in status: f.write("\t".join(str(x) for x in s) + "\n")
+with open(os.path.join(root, "outputs.tsv"), "w") as f:
+    for row in inventory: f.write("\t".join(row) + "\n")
 print(len(status), "calls;", sum(1 for s in status if s[3] != 0), "stop with an error")
